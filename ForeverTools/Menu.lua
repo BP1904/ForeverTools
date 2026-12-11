@@ -24,9 +24,62 @@ function FT:CreateMenu()
     panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
     panel.TitleText:SetText("ForeverTools")
     UISpecialFrames[#UISpecialFrames + 1] = "ForeverToolsMenu"
-    panel.summary = Label(panel, "Deine Module", 24, -42, "GameFontNormalLarge")
+    local characterLabel=Label(panel,"Charakter:",24,-48)
+    characterLabel:SetWidth(75)
+    local character=CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
+    character:SetSize(345,26)
+    character:SetPoint("TOPLEFT",100,-40)
+    local arrow=character:CreateTexture(nil,"OVERLAY")
+    arrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
+    arrow:SetSize(12,12)
+    arrow:SetPoint("RIGHT",-8,0)
+    panel.characterDropdown=character
+    local picker=CreateFrame("Frame",nil,panel,"BackdropTemplate")
+    picker:SetSize(345,208)
+    picker:SetPoint("TOPLEFT",character,"BOTTOMLEFT",0,-2)
+    picker:SetFrameStrata("DIALOG")
+    picker:EnableMouse(true)
+    picker:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
+    picker:SetBackdropColor(0.055,0.075,0.09,1)
+    picker:SetBackdropBorderColor(0.4,0.84,0.69,1)
+    local profileScroll=CreateFrame("ScrollFrame",nil,picker,"UIPanelScrollFrameTemplate")
+    profileScroll:SetPoint("TOPLEFT",5,-5)
+    profileScroll:SetPoint("BOTTOMRIGHT",-26,5)
+    local profileContent=CreateFrame("Frame",nil,profileScroll)
+    profileContent:SetSize(308,1)
+    profileScroll:SetScrollChild(profileContent)
+    picker.buttons={}
+    panel.characterPicker=picker
+    local function ShowCharacters()
+        local profiles=FT:GetCharacterProfiles()
+        if #profiles==0 then picker:SetShown(false);return end
+        for i,profile in ipairs(profiles) do
+            local button=picker.buttons[i]
+            if not button then
+                button=CreateFrame("Button",nil,profileContent,"UIPanelButtonTemplate")
+                button:SetSize(308,25)
+                button:SetPoint("TOPLEFT",0,-(i-1)*28)
+                button:SetScript("OnClick",function()
+                    FT:SelectCharacterProfile(button.characterKey)
+                    picker:SetShown(false)
+                end)
+                picker.buttons[i]=button
+            end
+            button.characterKey=profile.key
+            button:SetText(profile.name..(profile.realm~="" and " - "..profile.realm or "")
+                ..(profile.key==FT.activeCharacterKey and " (eingeloggt)" or ""))
+            button:SetShown(true)
+        end
+        for i=#profiles+1,#picker.buttons do picker.buttons[i]:SetShown(false) end
+        profileContent:SetHeight(math.max(1,#profiles)*28)
+        picker:SetHeight(math.min(208,math.max(38,#profiles*28+10)))
+        picker:SetShown(not picker:IsShown())
+    end
+    picker:SetShown(false)
+    character:SetScript("OnClick",ShowCharacters)
+    panel.summary = Label(panel, "Deine Module", 24, -79, "GameFontNormalLarge")
     panel.summary:SetTextColor(unpack(ACCENT))
-    local help = Label(panel, "Häkchen: ein/aus  |  Optionen: Einstellungen und Aktionen", 24, -66)
+    local help = Label(panel, "", 24, -103)
     help:SetTextColor(0.72, 0.76, 0.81)
     local update = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     update:SetSize(100, 26)
@@ -35,7 +88,7 @@ function FT:CreateMenu()
     update:SetScript("OnClick", function() FT:ShowUpdates() end)
 
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 20, -94)
+    scroll:SetPoint("TOPLEFT", 20, -131)
     scroll:SetPoint("BOTTOMRIGHT", -40, 58)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(CONTENT_WIDTH, 1)
@@ -72,9 +125,9 @@ function FT:CreateMenu()
         section.frame:SetBackdropColor(0.055, 0.075, 0.09, 0.94)
         section.frame:SetBackdropBorderColor(0.18, 0.25, 0.28, 1)
         section.master = Check(section.frame, module.title, 10, -6,
-            function() return self:IsEnabled(id) end,
-            function(enabled) self:SetEnabled(id, enabled) end,
-            function() return not module.IsAvailable or module:IsAvailable() end)
+            function() return self:IsSelectedEnabled(id) end,
+            function(enabled) self:SetSelectedEnabled(id, enabled) end,
+            function() return not self:IsEditingCurrentCharacter() or not module.IsAvailable or module:IsAvailable() end)
         section.master.box.Text:SetWidth(425)
         section.status = Label(section.frame, "", 44, -34)
         section.status:SetWidth(420)
@@ -98,7 +151,7 @@ function FT:CreateMenu()
             button:SetPoint("TOPLEFT", 44, y)
             button:SetText(item.title)
             button:SetScript("OnClick", function()
-                if self:IsEnabled(id) then item.run() end
+                if self:IsEditingCurrentCharacter() and self:IsEnabled(id) then item.run() end
             end)
             section.actions[#section.actions + 1] = button
             y = y - 32
@@ -106,12 +159,11 @@ function FT:CreateMenu()
         for _, setting in ipairs(module.options or {}) do
             local key = setting.key
             local option = Check(section.details, setting.title, 34, y,
-                function() return module.settings[key] end,
+                function() return self:SelectedSettings(id)[key] end,
                 function(enabled)
-                    module.settings[key] = enabled
-                    if module.OnSettingsChanged then module:OnSettingsChanged() end
+                    self:SetSelectedOption(id,key,enabled)
                 end,
-                function() return self:IsEnabled(id) end)
+                function() return self:IsSelectedEnabled(id) end)
             y = y - math.max(32, option.box.Text.GetStringHeight and option.box.Text:GetStringHeight() + 10 or 32)
         end
         section.detailsHeight = math.max(1, -y)
@@ -136,6 +188,11 @@ function FT:CreateMenu()
         end
     end
     function panel:Refresh()
+        local current=FT:IsEditingCurrentCharacter()
+        self.characterDropdown:SetText(FT:SelectedCharacterLabel())
+        self.characterDropdown:SetEnabled(#FT:GetCharacterProfiles()>0)
+        help:SetText(current and "Häkchen: ein/aus  |  Änderungen gelten für diesen Charakter."
+            or "Anderes Charakterprofil: Schalter und Optionen speichern; Aktionen beim Einloggen.")
         for _, check in ipairs(self.checks) do
             check.box:SetChecked(check.read())
             check.box:SetEnabled(not check.available or check.available())
@@ -143,19 +200,25 @@ function FT:CreateMenu()
         local active = 0
         for _, section in ipairs(self.sections) do
             local module = FT.modules[section.id]
-            local enabled = FT:IsEnabled(section.id)
-            local available = not module.IsAvailable or module:IsAvailable()
+            local enabled = FT:IsSelectedEnabled(section.id)
+            local available = not current or not module.IsAvailable or module:IsAvailable()
             if enabled then active = active + 1 end
-            section.status:SetText(module.initError and "Startfehler" or not available and "Nicht bereit" or enabled and "Aktiv" or "Ausgeschaltet")
-            if module.initError or not available then section.status:SetTextColor(1, 0.72, 0.36)
+            section.status:SetText(not current and (enabled and "Gespeichert: eingeschaltet" or "Gespeichert: ausgeschaltet")
+                or module.initError and "Startfehler" or not available and "Nicht bereit" or enabled and "Aktiv" or "Ausgeschaltet")
+            if current and (module.initError or not available) then section.status:SetTextColor(1, 0.72, 0.36)
             elseif enabled then section.status:SetTextColor(unpack(ACCENT))
             else section.status:SetTextColor(0.60, 0.65, 0.70) end
             section.master.box.Text:SetTextColor(enabled and 0.94 or 0.65, enabled and 0.96 or 0.69, enabled and 0.98 or 0.73)
-            for _, button in ipairs(section.actions) do button:SetEnabled(enabled and available) end
+            for _, button in ipairs(section.actions) do button:SetEnabled(current and enabled and available) end
         end
         self.summary:SetText(("Deine Module  |  %d von %d eingeschaltet"):format(active, #self.sections))
     end
-    panel:SetScript("OnShow", panel.Refresh)
+    panel:SetScript("OnShow", function()
+        FT.selectedCharacterKey=FT.activeCharacterKey
+        picker:SetShown(false)
+        panel:Refresh()
+    end)
+    panel:SetScript("OnHide",function() picker:SetShown(false) end)
     local footer = Label(panel, "Händleraktionen beim Händler; Questabgabe beim Questgeber.", 24, 0)
     footer:ClearAllPoints(); footer:SetPoint("BOTTOMLEFT", 24, 32)
     footer:SetTextColor(0.72, 0.76, 0.81)
@@ -184,7 +247,7 @@ function FT:ToggleLauncherMenu()
     if not self.launcherMenu then
         local panel = CreateFrame("Frame", "ForeverToolsLauncherMenu", UIParent, "BasicFrameTemplateWithInset")
         self.launcherMenu = panel
-        panel:SetSize(246, 263)
+        panel:SetSize(246, 371)
         panel:SetPoint("TOPRIGHT", self.launcher, "BOTTOMLEFT", 0, 0)
         panel:SetFrameStrata("DIALOG")
         panel:SetClampedToScreen(true)
@@ -197,6 +260,9 @@ function FT:ToggleLauncherMenu()
             {id = "bigwigs", title = "BigWigs", icon = "Interface\\Icons\\INV_Helmet_06"},
             {id = "novainstancetracker", title = "Nova Instance Tracker", icon = "Interface\\Icons\\Spell_Arcane_PortalOrgrimmar", options = "options"},
             {id = "experience", title = "Erfahrungsleiste", icon = "Interface\\Icons\\INV_Misc_Book_09"},
+            {id = "scrollingloot", title = "Beuteanzeige", icon = "Interface\\Icons\\INV_Misc_Bag_10"},
+            {id = "skillup", title = "SkillUp Forever", icon = "Interface\\Icons\\INV_Scroll_03"},
+            {id = "manarise", title = "ManaRise", icon = "Interface\\Icons\\Spell_Frost_ManaRecharge"},
         }
         for index, entry in ipairs(entries) do
             local item = entry
@@ -228,7 +294,7 @@ function FT:ToggleLauncherMenu()
         end
         local manage = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
         manage:SetSize(218, 26)
-        manage:SetPoint("TOPLEFT", 14, -218)
+        manage:SetPoint("TOPLEFT", 14, -326)
         manage:SetText("Module verwalten")
         manage:SetScript("OnClick", function() self:ToggleMenu() end)
         panel.manage = manage

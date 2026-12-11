@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: ForeverTools
-## Notes: HÃ¤ndler, Quests, Materialien, Paladin, GTFO, Threat Plates, Decursive, Anti Fett Finger, Auto Rank, Karten, Auktionshaus, LernÃ¼bersicht Disenchantry, Attune, BigWigs und Nova Instance Tracker.
+## Notes: HÃ¤ndler, Quests, Materialien, Paladin, GTFO, Threat Plates, Decursive, Anti Fett Finger, Auto Rank, Karten, Auktionshaus, LernÃ¼bersicht Disenchantry, Attune, BigWigs, Nova Instance Tracker, Simple Scrolling Loot, SkillUp Forever und ManaRise.
 ## Author: ForeverTools
-## Version: 1.16.16
-## OptionalDeps: EasyExperienceBar, AntiFettFinger, AutoRank, Leatrix_Maps, WhatsTraining, Disenchantry, Attune, BigWigs, NovaInstanceTracker
-## SavedVariables: ForeverToolsDB, ForeverToolsDisenchantryDB, ForeverToolsAttuneDB, ForeverToolsBigWigsDB, ForeverToolsBigWigsIconDB, ForeverToolsBigWigsStatsDB, ForeverToolsNovaDB
+## Version: 1.22.3
+## OptionalDeps: ManaRise, Bartender4, Dominos, ElvUI, EllesmereUI, EllesmereUIActionBars, SkillUpForever, SimpleScrollingLoot, Questie, EasyExperienceBar, AntiFettFinger, AutoRank, Leatrix_Maps, WhatsTraining, Disenchantry, Attune, BigWigs, NovaInstanceTracker
+## SavedVariables: ForeverToolsManaRiseDB, ForeverToolsSkillUpDB, ForeverToolsSkillUpCoreDB, ForeverToolsScrollingLootDB, ForeverToolsDB, ForeverToolsDisenchantryDB, ForeverToolsAttuneDB, ForeverToolsBigWigsDB, ForeverToolsBigWigsIconDB, ForeverToolsBigWigsStatsDB, ForeverToolsNovaDB
 ## SavedVariablesPerCharacter: ForeverToolsDisenchantryCharacterDB, ForeverToolsMaterialMail, ForeverToolsPaladinDB, ForeverToolsAntiFettFingerDB, ForeverToolsAutoRankDB, ForeverToolsTrainingDB, ForeverToolsAttuneLastViewed, ForeverToolsAttuneTreeExpandStatus, ForeverToolsAttuneMigrated, ForeverToolsExperienceDB, ForeverToolsProfessionDB, ForeverToolsBankDB
 
 Features\AntiFettFinger.lua
@@ -15,8 +15,10 @@ RefreshmentMacro.lua
 Embedded.lua
 UpdateStatus.lua
 Updates.lua
+QuestItems.lua
 Modules\Merchant.lua
 Modules\Quests.lua
+Data\GatheringNodes.lua
 Modules\QuestMarkers.lua
 Data\MaterialUses.lua
 Data\Recipes.lua
@@ -25,6 +27,7 @@ Modules\BankView.lua
 Data\PaladinSpells.lua
 Modules\Paladin.lua
 Data\GTFOClassic.lua
+Data\GTFOForever.lua
 Modules\GTFO.lua
 Modules\ThreatPlates.lua
 Data\CleansingSpells.lua
@@ -53,4 +56,11 @@ Features\BigWigs\Manifest.xml
 Features\NovaInstanceTracker\Manifest.xml
 Modules\EncounterAddons.lua
 Modules\Experience.lua
+Features\ScrollingLoot\Manifest.xml
+Modules\ScrollingLoot.lua
+Features\SkillUp\Manifest.xml
+Modules\SkillUp.lua
+Features\ManaRise\Manifest.xml
+Modules\ManaRise.lua
+Modules\Rolls.lua
 Menu.lua

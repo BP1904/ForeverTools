@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -26,11 +26,11 @@ end
 function H.CreateControls(parent, createButton)
     local L = ns.L
     local header = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    header:SetPoint("TOPLEFT", 18, -526)
+    header:SetPoint("TOPLEFT", 18, -42)
     header:SetText(L.HOTKEY_TITLE)
     local capture = createButton(parent)
     capture:SetSize(280, 26)
-    capture:SetPoint("TOPLEFT", 18, -550)
+    capture:SetPoint("TOPLEFT", 18, -66)
     local listening = false
     local function stop()
         listening = false
@@ -78,7 +78,7 @@ function H.CreateControls(parent, createButton)
         H.Update()
     end)
     local hint = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    hint:SetPoint("TOPLEFT", 18, -584)
+    hint:SetPoint("TOPLEFT", 18, -100)
     hint:SetPoint("RIGHT", parent, "RIGHT", -18, 0)
     hint:SetJustifyH("LEFT")
     hint:SetWordWrap(true)

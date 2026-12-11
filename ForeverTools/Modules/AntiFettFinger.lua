@@ -10,7 +10,9 @@ function M:IsAvailable()
 end
 
 function M:Sync()
-    self.settings.enabled=self:IsAvailable() and AntiFettFinger:IsEnabled() or false
+    local requested=AntiFettFinger and AntiFettFinger.requestedEnabled
+    if type(requested)=="boolean" then self.settings.enabled=requested
+    else self.settings.enabled=self:IsAvailable() and AntiFettFinger:IsEnabled() or false end
     if FT.menu then FT.menu:Refresh() end
 end
 
@@ -18,6 +20,9 @@ function M:Bind()
     if self:IsAvailable() and self.bound~=AntiFettFinger then
         self.bound=AntiFettFinger
         AntiFettFinger:RegisterStateListener(function() self:Sync() end)
+    end
+    if self:IsAvailable() and FT.activeCharacterKey and not FT.profileIsNew then
+        AntiFettFinger:SetEnabled(self.settings.enabled)
     end
     self:Sync()
 end

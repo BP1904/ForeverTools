@@ -1,0 +1,19 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Bootstrap.lua"/>
+    <Script file="Locales\enUS.lua"/>
+    <Script file="Defaults.lua"/>
+    <Script file="ApiCompat.lua"/>
+    <Script file="CompatibilityProbe.lua"/>
+    <Script file="Debug.lua"/>
+    <Script file="Database.lua"/>
+    <Script file="Media.lua"/>
+    <Script file="LootParser.lua"/>
+    <Script file="ItemResolver.lua"/>
+    <Script file="MoneyTracker.lua"/>
+    <Script file="NotificationRow.lua"/>
+    <Script file="NotificationManager.lua"/>
+    <Script file="Options.lua"/>
+    <Script file="SlashCommands.lua"/>
+    <Script file="Events.lua"/>
+    <Script file="Core.lua"/>
+</Ui>

@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -109,9 +109,10 @@ function Policy.Record(item, materials, boosted)
         sample.materials[id]=material
     end
 end
-function Policy.Observed(item)
+function Policy.Observed(item, boosted)
     if not Policy.IsForever() then return end
-    local key=sampleKey(item,Policy.SalvagerActive())
+    if boosted == nil then boosted = Policy.SalvagerActive() end
+    local key=sampleKey(item,boosted)
     local db=ns.App and ns.App.db
     local sample=key and db and type(db.disenchantSamples)=="table" and db.disenchantSamples[key]
     -- Small samples are collected but never advertised as reliable loot tables.

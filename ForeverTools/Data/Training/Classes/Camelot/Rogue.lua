@@ -1,4 +1,4 @@
--- Adapted from What's Training? 11.4.8 (MIT); see LICENSE.txt and NOTICE.md.
+-- Adapted from What's Training? 12.0.0 (MIT); see LICENSE.txt and NOTICE.md.
 local _, FT = ...
 local tinsert = table.insert
 local function LoadData(...)
@@ -28,6 +28,7 @@ local kidneyShot = {408, 8643}
 local woundPoison = {13220, 13228, 13229, 13230}
 local deathMark = {1316709, 1325756, 1325757, 1325758}
 local mutilate = {1310706, 1241582, 1241584}
+local shank = {1329283, 1329549}
 
 class.overriddenGroups = {
 	stealth,
@@ -52,7 +53,8 @@ class.overriddenGroups = {
 	kidneyShot,
 	woundPoison,
 	deathMark,
-	mutilate
+	mutilate,
+	shank
 }
 
 class.spellsByLevel = {

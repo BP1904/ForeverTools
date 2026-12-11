@@ -1,11 +1,11 @@
--- Adapted from What's Training? 11.4.8 (MIT); see LICENSE.txt and NOTICE.md.
+-- Adapted from What's Training? 12.0.0 (MIT); see LICENSE.txt and NOTICE.md.
 local _, FT = ...
 local tinsert = table.insert
 local function LoadData(...)
 local _, ns = ...
 ns.Recipes = ns.Recipes or {}
 ns.Recipes[186] = {
-    { spell = 1230161, creates = 279960, source = { "quest", "trainer" }, cost = 100, skill = 20, quests = { { id = 96046, area = 1, faction = "Alliance", level = 4 }, { id = 97907, area = 14, faction = "Horde", level = 4 }, { id = 97923, area = 12, faction = "Alliance", level = 4 }, { id = 97935, area = 215, faction = "Horde", level = 4 }, { id = 97948, area = 141, faction = "Alliance", level = 4 }, { id = 97959, area = 85, faction = "Horde", level = 4 }, { id = 97970, area = 16593, level = 4 } } },
+    { spell = 1230161, creates = 279960, source = { "quest", "trainer" }, cost = 100, skill = 20 },
     { spell = 2657, skill = 25, creates = 2840, autoLearned = true },
     { spell = 2576, skill = 50, rank = "Journeyman", source = { "trainer" }, cost = 500, level = 0 },
     { spell = 2659, skill = 65, creates = 2841, count = 2, source = { "trainer" }, cost = 200 },

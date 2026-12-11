@@ -1,0 +1,9 @@
+ManaRise 1.12.41, Natetrix. Original copyright retained; All Rights Reserved.
+Source: https://www.curseforge.com/wow/addons/manarise/files/9709037
+Local integration requested by the user; no redistribution license is granted.
+Original README, changelog and all bundled sound attribution files are retained.
+Changes: private embedded environment, saved-variable name, frame and animation
+template prefixes, media paths, module menu, shared enable state and profile copy.
+Additional guards: hidden button/form indices, hidden range-event slot, and no
+nil comparison of a hidden resource value in UpdateAll.
+Importer: tools/import_manarise.py in the development workspace.

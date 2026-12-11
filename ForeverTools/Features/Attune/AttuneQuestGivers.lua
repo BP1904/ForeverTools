@@ -61,6 +61,10 @@ FTAttune_Data.questGivers = {
 	[1109] = {1458, 48.4, 69.4, "Master Apothecary Faranell"}, -- Master Apothecary Faranell (Undercity)
 	[1113] = {1458, 48.4, 69.4, "Master Apothecary Faranell"}, -- Master Apothecary Faranell (Undercity)
 	[1139] = {1455, 77.2, 10.0, "Advisor Belgrum"}, -- Advisor Belgrum (Ironforge)
+	[724] = {1418, 53.4, 43.2, "Prospector Ryedol"}, -- Prospector Ryedol (Badlands)
+	[725] = {1455, 77.2, 11.8, "Historian Karnik"}, -- Historian Karnik (Ironforge)
+	[726] = {1455, 77.2, 10.0, "Advisor Belgrum"}, -- Advisor Belgrum (Ironforge)
+	[762] = {1455, 77.2, 11.8, "Historian Karnik"}, -- Historian Karnik (Ironforge)
 	[1149] = {1441, 53.8, 41.6, "Dorn Plainstalker"}, -- Dorn Plainstalker (Thousand Needles)
 	[1150] = {1441, 53.8, 41.6, "Dorn Plainstalker"}, -- Dorn Plainstalker (Thousand Needles)
 	[1151] = {1441, 53.8, 41.6, "Dorn Plainstalker"}, -- Dorn Plainstalker (Thousand Needles)
@@ -86,6 +90,7 @@ FTAttune_Data.questGivers = {
 	[2041] = {1455, 69.4, 50.6, "Gnoarn"}, -- Gnoarn (Ironforge)
 	[2198] = {1418, 44.2, 12.2, "Shattered Necklace"}, -- Shattered Necklace drop (Uldaman)
 	[2200] = {1455, 36.0, 4.0, "Talvash del Kissel"}, -- Talvash del Kissel (Ironforge)
+	[2947] = {1455, 36.4, 3.6, "Talvash del Kissel"}, -- Talvash del Kissel (Ironforge); starts at The Sparklematic 5200 in Gnomeregan
 	[2202] = {1418, 2.6, 46.0, "Jarkal Mossmeld"}, -- Jarkal Mossmeld (Badlands)
 	[2204] = {1418, 44.7, 12.6, "Talvash's Scrying Bowl"}, -- Talvash's Scrying Bowl (Badlands)
 	[2258] = {1418, 2.6, 46.0, "Jarkal Mossmeld"}, -- Jarkal Mossmeld (Badlands)
@@ -99,6 +104,7 @@ FTAttune_Data.questGivers = {
 	[2768] = {1446, 52.4, 28.4, "Chief Engineer Bilgewhizzle"}, -- Chief Engineer Bilgewhizzle (Tanaris)
 	[2770] = {1441, 78.0, 77.0, "Wizzle Brassbolts"}, -- Wizzle Brassbolts (Thousand Needles)
 	[2841] = {1454, 75.8, 25.2, "Nogg"}, -- Nogg (Orgrimmar)
+	[2949] = {1454, 76.0, 25.4, "Nogg"}, -- Nogg (Orgrimmar); starts at The Sparklematic 5200 in Gnomeregan
 	[2842] = {1454, 75.6, 25.2, "Sovik"}, -- Sovik (Orgrimmar)
 	[2843] = {1434, 27.6, 77.4, "Scooty"}, -- Scooty (Stranglethorn Vale)
 	[2846] = {1445, 46.0, 57.0, "Tabetha"}, -- Tabetha (Dustwallow Marsh)
@@ -146,6 +152,7 @@ FTAttune_Data.questGivers = {
 	[4128] = {1419, 63.6, 20.6, "Enohar Thunderbrew"}, -- Enohar Thunderbrew (Blasted Lands)
 	[4134] = {1418, 3.0, 47.6, "Shadowmage Vivian Lagrave"}, -- Shadowmage Vivian Lagrave (Badlands)
 	[7201] = {1418, 3.0, 47.6, "Shadowmage Vivian Lagrave"}, -- Shadowmage Vivian Lagrave (Badlands)
+	[97197] = {1412, 33.4, 22.4, "Alaana Stormwalker"}, -- Alaana Stormwalker (Mulgore). Turn in to the same NPC.
 	[4136] = {1428, 66.0, 22.0, "Yuka Screwspigot"}, -- Yuka Screwspigot (Burning Steppes)
 	[4182] = {1428, 85.6, 69.0, "Helendis Riverhorn"}, -- Helendis Riverhorn (Burning Steppes)
 	[4183] = {1428, 85.6, 69.0, "Helendis Riverhorn"}, -- Helendis Riverhorn (Burning Steppes)
@@ -322,6 +329,7 @@ FTAttune_Data.questGivers = {
 	[96394] = {1455, 33.2, 47.8, "Afadra Dunwall"}, -- Afadra Dunwall (Ironforge)
 	[96403] = {1455, 32.4, 44.8, "Thom Filch"}, -- Thom Filch (Ironforge)
 	[722] = {1418, 44.2, 12.2, "Hammertoe Grez"}, -- Hammertoe Grez (entrance)
+	[723] = {1418, 44.2, 12.2, "Hammertoe Grez"}, -- Hammertoe Grez (entrance)
 	[1051] = {1420, 85.1, 31.4, "Vorrel Sengutz"}, -- Vorrel Sengutz (entrance)
 	[1100] = {1441, 30.8, 24.3, "Henrig Lonebrow"}, -- Henrig Lonebrow (entrance)
 	[1142] = {1413, 42.3, 89.9, "Heralath Fallowbrook"}, -- Heralath Fallowbrook (entrance)
@@ -391,6 +399,9 @@ FTAttune_Data.questGivers = {
 	[5102] = {1428, 84.6, 68.8, "Marshal Maxwell"}, -- Marshal Maxwell (Burning Steppes)
 	[5047] = {1428, 33.0, 25.2, "Pip Quickwit"}, -- Pip Quickwit (entrance); turn in to Malyfous Darkhammer, Winterspring 61.0, 38.6
 	[5160] = {1428, 33.0, 25.2, "Awbee"}, -- Awbee (entrance); turn in to Haleh, Winterspring 54.4, 51.2
+	[5161] = {1452, 54.4, 51.2, "Haleh"}, -- Haleh (Winterspring)
+	[5162] = {1452, 54.4, 51.2, "Haleh"}, -- Haleh (Winterspring); turn in to Jeziba, Western Plaguelands 39.4, 66.8
+	[5164] = {1422, 39.4, 66.8, "Jeziba"}, -- Jeziba (Western Plaguelands)
 	-- Excavation Site: Wetlands (FTAttune 195)
 	[275] = {1437, 56.4, 40.4, "Rethiel the Greenwarden"}, -- Rethiel the Greenwarden (Wetlands)
 	[276] = {1437, 56.4, 40.4, "Rethiel the Greenwarden"}, -- Rethiel the Greenwarden (Wetlands)
@@ -448,9 +459,124 @@ FTAttune_Data.questGivers = {
 	[95776] = {1434, 32.2, 28.8, "Commander Aggro'gosh"}, -- Commander Aggro'gosh (Grom'gol)
 	[96078] = {1434, 32.2, 27.8, "Kin'weelay"}, -- Kin'weelay (Grom'gol); turn in to Master Gadrin (Sen'jin Village 56.0, 74.6)
 	[96774] = {1412, 32.6, 20.6, "Mazu'kon"}, -- Mazu'kon (northwest Mulgore); also 32.4, 20.6
+	[96775] = {1412, 32.4, 20.6, "Mazu'kon"}, -- Mazu'kon (Camp Gev'rek, Mulgore); also 32.6, 20.6
+	[96776] = {1412, 32.6, 24.0, "Olana Brighthoof"}, -- Olana Brighthoof (Mulgore). Turn in to the same NPC.
 	-- The Drowned City (both). Krazek, top floor of the Booty Bay inn.
 	[95791] = {1434, 27.0, 77.2, "Krazek"}, -- Krazek (Booty Bay)
 	[95789] = {1434, 27.0, 77.2, "Krazek"}, -- Krazek (Booty Bay)
+	-- Krol'dok Stronghold (Alliance). Riverglades is UI map 2548.
+	[94879] = {2548, 66.6, 81.0, "Ashe Amberhall"}, -- Ashe Amberhall (Farholde Keep)
+	[94881] = {2548, 66.6, 81.0, "Ashe Amberhall"}, -- Ashe Amberhall (Farholde Keep)
+	[94886] = {2548, 66.6, 81.0, "Demar Brant"}, -- Demar Brant (Farholde Keep); turn in to Sergeant Riftan (Farholde Lookouts 30.6, 49.0)
+	[94888] = {2548, 30.6, 49.0, "Sergeant Riftan"}, -- Sergeant Riftan (Farholde Lookouts)
+	[94889] = {2548, 30.6, 49.0, "Sergeant Riftan"}, -- Sergeant Riftan (Farholde Lookouts)
+	[94890] = {2548, 30.6, 49.0, "Sergeant Riftan"}, -- Sergeant Riftan (Farholde Lookouts)
+	[94907] = {2548, 66.6, 81.0, "Ashe Amberhall"}, -- Ashe Amberhall (Farholde Keep)
+	[94984] = {2548, 66.6, 81.0, "Ashe Amberhall"}, -- Ashe Amberhall (Farholde Keep)
+	[94983] = {2548, 30.6, 49.0, "Sergeant Riftan"}, -- Sergeant Riftan (Farholde Lookouts)
+	[94997] = {2548, 30.6, 49.0, "Sergeant Riftan"}, -- Sergeant Riftan; turn in to Ashe Amberhall (Farholde Keep 66.6, 81.0)
+	[94998] = {2548, 66.6, 81.0, "Ashe Amberhall"}, -- Ashe Amberhall; turn in to Melanie Sable (66.2, 83.2)
+	[94980] = {2548, 64.4, 82.0, "Alphonse Dumas"}, -- Alphonse Dumas; started by Krol'dok Moulding, dropped by Tunk
+	[94982] = {2548, 66.6, 81.0, "Demar Brant"}, -- Commander Demar Brant (Farholde Keep)
+	[96771] = {1416, 17.8, 66.0, "Ranath Nightstride"}, -- Ranath Nightstride (Alterac Mountains)
+	-- Krol'dok Stronghold (Horde).
+	[93786] = {2548, 59.4, 45.6, "Krom'rosh"}, -- Krom'rosh (Rog'mar)
+	[93787] = {2548, 59.4, 45.6, "Krom'rosh"}, -- Krom'rosh (Rog'mar)
+	[94483] = {2548, 59.4, 45.6, "Krom'rosh"}, -- Krom'rosh (Rog'mar)
+	[94672] = {2548, 59.4, 44.0, "Tran'gul"}, -- Tran'gul (Rog'mar)
+	[94680] = {2548, 59.4, 44.0, "Tran'gul"}, -- Tran'gul (Rog'mar)
+	[94727] = {2548, 59.4, 44.0, "Tran'gul"}, -- Tran'gul (tower behind Krom'rosh); turn in to Clubtoe (Sunnyglade cave 49.9, 47.0)
+	[95417] = {2548, 49.9, 47.0, "Clubtoe"}, -- Clubtoe (Sunnyglade cave)
+	[95602] = {2548, 49.9, 47.0, "Clubtoe"}, -- Clubtoe (Sunnyglade cave)
+	[95427] = {2548, 49.9, 47.0, "Clubtoe"}, -- Clubtoe (Sunnyglade cave)
+	[95420] = {2548, 59.4, 44.0, "Tran'gul"}, -- Tran'gul; turn in to Clugfist (64.4, 14.8)
+	[95424] = {2548, 64.4, 14.8, "Clugfist"}, -- Clugfist (Bolder'ok)
+	[95425] = {2548, 64.4, 14.8, "Clugfist"}, -- Clugfist (Bolder'ok)
+	[95428] = {2548, 64.4, 14.8, "Clugfist"}, -- Clugfist; turn in to Krom'rosh (Rog'mar 59.4, 45.6)
+	[94744] = {2548, 59.4, 45.6, "Krom'rosh"}, -- Krom'rosh (Rog'mar); turn in to Da'grosh (33.4, 38.0)
+	[94748] = {2548, 33.4, 38.0, "Da'grosh"}, -- Da'grosh (Twilight's Shroud)
+	[94745] = {2548, 33.4, 38.0, "Da'grosh"}, -- Da'grosh (Twilight's Shroud)
+	[95431] = {2548, 33.4, 38.0, "Da'grosh"}, -- Da'grosh; turn in to Crag'rog (27.4, 37.0)
+	[95432] = {2548, 27.4, 37.0, "Crag'rog"}, -- Crag'rog
+	[94768] = {2548, 33.4, 38.0, "Da'grosh"}, -- Da'grosh (Twilight's Shroud)
+	[94975] = {2548, 33.4, 38.0, "Da'grosh"}, -- Da'grosh (Twilight's Shroud)
+	[95278] = {2548, 33.4, 38.0, "Da'grosh"}, -- Da'grosh; turn in to Krom'rosh (Rog'mar 59.4, 45.6)
+	[94968] = {2548, 59.4, 45.6, "Krom'rosh"}, -- Krom'rosh (Rog'mar)
+	[94972] = {2548, 59.4, 44.0, "Tran'gul"}, -- Tran'gul (Rog'mar)
+	[94973] = {2548, 59.8, 46.0, "Kreza Darkthorn"}, -- Kreza Darkthorn; started by Krol'dok Moulding, dropped by Tunk
+	-- Razorfen Downs (Forever). The Coldbringer's Eye.
+	[96773] = {1416, 15.4, 73.8, "Archmage Lan'dalock"}, -- Archmage Lan'dalock (Dalaran, outside the Violet Hold)
+	[97196] = {1412, 34.4, 22.8, "Sutara Plainstalker"}, -- Sutara Plainstalker (Camp Gev'rek, Skywatcher Plateau); also 34.6, 22.8
+	-- Scarlet Monastery (Alliance, Forever). Past Due. Silver Enclave; entrance is 14.4, 64.8.
+	[96800] = {1416, 10.0, 63.8, "Magus Olvek"}, -- Magus Olvek (Dalaran, Silver Enclave)
+	-- Alcaz Prison (Alliance).
+	[95194] = {1453, 78.3, 70.7, "Master Mathias Shaw"}, -- Master Mathias Shaw (Stormwind City); turn in to Sully McCleary (Theramore Isle 66.2, 45.1)
+	[95196] = {1445, 66.2, 45.1, "Sully McCleary"}, -- Sully McCleary (Theramore Isle); turn in to Sully McCleary (63.5, 42.3)
+	[95198] = {1445, 63.5, 42.3, "Sully McCleary"}, -- Sully McCleary (Dustwallow Marsh)
+	[95262] = {1445, 63.5, 42.3, "Sully McCleary"}, -- Sully McCleary (Dustwallow Marsh); enter Alcaz Prison
+	[95263] = {1445, 63.5, 42.3, "Sully McCleary"}, -- Sully McCleary (Dustwallow Marsh)
+	[96381] = {1445, 63.5, 42.3, "Sully McCleary"}, -- Sully McCleary (Dustwallow Marsh)
+	[96772] = {1416, 15.3, 73.9, "Archmage Lan'dalock"}, -- Archmage Lan'dalock (Dalaran)
+	-- Alcaz Prison (Horde).
+	[95283] = {1454, 34.3, 39.4, "Eitrigg"}, -- Eitrigg (Orgrimmar); turn in to Nazeer Bloodpike (Brackenwall Village 35.2, 30.7)
+	[95284] = {1445, 35.2, 30.7, "Nazeer Bloodpike"}, -- Nazeer Bloodpike (Brackenwall Village); turn in to Sergeant Ulka (Alcaz Island 70.3, 18.9)
+	[95285] = {1445, 70.3, 18.9, "Sergeant Ulka"}, -- Sergeant Ulka (Alcaz Island)
+	[96332] = {1445, 70.3, 18.9, "Sergeant Ulka"}, -- Sergeant Ulka (Alcaz Island)
+	[96334] = {1445, 70.3, 18.9, "Sergeant Ulka"}, -- Sergeant Ulka (Alcaz Island); turn in to Eitrigg (Orgrimmar 34.3, 39.4)
+	[95309] = {1445, 70.3, 18.9, "Sergeant Ulka"}, -- Sergeant Ulka (Alcaz Island); turn in to Commander Folkar inside Alcaz Prison
+	-- Blackmaw Hold (Alliance).
+	[92345] = {1447, 11.8, 78.4, "Commander Truesong"}, -- Commander Truesong (Talrendis Point); turn in to Mathrengyl Bearwalker (Cenarion Enclave 35.4, 8.4)
+	[92344] = {1457, 35.4, 8.4, "Mathrengyl Bearwalker"}, -- Mathrengyl Bearwalker (Cenarion Enclave)
+	[97173] = {1416, 15.4, 74.1, "Archmage Timear"}, -- Archmage Timear (Dalaran); totem drops from Elder Shaman Bloodmane
+	[92069] = {1447, 42.4, 42.6, "Ogtinc"}, -- Ogtinc (Azshara)
+	-- Blackmaw Hold (Horde).
+	[92346] = {1447, 22.6, 51.4, "Jediga"}, -- Jediga (Valormok); turn in to Nara Wildmane (Elder Rise 75.7, 31.6)
+	[92343] = {1456, 75.7, 31.6, "Nara Wildmane"}, -- Nara Wildmane (Elder Rise)
+	[97198] = {1412, 33.4, 22.6, "Muln Earthfury"}, -- Muln Earthfury (Mulgore); totem drops from Elder Shaman Bloodmane
+	[86791] = {1447, 42.2, 20.2, "Gatekeeper Rageroar"}, -- Gatekeeper Rageroar (Ursolan); turn in to Korsa (63.0, 21.4)
+	[86792] = {1447, 63.0, 21.4, "Korsa"}, -- Korsa (east of Ursolan)
+	[86777] = {1447, 63.0, 21.4, "Korsa"}, -- Korsa (east of Ursolan)
+	[86796] = {1447, 65.0, 15.6, "Graal"}, -- Graal (Legashi Stronghold); turn in to Korsa (63.0, 21.4)
+	[86797] = {1447, 63.0, 21.4, "Korsa"}, -- Korsa; turn in to Gatekeeper Rageroar (42.2, 20.2)
+	-- Blackmaw Hold (both).
+	[97327] = {1447, 42.0, 38.8, "Ekkal"}, -- Ekkal (Ruins of Eldarath)
+	[86746] = {1447, 42.0, 38.8, "Ekkal"}, -- Ekkal (Ruins of Eldarath)
+	[86752] = {1447, 42.0, 38.8, "Ekkal"}, -- Ekkal; turn in to Gatekeeper Rageroar (Ursolan 42.2, 20.2)
+	[86798] = {1447, 42.2, 20.2, "Gatekeeper Rageroar"}, -- Gatekeeper Rageroar; turn in to Gorn One Eye (65.2, 2.6)
+	[87346] = {1447, 65.2, 2.6, "Gorn One Eye"}, -- Gorn One Eye (Timbermaw Hold)
+	[86814] = {1447, 65.2, 2.6, "Gorn One Eye"}, -- Gorn One Eye; turn in to Gatekeeper Rageroar (42.2, 20.2)
+	[92065] = {1447, 42.2, 20.2, "Gatekeeper Rageroar"}, -- Gatekeeper Rageroar (Ursolan)
+	[92066] = {1447, 41.4, 20.0, "Lorekeeper Nok"}, -- Lorekeeper Nok (Ursolan)
+	[92070] = {1447, 43.2, 18.2, "Unele"}, -- Unele (Ursolan); started by the Feathered Charm Necklace inside Blackmaw Hold
+	-- The Shaper's Terrace (Alliance). Digestible Research has no start NPC.
+	[95925] = {1455, 71.5, 15.7, "Curator Thorius"}, -- Curator Thorius (Ironforge)
+	[95924] = {1455, 71.5, 15.7, "Curator Thorius"}, -- Curator Thorius (Ironforge)
+	-- The Shaper's Terrace (Horde).
+	[95928] = {1412, 34.9, 22.1, "Mayena Earthseeker"}, -- Mayena Earthseeker (Camp Gev'rek)
+	[97049] = {1458, 47.6, 73.0, "Chemist Fuely"}, -- Chemist Fuely (Undercity)
+	[95926] = {1458, 48.4, 69.4, "Master Apothecary Faranell"}, -- Master Apothecary Faranell (Undercity)
+	-- Razorfen Downs chain, Strange Pylons through Agamaggan's Blood. Shen'dralas is map 2652.
+	[92914] = {2652, 43.7, 34.4, "Shen'dralar Pylon"}, -- Shen'dralar Pylon (Valley of Bones); turn in to Mordent Evenshade (35.2, 46.6)
+	[96010] = {2652, 35.2, 46.6, "Mordent Evenshade"}, -- Mordent Evenshade (Evenshade's Overlook)
+	[96018] = {2652, 35.2, 46.6, "Mordent Evenshade"}, -- Mordent Evenshade (Evenshade's Overlook)
+	[93016] = {2652, 35.2, 46.6, "Mordent Evenshade"}, -- Mordent Evenshade (Evenshade's Overlook)
+	[93394] = {2652, 35.2, 46.6, "Mordent Evenshade"}, -- Mordent Evenshade; turn in to Magister Kirandis (47.4, 76.5)
+	[93341] = {2652, 53.3, 76.0, "Mithera"}, -- Mithera
+	[93594] = {2652, 53.3, 76.0, "Mithera"}, -- Mithera; turn in to Woodwyrd (Forlorn Gardens 69.7, 71.8)
+	[93404] = {2652, 69.7, 71.8, "Woodwyrd"}, -- Woodwyrd (Forlorn Gardens)
+	[93601] = {2652, 69.7, 71.8, "Woodwyrd"}, -- Woodwyrd; turn in to Kog'thug the Brave (Bristleback Retreat 72.7, 31.2)
+	[93604] = {2652, 72.7, 31.2, "Kog'thug the Brave"}, -- Kog'thug the Brave (Bristleback Retreat)
+	-- Dungeon leads that start at a giver already pinned above.
+	[1956] = {1445, 46.0, 57.0, "Tabetha"}, -- Tabetha (Dustwallow Marsh)
+	[3301] = {1413, 52.2, 31.8, "Tonga Runetotem"}, -- Tonga Runetotem (The Barrens)
+	[2962] = {1426, 45.8, 49.2, "Ozzie Togglevolt"}, -- Ozzie Togglevolt (Dun Morogh)
+	[2948] = {1455, 36.4, 3.6, "Talvash del Kissel"}, -- Talvash del Kissel (Ironforge)
+	[2199] = {1455, 36.0, 4.0, "Talvash del Kissel"}, -- Talvash del Kissel (Ironforge)
+	[3375] = {1455, 36.0, 4.0, "Talvash del Kissel"}, -- Talvash del Kissel (Ironforge)
+	[2361] = {1455, 36.0, 4.0, "Talvash del Kissel"}, -- Talvash del Kissel (Ironforge)
+	[596] = {1434, 32.2, 27.8, "Kin'weelay"}, -- Kin'weelay (Grom'gol)
+	[598] = {1434, 32.2, 27.8, "Kin'weelay"}, -- Kin'weelay (Grom'gol)
+	[3765] = {1453, 21.4, 55.6, "Argos Nightwhisper"}, -- Argos Nightwhisper (Stormwind City)
 }
 
 end

@@ -51,6 +51,13 @@ def import_addon(source):
         if path=='Statistics.lua':
             text += '\nfunction Stats.CancelProcessing() target=nil; pending=nil end\n'
         if path=='UI/Auction.lua':
+            # Recent upstream versions also capture the previous tab. Normalize
+            # that line before applying the guarded ForeverTools variant below.
+            text=text.replace('        local previousTab = ah.Tabs[#ah.Tabs]\n','')
+            text=text.replace('        local tab = CreateFrame("Button", "DisenchantryAuctionTab", ah, "AuctionHouseFrameDisplayModeTabTemplate")',
+                '        local previousTab = ah.Tabs and ah.Tabs[#ah.Tabs]\n        local tab = CreateFrame("Button", "DisenchantryAuctionTab", ah, "AuctionHouseFrameDisplayModeTabTemplate")')
+            text=text.replace('        tab:SetPoint("TOPLEFT", ah.Tabs[#ah.Tabs], "TOPRIGHT", 3, 0)',
+                '        if previousTab and previousTab ~= tab then\n            tab:SetPoint("TOPLEFT", previousTab, "TOPRIGHT", 3, 0)\n        else\n            tab:SetPoint("BOTTOMLEFT", ah, "BOTTOMLEFT", 20, -30)\n        end')
             text=text.replace('"DisenchantryAuctionTab"','"ForeverToolsDisenchantryAuctionTab"')
             text=text.replace('local function create()\n', 'local function create()\n    if not ns.IsEnabled() then return end\n    if ns.ftAuctionTab then ns.ftAuctionTab:Show() end\n')
             text=text.replace('        tab:SetText("Disenchantry")', '        ns.ftAuctionTab = tab\n        tab:SetText("Disenchantry")')

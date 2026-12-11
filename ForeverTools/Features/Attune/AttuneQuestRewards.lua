@@ -61,7 +61,7 @@ FTAttune_Data.questRewards = {
 	[1102] = { choice = {{4197, 1}, {6742, 1}, {6725, 1}} },
 	[1109] = {},
 	[1113] = {},
-	[1139] = { fixed = {{6723, 1}} },
+	[1139] = { choice = {{6723, 1}, {270095, 1}} },
 	[1142] = { choice = {{6752, 1}} },
 	[1144] = { choice = {{6748, 1}, {6750, 1}} },
 	[1149] = {},
@@ -113,6 +113,8 @@ FTAttune_Data.questRewards = {
 	[2846] = { fixed = {{9527, 1}, {9531, 1}} },
 	[2865] = {},
 	[2904] = { choice = {{9535, 1}, {9536, 1}, {270042, 1}} },
+	[2947] = {}, -- Return of the Ring
+	[2949] = {}, -- Return of the Ring
 	[2922] = {},
 	[2923] = {},
 	[2924] = {},
@@ -205,6 +207,9 @@ FTAttune_Data.questRewards = {
 	[4974] = { choice = {{13966, 1}, {13968, 1}, {13965, 1}} },
 	[5102] = { choice = {{13966, 1}, {13968, 1}, {13965, 1}} },
 	[5160] = {},
+	[5161] = {},
+	[5162] = {},
+	[5164] = {},
 	[6821] = {},
 	[7761] = {},
 	[5092] = {},
@@ -271,6 +276,7 @@ FTAttune_Data.questRewards = {
 	[6144] = {},
 	[6163] = {},
 	[7201] = {},
+	[97197] = {}, -- Fragment of the Firelands; 2 gold 1 silver, Earthen Ring +300
 	[6141] = {},
 	[6402] = {},
 	[6403] = {},
@@ -439,6 +445,12 @@ FTAttune_Data.questRewards = {
 	[1954] = {},
 	[1955] = {},
 	[1956] = {},
+	[3765] = {}, -- The Corruption Abroad; experience only
+	[723] = {}, -- Prospect of Faith; experience and reputation only
+	[724] = {}, -- Prospect of Faith; experience and reputation only
+	[725] = {}, -- Passing Word of a Threat; experience and reputation only
+	[726] = {}, -- Passing Word of a Threat; experience and reputation only
+	[762] = { fixed = {{4987, 1}} }, -- An Ambassador of Evil
 	[1957] = {},
 	[1958] = { choice = {{7515, 1}, {9517, 1}} },
 	[8250] = {},
@@ -653,6 +665,12 @@ FTAttune_Data.questRewards = {
 	[4485] = {},
 	[4486] = {},
 	[1661] = { spells = {13819} },
+	-- Horde warhorse. 97022 is a breadcrumb; 94971 teaches Summon Warhorse. 780 xp and Undercity +100 each.
+	[97022] = {},
+	[94971] = { spells = {1279399} },
+	-- Sword of Mourning. 93030 is a breadcrumb. 99187 offers the sword. 620 xp, then 13550 xp.
+	[93030] = {},
+	[99187] = { choice = {{286408, 1}} },
 	-- The Affray. Teaches Berserker Stance.
 	[1719] = { spells = {2458} },
 	-- Forging the Mightstone. The feathers are objectives; these are the turn-in rewards.
@@ -861,6 +879,19 @@ FTAttune_Data.questRewards = {
 	[7648] = {},
 	[7667] = {},
 	[7645] = { fixed = {{18775, 1}} },
+	-- Horde charger. 97186 rewards the horse feed. 97185 teaches Summon Forsaken Charger.
+	[97174] = {},
+	[97175] = {},
+	[97176] = {},
+	[97177] = {},
+	[97178] = {},
+	[97179] = {},
+	[97180] = {},
+	[97182] = {},
+	[97183] = {},
+	[97184] = {},
+	[97185] = { spells = {1296534} },
+	[97186] = { fixed = {{18775, 1}} },
 	-- Class quest reward audit.
 	[8233] = {},
 	[8234] = {},
@@ -910,7 +941,232 @@ FTAttune_Data.questRewards = {
 	[95799] = { choice = {{279880, 1}, {279881, 1}}, fixed = {{272124, 1}} }, -- Findings for the Explorer's League
 	[96078] = { choice = {{279885, 1}, {279886, 1}, {279887, 1}}, fixed = {{270312, 1}, {270313, 1}} }, -- A Tale Spun Around the Fire
 	[96774] = {}, -- Ancient Gurubashi Idol; 1 gold
+	[96775] = {}, -- Zum'rah's Head; 65 silver, Earthen Ring +300, Darkspear Trolls +150
+	[96776] = {}, -- An'she's Radiance; 1 gold 37 silver, Earthen Ring +300, Thunder Bluff +200
 	[97130] = {}, -- Ancient Gurubashi Secrets; 50 silver
+	[96773] = {}, -- The Coldbringer's Eye; 55 silver
+	[92914] = {}, -- Strange Pylons
+	[96010] = {}, -- Fragments of the Pylons
+	[96018] = {}, -- Powering the Pylons
+	[93016] = {}, -- A Brief History Lesson
+	[93394] = {}, -- Meeting the Magister
+	[93341] = {}, -- Forlorn Gardens
+	[93594] = {}, -- Word of the Woods
+	[93404] = { choice = {{272186, 1}, {272187, 1}} }, -- Rot and Regret
+	[93601] = {}, -- Passing the Blame
+	[93604] = {}, -- Agamaggan's Blood
+	[97196] = {}, -- The Coldbringer's Eye; 55 silver
+	[96800] = { choice = {{276898, 1}, {276899, 1}} }, -- Past Due; 45 silver
+	-- Krol'dok Stronghold (Alliance)
+	[94879] = {}, -- Scraps of Knowledge; experience only
+	[94881] = {}, -- Curious Trinkets; experience only
+	[94886] = {}, -- The Western Front; experience only
+	[94888] = {}, -- No Soldier Left Behind; experience only
+	[94889] = {}, -- Carving a Path; 30 silver
+	[94890] = { choice = {{275046, 1}, {275049, 1}} }, -- Bring Me His Head
+	[94907] = {}, -- A Small Favor; experience only
+	[94969] = {}, -- Krol'dok No More!; reward items are blank on Wowhead
+	[94980] = {}, -- Krol'dok Moulding; 55 silver
+	[94982] = { choice = {{279852, 1}, {279853, 1}, {279480, 1}} }, -- Eye of Mugg
+	[94983] = {}, -- Twilight Mementos; experience only
+	[94984] = { choice = {{279854, 1}, {279855, 1}} }, -- Tome of Twilight
+	[94997] = {}, -- Lingering Essence; 55 silver
+	[94998] = { choice = {{279850, 1}} }, -- Curios of Curiosity
+	[96771] = {}, -- Vengeance of the Highborne; 65 silver
+	-- Krol'dok Stronghold (Horde)
+	[93786] = {}, -- A Message in Blood; experience only
+	[93787] = {}, -- Food for the Taking; experience only
+	[94483] = {}, -- Show Them How It's Done; 35 silver
+	[94672] = {}, -- Encroaching Twilight; experience only
+	[94680] = {}, -- Twilight Missives; experience only
+	[94727] = {}, -- Digging for Answers; experience only
+	[94744] = {}, -- The Wayward Warrior; experience only
+	[94745] = {}, -- Carving a Path; 65 silver
+	[94748] = {}, -- Break Their Chains; experience only
+	[94768] = { choice = {{275050, 1}, {275051, 1}} }, -- Bring Me His Head
+	[94968] = { choice = {{279852, 1}, {279480, 1}, {279853, 1}} }, -- Eye of Mugg
+	[94972] = { choice = {{279859, 1}, {279860, 1}} }, -- Tome of Twilight
+	[94973] = {}, -- Krol'dok Moulding; 55 silver
+	[94975] = { fixed = {{267090, 1}} }, -- A Token of Vengeance
+	[95056] = {}, -- Krol'dok No More!; reward items are blank on Wowhead
+	[95278] = {}, -- It Is Time, Brother...; experience only
+	[95417] = {}, -- The Purple Ones; experience only
+	[95420] = {}, -- Land of Giants; experience only
+	[95424] = {}, -- Might Makes Right; experience only
+	[95425] = {}, -- Unworthy Champion; experience only
+	[95427] = {}, -- Twilight No More!; 25 silver
+	[95428] = {}, -- Clugfist's Decree; experience only
+	[95431] = {}, -- Rumblings of Discontent; experience only
+	[95432] = {}, -- Rise Up!; experience only
+	[95602] = {}, -- Sickening Lights; experience only
+	-- Alcaz Prison
+	[95194] = {}, -- Our Man in Theramore
+	[95196] = {}, -- Watch Yer Back
+	[95198] = {}, -- The Return of the King?
+	[95262] = {}, -- The Secret Prison; gold, experience, and reputation only
+	[95263] = {}, -- Somber News; experience and reputation only
+	[95283] = {}, -- The Missing Kor'kron
+	[95284] = {}, -- The Elite of the Elite
+	[95285] = {}, -- Right Place, Wrong Time
+	[95309] = {}, -- No Orc Left Behind
+	[96332] = { choice = {{279824, 1}, {279826, 1}, {279829, 1}} }, -- A Little Payback
+	[96334] = { choice = {{279448, 1}, {279473, 1}} }, -- Blood Red Bandanas
+	[96335] = {}, -- The Man in the Iron Chains
+	[96381] = { choice = {{279825, 1}, {279826, 1}, {279829, 1}} }, -- A Bit of Wet Work
+	[96772] = {}, -- The Dragon's Journal
+	-- Blackmaw Hold
+	[92343] = {}, -- Get to the Roots of It
+	[92344] = {}, -- Get to the Roots of It
+	[92345] = {}, -- Beneath Nordrassil
+	[92346] = {}, -- Beneath Nordrassil
+	[97173] = {}, -- Blackmaw Magic
+	[97198] = {}, -- Blackmaw Magic
+	[97327] = {}, -- Blackmaw Pouches
+	[86746] = {}, -- The Legashi Threat
+	[86752] = {}, -- Report to Rageroar
+	[86777] = { choice = {{259892, 1}, {260166, 1}, {260167, 1}} }, -- Master Feardred
+	[86791] = {}, -- Missing Blackmaw Scouts
+	[86792] = {}, -- Thinning Their Forces
+	[86796] = {}, -- Later, Satyr
+	[86797] = {}, -- Return to Rageroar
+	[86798] = {}, -- Timbermaw Reinforcements
+	[86814] = { choice = {{260183, 1}, {260184, 1}, {260185, 1}} }, -- Blackmaw Counter-Offensive
+	[87346] = {}, -- Chieftain Bloodmaw
+	[92065] = { choice = {{260216, 1}, {260217, 1}, {260218, 1}, {260219, 1}} }, -- Blackmaw Reclamation
+	[92066] = { choice = {{279891, 1}, {279892, 1}} }, -- The Twin Bears
+	[92067] = { fixed = {{249900, 1}} }, -- Feeding Time!
+	[92069] = { choice = {{260213, 1}, {260214, 1}, {260215, 1}} }, -- Claws That Rend, Tusks that Gore
+	[92070] = { choice = {{279893, 1}} }, -- A Lost Memento
+	-- The Shaper's Terrace
+	[95790] = { choice = {{279931, 1}, {279901, 1}} }, -- Digestible Research
+	[95924] = { choice = {{279903, 1}, {279905, 1}} }, -- Panic at the Digsite
+	[95925] = { choice = {{279908, 1}, {279910, 1}, {279912, 1}} }, -- Mapping the Way Forward
+	[95926] = { choice = {{279908, 1}, {279910, 1}, {279912, 1}} }, -- The Dark Crystal
+	[95928] = { choice = {{279904, 1}, {279906, 1}} }, -- Crystalline Elements
+	[97049] = { choice = {{279932, 1}, {279902, 1}} }, -- Essence of Seeping Slimes
+	-- Dungeon Set Upgrade (Tier 0.5): shared quests
+	[8922] = {}, -- A Supernatural Device
+	[8923] = {}, -- A Supernatural Device
+	[8921] = { fixed = {{22320, 1}} }, -- The Ectoplasmic Distiller: Mux's Quality Goods
+	[8924] = {}, -- Hunting for Ectoplasm
+	[8925] = {}, -- A Portable Power Source
+	[8928] = {}, -- A Shifty Merchant
+	[8977] = {}, -- Return to Deliana
+	[8978] = {}, -- Return to Mokvar
+	[8929] = {}, -- In Search of Anthion
+	[8930] = {}, -- In Search of Anthion
+	[8945] = { fixed = {{22137, 1}} }, -- Dead Man's Plea: Ysida's Satchel
+	[8946] = {}, -- Proof of Life
+	[8947] = {}, -- Anthion's Strange Request
+	[8948] = {}, -- Anthion's Old Friend
+	[8949] = { choice = {{22150, 1}, {22149, 1}} }, -- Falrin's Vendetta: Beads of Ogre Might, Beads of Ogre Mojo
+	[8950] = {}, -- The Instigator's Enchantment
+	[9015] = {}, -- The Challenge
+	[8960] = {}, -- Bodley's Unfortunate Fate
+	[8961] = {}, -- Three Kings of Flame
+	[8962] = {}, -- Components of Importance
+	[8963] = {}, -- Components of Importance
+	[8964] = {}, -- Components of Importance
+	[8965] = {}, -- Components of Importance
+	[8966] = {}, -- The Left Piece of Lord Valthalak's Amulet
+	[8967] = {}, -- The Left Piece of Lord Valthalak's Amulet
+	[8968] = {}, -- The Left Piece of Lord Valthalak's Amulet
+	[8969] = {}, -- The Left Piece of Lord Valthalak's Amulet
+	[8970] = {}, -- I See Alcaz Island In Your Future...
+	[8985] = { choice = {{22192, 3}, {22193, 3}} }, -- More Components of Importance: Bloodkelp Elixir of Dodging, Bloodkelp Elixir of Resistance
+	[8986] = { choice = {{22192, 3}, {22193, 3}} }, -- More Components of Importance: Bloodkelp Elixir of Dodging, Bloodkelp Elixir of Resistance
+	[8987] = { choice = {{22192, 3}, {22193, 3}} }, -- More Components of Importance: Bloodkelp Elixir of Dodging, Bloodkelp Elixir of Resistance
+	[8988] = { choice = {{22192, 3}, {22193, 3}} }, -- More Components of Importance: Bloodkelp Elixir of Dodging, Bloodkelp Elixir of Resistance
+	[8989] = {}, -- The Right Piece of Lord Valthalak's Amulet
+	[8990] = {}, -- The Right Piece of Lord Valthalak's Amulet
+	[8991] = {}, -- The Right Piece of Lord Valthalak's Amulet
+	[8992] = {}, -- The Right Piece of Lord Valthalak's Amulet
+	[8994] = {}, -- Final Preparations
+	[8995] = {}, -- Mea Culpa, Lord Valthalak
+	[8996] = { fixed = {{22057, 1}, {22344, 1}} }, -- Return to Bodley: Brazier of Invocation, Brazier of Invocation: User's Manual
+	[8997] = {}, -- Back to the Beginning
+	[8998] = {}, -- Back to the Beginning
+	-- Dungeon Set Upgrade (Tier 0.5): DRUID
+	[8905] = { fixed = {{22108, 1}} }, -- An Earnest Proposition: Feralheart Bracers
+	[8926] = { fixed = {{22106, 1}, {22110, 1}} }, -- Just Compensation: Feralheart Belt, Feralheart Gloves
+	[8951] = { fixed = {{22107, 1}, {22111, 1}, {22112, 1}} }, -- Anthion's Parting Words: Feralheart Boots, Feralheart Kilt, Feralheart Spaulders
+	[8999] = { fixed = {{22109, 1}, {22113, 1}} }, -- Saving the Best for Last: Feralheart Cowl, Feralheart Vest
+	[8913] = { fixed = {{22108, 1}} }, -- An Earnest Proposition: Feralheart Bracers
+	[8927] = { fixed = {{22106, 1}, {22110, 1}} }, -- Just Compensation: Feralheart Belt, Feralheart Gloves
+	[9016] = { fixed = {{22107, 1}, {22111, 1}, {22112, 1}} }, -- Anthion's Parting Words: Feralheart Boots, Feralheart Kilt, Feralheart Spaulders
+	[9007] = { fixed = {{22109, 1}, {22113, 1}} }, -- Saving the Best for Last: Feralheart Cowl, Feralheart Vest
+	-- Dungeon Set Upgrade (Tier 0.5): HUNTER
+	[8906] = { fixed = {{22011, 1}} }, -- An Earnest Proposition: Beastmaster's Bindings
+	[8931] = { fixed = {{22010, 1}, {22015, 1}} }, -- Just Compensation: Beastmaster's Belt, Beastmaster's Gloves
+	[8952] = { fixed = {{22061, 1}, {22017, 1}, {22016, 1}} }, -- Anthion's Parting Words: Beastmaster's Boots, Beastmaster's Pants, Beastmaster's Mantle
+	[9000] = { fixed = {{22013, 1}, {22060, 1}} }, -- Saving the Best for Last: Beastmaster's Cap, Beastmaster's Tunic
+	[8914] = { fixed = {{22011, 1}} }, -- An Earnest Proposition: Beastmaster's Bindings
+	[8938] = { fixed = {{22010, 1}, {22015, 1}} }, -- Just Compensation: Beastmaster's Belt, Beastmaster's Gloves
+	[9017] = { fixed = {{22061, 1}, {22017, 1}, {22016, 1}} }, -- Anthion's Parting Words: Beastmaster's Boots, Beastmaster's Pants, Beastmaster's Mantle
+	[9008] = { fixed = {{22013, 1}, {22060, 1}} }, -- Saving the Best for Last: Beastmaster's Cap, Beastmaster's Tunic
+	-- Dungeon Set Upgrade (Tier 0.5): MAGE
+	[8907] = { fixed = {{22063, 1}} }, -- An Earnest Proposition: Sorcerer's Bindings
+	[8932] = { fixed = {{22062, 1}, {22066, 1}} }, -- Just Compensation: Sorcerer's Belt, Sorcerer's Gloves
+	[8953] = { fixed = {{22064, 1}, {22067, 1}, {22068, 1}} }, -- Anthion's Parting Words: Sorcerer's Boots, Sorcerer's Leggings, Sorcerer's Mantle
+	[9001] = { fixed = {{22065, 1}, {22069, 1}} }, -- Saving the Best for Last: Sorcerer's Crown, Sorcerer's Robes
+	[8915] = { fixed = {{22063, 1}} }, -- An Earnest Proposition: Sorcerer's Bindings
+	[8939] = { fixed = {{22062, 1}, {22066, 1}} }, -- Just Compensation: Sorcerer's Belt, Sorcerer's Gloves
+	[9018] = { fixed = {{22064, 1}, {22067, 1}, {22068, 1}} }, -- Anthion's Parting Words: Sorcerer's Boots, Sorcerer's Leggings, Sorcerer's Mantle
+	[9014] = { fixed = {{22065, 1}, {22069, 1}} }, -- Saving the Best for Last: Sorcerer's Crown, Sorcerer's Robes
+	-- Dungeon Set Upgrade (Tier 0.5): PALADIN
+	[8908] = { fixed = {{22088, 1}} }, -- An Earnest Proposition: Soulforge Bracers
+	[8933] = { fixed = {{22086, 1}, {22090, 1}} }, -- Just Compensation: Soulforge Belt, Soulforge Gauntlets
+	[8954] = { fixed = {{22087, 1}, {22092, 1}, {22093, 1}} }, -- Anthion's Parting Words: Soulforge Boots, Soulforge Legplates, Soulforge Spaulders
+	[9002] = { fixed = {{22091, 1}, {22089, 1}} }, -- Saving the Best for Last: Soulforge Helm, Soulforge Breastplate
+	[97411] = { choice = {{226985, 1}, {226977, 1}, {226970, 1}} }, -- An Earnest Proposition: Soulforge Wristguards, Soulforge Bindings, Soulforge Bracers
+	[97412] = { choice = {{227343, 1}, {227344, 1}, {227345, 1}} }, -- Just Compensation: Merciful Gloves and Belt Set, Radiant Gloves and Belt Set, Divine Will Gloves and Belt Set
+	[97413] = { choice = {{227368, 1}, {227369, 1}, {227370, 1}} }, -- Anthion's Parting Words: Merciful Boots, Legs, and Shoulders Set, Radiant Boots, Legs, and Shoulders Set, Divine Will Boots, Legs, and Shoulders Set
+	[97414] = { choice = {{227390, 1}, {227391, 1}, {227392, 1}} }, -- Saving the Best for Last: Merciful Helm and Chestpiece Set, Radiant Helm and Chestpiece Set, Divine Will Helm and Chestpiece Set
+	-- Dungeon Set Upgrade (Tier 0.5): PRIEST
+	[8909] = { fixed = {{22079, 1}} }, -- An Earnest Proposition: Virtuous Bracers
+	[8934] = { fixed = {{22078, 1}, {22081, 1}} }, -- Just Compensation: Virtuous Belt, Virtuous Gloves
+	[8955] = { fixed = {{22084, 1}, {22085, 1}, {22082, 1}} }, -- Anthion's Parting Words: Virtuous Sandals, Virtuous Skirt, Virtuous Mantle
+	[9003] = { fixed = {{22080, 1}, {22083, 1}} }, -- Saving the Best for Last: Virtuous Crown, Virtuous Robe
+	[8916] = { fixed = {{22079, 1}} }, -- An Earnest Proposition: Virtuous Bracers
+	[8940] = { fixed = {{22078, 1}, {22081, 1}} }, -- Just Compensation: Virtuous Belt, Virtuous Gloves
+	[9019] = { fixed = {{22084, 1}, {22085, 1}, {22082, 1}} }, -- Anthion's Parting Words: Virtuous Sandals, Virtuous Skirt, Virtuous Mantle
+	[9009] = { fixed = {{22080, 1}, {22083, 1}} }, -- Saving the Best for Last: Virtuous Crown, Virtuous Robe
+	-- Dungeon Set Upgrade (Tier 0.5): ROGUE
+	[8910] = { fixed = {{22004, 1}} }, -- An Earnest Proposition: Darkmantle Bracers
+	[8935] = { fixed = {{22002, 1}, {22006, 1}} }, -- Just Compensation: Darkmantle Belt, Darkmantle Gloves
+	[8956] = { fixed = {{22003, 1}, {22007, 1}, {22008, 1}} }, -- Anthion's Parting Words: Darkmantle Boots, Darkmantle Pants, Darkmantle Spaulders
+	[9004] = { fixed = {{22005, 1}, {22009, 1}} }, -- Saving the Best for Last: Darkmantle Cap, Darkmantle Tunic
+	[8917] = { fixed = {{22004, 1}} }, -- An Earnest Proposition: Darkmantle Bracers
+	[8941] = { fixed = {{22006, 1}, {22002, 1}} }, -- Just Compensation: Darkmantle Gloves, Darkmantle Belt
+	[9020] = { fixed = {{22003, 1}, {22007, 1}, {22008, 1}} }, -- Anthion's Parting Words: Darkmantle Boots, Darkmantle Pants, Darkmantle Spaulders
+	[9010] = { fixed = {{22005, 1}, {22009, 1}} }, -- Saving the Best for Last: Darkmantle Cap, Darkmantle Tunic
+	-- Dungeon Set Upgrade (Tier 0.5): SHAMAN
+	[97447] = { choice = {{227001, 1}, {227009, 1}, {227017, 1}} }, -- An Earnest Proposition: Bindings of The Five Thunders, Bracers of The Five Thunders, Bands of The Five Thunders
+	[97448] = { choice = {{227350, 1}, {227351, 1}, {227352, 1}} }, -- Just Compensation: Relief's Gloves and Belt Set, Eruption's Gloves and Belt Set, Impact's Gloves and Belt Set
+	[97449] = { choice = {{227375, 1}, {227376, 1}, {227377, 1}} }, -- Anthion's Parting Words: Relief's Boots, Legs, and Shoulders Set, Eruption's Boots, Legs, and Shoulders Set, Impact's Boots, Legs, and Shoulders Set
+	[97450] = { choice = {{227397, 1}, {227398, 1}, {227399, 1}} }, -- Saving the Best for Last: Relief's Helm and Chestpiece Set, Eruption's Helm and Chestpiece Set, Impact's Helm and Chestpiece Set
+	[8918] = { fixed = {{22095, 1}} }, -- An Earnest Proposition: Bindings of The Five Thunders
+	[8942] = { fixed = {{22098, 1}, {22099, 1}} }, -- Just Compensation: Cord of The Five Thunders, Gauntlets of The Five Thunders
+	[8957] = { fixed = {{22096, 1}, {22100, 1}, {22101, 1}} }, -- Anthion's Parting Words: Boots of The Five Thunders, Kilt of The Five Thunders, Pauldrons of The Five Thunders
+	[9011] = { fixed = {{22097, 1}, {22102, 1}} }, -- Saving the Best for Last: Coif of The Five Thunders, Vest of The Five Thunders
+	-- Dungeon Set Upgrade (Tier 0.5): WARLOCK
+	[8911] = { fixed = {{22071, 1}} }, -- An Earnest Proposition: Deathmist Bracers
+	[8936] = { fixed = {{22070, 1}, {22077, 1}} }, -- Just Compensation: Deathmist Belt, Deathmist Wraps
+	[8958] = { fixed = {{22076, 1}, {22072, 1}, {22073, 1}} }, -- Anthion's Parting Words: Deathmist Sandals, Deathmist Leggings, Deathmist Mantle
+	[9005] = { fixed = {{22074, 1}, {22075, 1}} }, -- Saving the Best for Last: Deathmist Mask, Deathmist Robe
+	[8919] = { fixed = {{22071, 1}} }, -- An Earnest Proposition: Deathmist Bracers
+	[8943] = { fixed = {{22070, 1}, {22077, 1}} }, -- Just Compensation: Deathmist Belt, Deathmist Wraps
+	[9021] = { fixed = {{22076, 1}, {22072, 1}, {22073, 1}} }, -- Anthion's Parting Words: Deathmist Sandals, Deathmist Leggings, Deathmist Mantle
+	[9012] = { fixed = {{22074, 1}, {22075, 1}} }, -- Saving the Best for Last: Deathmist Mask, Deathmist Robe
+	-- Dungeon Set Upgrade (Tier 0.5): WARRIOR
+	[8912] = { fixed = {{21996, 1}} }, -- An Earnest Proposition: Bracers of Heroism
+	[8937] = { fixed = {{21994, 1}, {21998, 1}} }, -- Just Compensation: Belt of Heroism, Gauntlets of Heroism
+	[8959] = { fixed = {{21995, 1}, {22000, 1}, {22001, 1}} }, -- Anthion's Parting Words: Boots of Heroism, Legplates of Heroism, Spaulders of Heroism
+	[9006] = { fixed = {{21999, 1}, {21997, 1}} }, -- Saving the Best for Last: Helm of Heroism, Breastplate of Heroism
+	[8920] = { fixed = {{21996, 1}} }, -- An Earnest Proposition: Bracers of Heroism
+	[8944] = { fixed = {{21994, 1}, {21998, 1}} }, -- Just Compensation: Belt of Heroism, Gauntlets of Heroism
+	[9022] = { fixed = {{21995, 1}, {22000, 1}, {22001, 1}} }, -- Anthion's Parting Words: Boots of Heroism, Legplates of Heroism, Spaulders of Heroism
+	[9013] = { fixed = {{21999, 1}, {21997, 1}} }, -- Saving the Best for Last: Helm of Heroism, Breastplate of Heroism
 }
 
 -- name, icon file, quality. Used when the client has not cached the item.
@@ -939,6 +1195,8 @@ FTAttune_Data.rewardItems = {
 	[4534] = {"Steel-clasped Bracers", "inv_bracer_06", 3},
 	[4746] = {"Doomsayer's Robe", "inv_chest_cloth_19", 3},
 	[6723] = {"Medal of Courage", "inv_jewelry_amulet_03", 3},
+	[270095] = {"Medal of Valor", "inv_jewelry_necklace_03", 2},
+	[4987] = {"Dwarf Captain's Sword", "inv_sword_25", 2},
 	[7673] = {"Talvash's Enhancing Necklace", "inv_jewelry_necklace_02", 3},
 	[5342] = {"Raptor Punch", "inv_drink_04", 1},
 	[5343] = {"Barkeeper's Cloak", "inv_misc_cape_03", 2},
@@ -1123,6 +1381,7 @@ FTAttune_Data.rewardItems = {
 	-- Mage level 10 spell focus
 	[7507] = {"Arcane Orb", "inv_misc_orb_01", 2},
 	[7508] = {"Ley Orb", "inv_misc_orb_01", 2},
+	[286408] = {"Sword of Mourning", "inv_sword_25", 3},
 	[9513] = {"Ley Staff", "inv_staff_21", 2},
 	[9514] = {"Arcane Staff", "inv_staff_10", 2},
 	[250344] = {"Elixir of Minor Spirit", "inv_potion_113", 1},
@@ -1315,6 +1574,187 @@ FTAttune_Data.rewardItems = {
 	[279888] = {"Tidesoaked Leggings", "inv_pants_13", 2},
 	[279889] = {"Naga Priestess's Mantle", "inv_shoulder_18", 2},
 	[279930] = {"Saltseer's Helm", "inv_helmet_15", 2},
+	-- Krol'dok Stronghold
+	[267086] = {"Eye of Mugg", "inv_misc_eye_04", 1},
+	[267090] = {"Semblance of Twilight", "inv_misc_ear_human_01", 2},
+	[267091] = {"Cultist Ear", "inv_misc_ear_human_01", 1},
+	[267104] = {"Tome of Twilight", "inv_misc_book_05", 1},
+	[267137] = {"Krol'dok Moulding", "inv_ingot_platinum", 1},
+	[267138] = {"Krol'dok Moulding", "inv_ingot_platinum", 1},
+	[267234] = {"Twilight Bangle", "inv_7_0raid_necklace_13b", 1},
+	[275046] = {"Twilight Overlord Drape", "inv_misc_cape_22", 2},
+	[275049] = {"Farholde Bastion", "inv_shield_03", 2},
+	[275050] = {"Cloak of the Cult", "inv_misc_cape_22", 2},
+	[275051] = {"Twilight Barrier", "inv_shield_03", 2},
+	[279480] = {"Bigger Rock on Bigger Stick", "inv_mace_04", 3},
+	[279850] = {"Curio-Adorned Necklace", "inv_jewelry_necklace_04", 3},
+	[279852] = {"Rock on Stick", "inv_hammer_09", 3},
+	[279853] = {"Stick No Rock", "inv_staff_22", 3},
+	[279854] = {"Twilight Initiate's Belt", "inv_belt_26", 2},
+	[279855] = {"Torn Cultist Cloak", "inv_misc_cape_19", 2},
+	[279859] = {"Indoctrinated Choker", "inv_jewelry_necklace_11", 2},
+	[279860] = {"Convert's Bindings", "inv_bracer_07", 2},
+	-- Razorfen Downs / Scarlet Monastery (Forever)
+	[273169] = {"The Lost Magic of the Runemasters", "inv_10_specialization_professionbook_inscription_color1", 1},
+	[276898] = {"Salve and Salvation", "inv_misc_book_01", 3},
+	[276899] = {"Knucklebound Thimble", "inv_jewelry_ring_01", 3},
+	[276916] = {"The Coldbringer's Eye", "spell_animamaldraxxus_orb", 1},
+	-- Alcaz Prison
+	[274028] = {"Blood Red Bandana", "inv_misc_bandana_03", 1},
+	[276890] = {"Zarla's Journal", "inv_10_specialization_professionbook_jewelcrafting_color1", 1},
+	[279448] = {"Bloodsplattered Bandana", "inv_misc_bandana_03", 2},
+	[279473] = {"Makeshift Belt", "inv_misc_clothscrap_02", 2},
+	[279824] = {"Kor'kron Battle Gauntlets", "inv_gauntlets_03", 2},
+	[279825] = {"Theramore Defender's Gauntlets", "inv_gauntlets_03", 2},
+	[279826] = {"Marshdweller's Pants", "inv_pants_10", 2},
+	[279829] = {"Naga Scale Spaulders", "inv_shoulder_07", 2},
+	-- Blackmaw Hold
+	[249900] = {"Regurgitated Seed Pod", "inv_farm_goldenseed", 1},
+	[250773] = {"Nordrassil Root Cap", "inv_misc_herb_nightmarevine_stem", 1},
+	[259892] = {"Feardred's Cleansed Amulet", "inv_jewelry_amulet_07", 2},
+	[260166] = {"Rageroar's Best Club", "inv_hammer_2h_maul_a_01_hd", 2},
+	[260167] = {"Adventurer's Lost Boots", "inv_boots_chain_07", 2},
+	[260183] = {"Sacred Bangle", "inv_jewelry_ring_13", 3},
+	[260184] = {"Cliff Walker's Cinch", "inv_belt_49b", 3},
+	[260185] = {"Hippogryph Hide Boots", "inv_boots_chain_04", 3},
+	[260213] = {"Great Bear Claw", "inv_misc_monsterclaw_04", 2},
+	[260214] = {"Staff of Wild Beasts", "inv_staff_51", 2},
+	[260215] = {"Wild Malleus", "inv_mace_01", 2},
+	[260216] = {"Ouroboros Ring", "inv_jewelry_ring_40", 3},
+	[260217] = {"Eagle's Head Signet", "inv_jewelry_ring_zulgurub_01", 3},
+	[260218] = {"Malefactor's End", "inv_jewelry_ring_66", 3},
+	[260219] = {"Engraved Band", "inv_jewelcrafting_70_lvlupring_purple", 3},
+	[273050] = {"Blackmaw Pouch", "inv_misc_bag_03", 1},
+	[279891] = {"Guidance of Ursoc", "inv_misc_cape_08", 2},
+	[279892] = {"Wisdom of Ursol", "inv_misc_cape_05", 2},
+	[279893] = {"Nama's Cherished Necklace", "inv_misc_necklace_feather09", 2},
+	-- The Shaper's Terrace
+	[271771] = {"Drained Crystal Fragment", "inv_jewelcrafting_taladitecrystal", 1},
+	[271894] = {"Fiery Crystal", "inv_jewelcrafting_crimsonspinel_01", 1},
+	[271898] = {"Charged Crystal", "inv_jewelcrafting_lionseye_01", 1},
+	[271902] = {"Noxious Crystal", "inv_jewelcrafting_seasprayemerald_01", 1},
+	[271912] = {"Moist Crystal", "inv_jewelcrafting_empyreansapphire_01", 1},
+	[276235] = {"Seeping Slime Essence", "inv_misc_slime_02", 1},
+	[279901] = {"Expeditionary Legplates", "inv_pants_04", 3},
+	[279902] = {"Reinforced Muck Protectors", "inv_pants_04", 3},
+	[279903] = {"Diemetradon Scale Spaulders", "inv_shoulder_28", 3},
+	[279904] = {"Crystalline Pauldrons", "inv_shoulder_26", 3},
+	[279905] = {"Ravasaur Hide Footpads", "inv_boots_05", 3},
+	[279906] = {"Potent Treads", "inv_boots_05", 3},
+	[279908] = {"Crystal-Infused Cleaver", "inv_axe_21", 3},
+	[279910] = {"Beastslayer's Trident", "inv_spear_04", 3},
+	[279912] = {"Faintly Glowing Orb", "inv_misc_orb_01", 3},
+	[279931] = {"Lost Researcher's Hood", "inv_helmet_29", 3},
+	[279932] = {"Slime-Resistant Shroud", "inv_helmet_29", 3},
+	[258296] = {"Vial of Earth Song Water", "ability_mage_conjurefoodrank12", 2},
+	[260237] = {"Virulent Blood of Agamaggan", "inv_potion_08", 1},
+	[272186] = {"Overgrown Cuffs", "inv_bracer_02", 3},
+	[272187] = {"Thornplated Cord", "inv_belt_23", 3},
+	-- Dungeon Set Upgrade (Tier 0.5)
+	[22320] = {"Mux's Quality Goods", "inv_misc_bag_12", 1},
+	[22137] = {"Ysida's Satchel", "inv_misc_bag_20", 1},
+	[22150] = {"Beads of Ogre Might", "inv_jewelry_amulet_05", 3},
+	[22149] = {"Beads of Ogre Mojo", "inv_jewelry_amulet_05", 3},
+	[22192] = {"Bloodkelp Elixir of Dodging", "inv_potion_52", 1},
+	[22193] = {"Bloodkelp Elixir of Resistance", "inv_potion_21", 1},
+	[22057] = {"Brazier of Invocation", "inv_misc_enggizmos_23", 1},
+	[22344] = {"Brazier of Invocation: User's Manual", "inv_misc_book_09", 1},
+	[22108] = {"Feralheart Bracers", "inv_bracer_09", 3},
+	[22106] = {"Feralheart Belt", "inv_belt_15", 3},
+	[22110] = {"Feralheart Gloves", "inv_gauntlets_17", 4},
+	[22107] = {"Feralheart Boots", "inv_boots_08", 4},
+	[22111] = {"Feralheart Kilt", "inv_pants_08", 3},
+	[22112] = {"Feralheart Spaulders", "inv_shoulder_01", 3},
+	[22109] = {"Feralheart Cowl", "inv_helmet_27", 4},
+	[22113] = {"Feralheart Vest", "inv_chest_plate06", 4},
+	[22011] = {"Beastmaster's Bindings", "inv_bracer_17", 3},
+	[22010] = {"Beastmaster's Belt", "inv_belt_28", 3},
+	[22015] = {"Beastmaster's Gloves", "inv_gauntlets_10", 4},
+	[22061] = {"Beastmaster's Boots", "inv_boots_plate_07", 4},
+	[22017] = {"Beastmaster's Pants", "inv_pants_03", 3},
+	[22016] = {"Beastmaster's Mantle", "inv_shoulder_10", 3},
+	[22013] = {"Beastmaster's Cap", "inv_helmet_24", 4},
+	[22060] = {"Beastmaster's Tunic", "inv_chest_chain_03", 4},
+	[22063] = {"Sorcerer's Bindings", "inv_jewelry_ring_23", 3},
+	[22062] = {"Sorcerer's Belt", "inv_belt_08", 3},
+	[22066] = {"Sorcerer's Gloves", "inv_gauntlets_17", 4},
+	[22064] = {"Sorcerer's Boots", "inv_boots_02", 4},
+	[22067] = {"Sorcerer's Leggings", "inv_pants_06", 3},
+	[22068] = {"Sorcerer's Mantle", "inv_shoulder_23", 3},
+	[22065] = {"Sorcerer's Crown", "inv_crown_02", 4},
+	[22069] = {"Sorcerer's Robes", "inv_chest_cloth_25", 4},
+	[22088] = {"Soulforge Bracers", "inv_bracer_14", 3},
+	[22086] = {"Soulforge Belt", "inv_belt_11", 3},
+	[22090] = {"Soulforge Gauntlets", "inv_gauntlets_19", 4},
+	[22087] = {"Soulforge Boots", "inv_boots_plate_03", 4},
+	[22092] = {"Soulforge Legplates", "inv_pants_04", 3},
+	[22093] = {"Soulforge Spaulders", "inv_shoulder_10", 3},
+	[22091] = {"Soulforge Helm", "inv_helmet_08", 4},
+	[22089] = {"Soulforge Breastplate", "inv_chest_plate03", 4},
+	[226985] = {"Soulforge Wristguards", "inv_bracer_14", 3},
+	[226977] = {"Soulforge Bindings", "inv_bracer_14", 3},
+	[226970] = {"Soulforge Bracers", "inv_bracer_14", 3},
+	[227343] = {"Merciful Gloves and Belt Set", "inv_box_01", 4},
+	[227344] = {"Radiant Gloves and Belt Set", "inv_box_01", 4},
+	[227345] = {"Divine Will Gloves and Belt Set", "inv_box_01", 4},
+	[227368] = {"Merciful Boots, Legs, and Shoulders Set", "inv_box_01", 4},
+	[227369] = {"Radiant Boots, Legs, and Shoulders Set", "inv_box_01", 4},
+	[227370] = {"Divine Will Boots, Legs, and Shoulders Set", "inv_box_01", 4},
+	[227390] = {"Merciful Helm and Chestpiece Set", "inv_box_01", 4},
+	[227391] = {"Radiant Helm and Chestpiece Set", "inv_box_01", 4},
+	[227392] = {"Divine Will Helm and Chestpiece Set", "inv_box_01", 4},
+	[22079] = {"Virtuous Bracers", "inv_belt_31", 3},
+	[22078] = {"Virtuous Belt", "inv_belt_10", 3},
+	[22081] = {"Virtuous Gloves", "inv_gauntlets_14", 4},
+	[22084] = {"Virtuous Sandals", "inv_boots_05", 4},
+	[22085] = {"Virtuous Skirt", "inv_pants_08", 3},
+	[22082] = {"Virtuous Mantle", "inv_shoulder_02", 3},
+	[22080] = {"Virtuous Crown", "inv_crown_01", 4},
+	[22083] = {"Virtuous Robe", "inv_chest_cloth_11", 4},
+	[22004] = {"Darkmantle Bracers", "inv_bracer_07", 3},
+	[22002] = {"Darkmantle Belt", "inv_belt_03", 3},
+	[22006] = {"Darkmantle Gloves", "inv_gauntlets_24", 4},
+	[22003] = {"Darkmantle Boots", "inv_boots_08", 4},
+	[22007] = {"Darkmantle Pants", "inv_pants_02", 3},
+	[22008] = {"Darkmantle Spaulders", "inv_shoulder_07", 3},
+	[22005] = {"Darkmantle Cap", "inv_helmet_41", 4},
+	[22009] = {"Darkmantle Tunic", "inv_chest_leather_07", 4},
+	[227001] = {"Bindings of The Five Thunders", "inv_bracer_02", 3},
+	[227009] = {"Bracers of The Five Thunders", "inv_bracer_02", 3},
+	[227017] = {"Bands of The Five Thunders", "inv_bracer_02", 3},
+	[227350] = {"Relief's Gloves and Belt Set", "inv_box_01", 4},
+	[227351] = {"Eruption's Gloves and Belt Set", "inv_box_01", 4},
+	[227352] = {"Impact's Gloves and Belt Set", "inv_box_01", 4},
+	[227375] = {"Relief's Boots, Legs, and Shoulders Set", "inv_box_01", 4},
+	[227376] = {"Eruption's Boots, Legs, and Shoulders Set", "inv_box_01", 4},
+	[227377] = {"Impact's Boots, Legs, and Shoulders Set", "inv_box_01", 4},
+	[227397] = {"Relief's Helm and Chestpiece Set", "inv_box_01", 4},
+	[227398] = {"Eruption's Helm and Chestpiece Set", "inv_box_01", 4},
+	[227399] = {"Impact's Helm and Chestpiece Set", "inv_box_01", 4},
+	[22095] = {"Bindings of The Five Thunders", "inv_bracer_02", 3},
+	[22098] = {"Cord of The Five Thunders", "inv_belt_16", 3},
+	[22099] = {"Gauntlets of The Five Thunders", "inv_gauntlets_11", 4},
+	[22096] = {"Boots of The Five Thunders", "inv_boots_wolf", 4},
+	[22100] = {"Kilt of The Five Thunders", "inv_pants_03", 3},
+	[22101] = {"Pauldrons of The Five Thunders", "inv_shoulder_29", 3},
+	[22097] = {"Coif of The Five Thunders", "inv_helmet_04", 4},
+	[22102] = {"Vest of The Five Thunders", "inv_chest_chain_11", 4},
+	[22071] = {"Deathmist Bracers", "inv_bracer_13", 3},
+	[22070] = {"Deathmist Belt", "inv_belt_12", 3},
+	[22077] = {"Deathmist Wraps", "inv_gauntlets_32", 4},
+	[22076] = {"Deathmist Sandals", "inv_boots_05", 4},
+	[22072] = {"Deathmist Leggings", "inv_pants_08", 3},
+	[22073] = {"Deathmist Mantle", "inv_misc_bone_taurenskull_01", 3},
+	[22074] = {"Deathmist Mask", "inv_helmet_29", 4},
+	[22075] = {"Deathmist Robe", "inv_chest_cloth_49", 4},
+	[21996] = {"Bracers of Heroism", "inv_bracer_18", 3},
+	[21994] = {"Belt of Heroism", "inv_belt_34", 3},
+	[21998] = {"Gauntlets of Heroism", "inv_gauntlets_26", 4},
+	[21995] = {"Boots of Heroism", "inv_boots_plate_03", 4},
+	[22000] = {"Legplates of Heroism", "inv_pants_04", 3},
+	[22001] = {"Spaulders of Heroism", "inv_shoulder_30", 3},
+	[21999] = {"Helm of Heroism", "inv_helmet_02", 4},
+	[21997] = {"Breastplate of Heroism", "inv_chest_plate03", 4},
 }
 
 -- name, icon file. Used when the client has not cached the spell.
@@ -1329,6 +1769,7 @@ FTAttune_Data.rewardSpells = {
 	[697] = {"Summon Voidwalker", "spell_shadow_summonvoidwalker"},
 	[5487] = {"Bear Form", "ability_racial_bearform"},
 	[13819] = {"Summon Warhorse", "spell_nature_swiftness"},
+	[1279399] = {"Summon Warhorse", "spell_nature_swiftness"},
 	[5394] = {"Healing Stream Totem", "inv_spear_04"},
 	[5396] = {"Healing Stream Totem", "inv_spear_04"},
 	[1066] = {"Aquatic Form", "ability_druid_aquaticform"},
@@ -1356,6 +1797,7 @@ FTAttune_Data.rewardSpells = {
 	[713] = {"Summon Incubus", "ability_warlock_incubus"},
 	[768] = {"Cat Form", "ability_druid_catform"},
 	[23215] = {"Summon Charger", "spell_nature_swiftness"},
+	[1296534] = {"Summon Forsaken Charger", "ability_mount_charger"},
 }
 
 end

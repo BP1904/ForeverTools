@@ -336,8 +336,8 @@ do
 			if loader.isModern then -- We cannot use NPC scanning in modern clients, so enable trash modules on zone in
 				for _, module in next, bosses do
 					if module:IsZoneID(instanceID) then
-						-- Enable trash modules for the current zone
-						if module:IsTrashModule() then
+						-- Enable modules for the current zone
+						if module:IsTrashModule() or module:IsEnabledOnInstanceEntry() then
 							module:Enable()
 						end
 					end
@@ -366,21 +366,6 @@ function core:Error(msg, noPrint, isLittleWigs)
 		core:Print(msg, isLittleWigs)
 	end
 	geterrorhandler()((isLittleWigs and "LittleWigs: " or "BigWigs: ").. msg)
-end
-
--------------------------------------------------------------------------------
--- API
---
-
-do
-	local currentLocale = GetLocale()
-	if currentLocale == "enGB" then currentLocale = "enUS" end
-	function core:NewBossLocale(moduleName, locale)
-		local module = bosses[moduleName]
-		if module and currentLocale == locale then
-			return module:GetLocale()
-		end
-	end
 end
 
 -------------------------------------------------------------------------------
@@ -701,10 +686,10 @@ do
 
 				-- For repo users, a boss module can register prior to the core enabling, and trying to register sounds before the core/plugins is enabled would error
 				-- Since we need to run this same code on core enabled, we don't need to run it here unless the code is already enabled
-				if coreEnabled and module:Retail() then
+				if coreEnabled and loader.isModern then
 					if module:IsZoneID(currentInstanceID) then
-						-- Automatically enable trash modules if we're in the relevant zone at module registration
-						if module:IsTrashModule() then
+						-- Automatically enable modules if we're in the relevant zone at module registration
+						if module:IsTrashModule() or module:IsEnabledOnInstanceEntry() then
 							module:Enable()
 						end
 					end
@@ -731,6 +716,17 @@ do
 			return
 		end
 		module.soundOptions = options
+	end
+
+	do
+		local currentLocale = GetLocale()
+		if currentLocale == "enGB" then currentLocale = "enUS" end
+		function core:NewBossLocale(moduleName, locale)
+			local module = bosses[moduleName] or bossesPendingInit[moduleName]
+			if module and currentLocale == locale then
+				return module:GetLocale()
+			end
+		end
 	end
 
 	function core:RegisterPlugin(moduleName)

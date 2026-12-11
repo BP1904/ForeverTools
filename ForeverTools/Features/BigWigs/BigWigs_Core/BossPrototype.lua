@@ -247,6 +247,23 @@ do
 end
 
 do
+	local enabledOnInstanceEntryModuleList = {}
+	--- Mark this module as being a module that enables when entering the instance
+	-- @bool shouldEnable
+	function boss:SetEnabledOnInstanceEntry(shouldEnable)
+		if shouldEnable then
+			enabledOnInstanceEntryModuleList[self] = true
+		end
+	end
+
+	--- Check if this module should be enabled when entering the instance
+	-- @return boolean
+	function boss:IsEnabledOnInstanceEntry()
+		return enabledOnInstanceEntryModuleList[self] or false
+	end
+end
+
+do
 	local worldModuleList = {}
 	--- Mark this module as being a module for world bosses
 	-- @bool isWorldModule If true, this module is marked as a world module
@@ -2402,7 +2419,9 @@ do
 		[208] = "Delves",
 		[220] = "Story",
 		[233] = "Mythic Flex",
-		[250] = "World"
+		[250] = "World",
+		[242] = "Normal 20", -- 20 Player (WoW Forever)
+		[243] = "Normal 10", -- 10 Player (WoW Forever)
 	}
 	--- Get the current instance difficulty name in English.
 	-- @return difficulty id
@@ -4596,7 +4615,7 @@ do
 
 	--- Display a bar.
 	-- @param key the option key
-	-- @param length the bar duration in seconds, or a table containing {remaining duration, max duration}
+	-- @param length the bar duration in seconds, or a table containing {remaining duration, max duration, max queue duration}
 	-- @param[opt] text the bar text (if nil, key is used)
 	-- @param[opt] icon the bar icon (spell id or texture name)
 	-- @param[opt] eventId the timeline event ID (Retail only)
@@ -4622,12 +4641,13 @@ do
 		elseif length == 0 then
 			return
 		end
-		local time, maxTime
+		local time, maxTime, maxQueueDuration = length, nil, false
 		if lengthType == "table" then
 			time = length[1]
 			maxTime = length[2]
-		else
-			time = length
+			if length[3] ~= nil then
+				maxQueueDuration = length[3]
+			end
 		end
 		local textType = type(text)
 		local msg
@@ -4638,7 +4658,7 @@ do
 		end
 		local isBarEnabled = checkFlag(self, key, C.BAR)
 		if isBarEnabled then
-			self:SendMessage("BigWigs_StartBar", self, key, msg, time, icons[icon or textType == "number" and text or key], false, maxTime, nil, eventId)
+			self:SendMessage("BigWigs_StartBar", self, key, msg, time, icons[icon or textType == "number" and text or key], maxQueueDuration, maxTime, nil, eventId)
 		end
 		if checkFlag(self, key, C.COUNTDOWN) then
 			self:SendMessage("BigWigs_StartCountdown", self, key, msg, time)
@@ -4650,7 +4670,7 @@ do
 	--- Display a cooldown bar.
 	-- Indicates an unreliable duration by prefixing the time with "~"
 	-- @param key the option key
-	-- @param length the bar duration in seconds, or a table containing {current duration, max duration}
+	-- @param length the bar duration in seconds, or a table containing {current duration, max duration, max queue duration}
 	-- @param[opt] text the bar text (if nil, key is used)
 	-- @param[opt] icon the bar icon (spell id or texture name)
 	-- @param[opt] eventId the timeline event ID (Retail only)
@@ -4676,12 +4696,13 @@ do
 		elseif length == 0 then
 			return
 		end
-		local time, maxTime
+		local time, maxTime, maxQueueDuration = length, nil, true
 		if lengthType == "table" then
 			time = length[1]
 			maxTime = length[2]
-		else
-			time = length
+			if length[3] ~= nil then
+				maxQueueDuration = length[3]
+			end
 		end
 		local textType = type(text)
 		local msg
@@ -4691,8 +4712,8 @@ do
 			msg = textType == "string" and text or spells[text or key]
 		end
 		local isBarEnabled = checkFlag(self, key, C.BAR)
-		if checkFlag(self, key, C.BAR) then
-			self:SendMessage("BigWigs_StartBar", self, key, msg, time, icons[icon or textType == "number" and text or key], true, maxTime, nil, eventId)
+		if isBarEnabled then
+			self:SendMessage("BigWigs_StartBar", self, key, msg, time, icons[icon or textType == "number" and text or key], maxQueueDuration, maxTime, nil, eventId)
 		end
 		if checkFlag(self, key, C.COUNTDOWN) then
 			self:SendMessage("BigWigs_StartCountdown", self, key, msg, time)

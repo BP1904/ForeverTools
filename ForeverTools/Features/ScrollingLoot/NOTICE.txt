@@ -1,0 +1,8 @@
+Simple Scrolling Loot 0.9.0, Sukecz / Simple Scrolling Loot Authors.
+MIT license: see LICENSE.txt.
+Source: https://github.com/Sukecz/SimpleScrollingLoot/releases/tag/v0.9.0
+Reviewed official v0.9.0 release archive (checksums in workspace update report).
+Imported with tools/import_scrolling_loot.py in the development workspace.
+Local changes: private ForeverTools namespace and saved variables, prefixed UI
+identifiers, parent-owned startup, lazy options window, safe async shutdown.
+The module adapter integrates settings, preview, position, commands and migration.

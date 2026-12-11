@@ -7,6 +7,46 @@ function FT:NewEmbeddedRuntime(feature, definitions)
     local runtime = {feature=feature, packages={}, order={}, frames={}, running=false}
     local env = setmetatable({}, {__index=_G})
     env._G = env
+    -- The native marshaller also resolves these public types by raw global name.
+    for _, name in ipairs({"Vector2DMixin", "Vector3DMixin", "ColorMixin"}) do
+        rawset(env,name,rawget(_G,name))
+    end
+    local function Pack(...) return {n=select('#',...),...} end
+    -- Native map APIs construct typed vectors using the calling Lua environment.
+    -- A private addon environment is not the client's mixin/metatable registry.
+    -- Keep the C call inside a real-global Lua frame (not a tail call).
+    if C_Map then
+        env.C_Map = setmetatable({}, {__index=C_Map})
+        for _, name in ipairs({"GetWorldPosFromMapPos", "GetMapPosFromWorldPos", "GetPlayerMapPosition"}) do
+            local method = C_Map[name]
+            if method then env.C_Map[name] = function(...)
+                local result = Pack(method(...))
+                return unpack(result,1,result.n)
+            end end
+        end
+    end
+    -- AtlasInfo also contains typed vector fields on Forever.
+    if C_Texture and C_Texture.GetAtlasInfo then
+        env.C_Texture = setmetatable({}, {__index=C_Texture})
+        env.C_Texture.GetAtlasInfo = function(...)
+            local info = C_Texture.GetAtlasInfo(...)
+            return info
+        end
+    end
+    local tooltipInfo = rawget(_G,"C_TooltipInfo")
+    if tooltipInfo then
+        -- Tooltip lines contain native ColorMixin objects as well as vectors.
+        env.C_TooltipInfo = setmetatable({}, {__index=function(t,name)
+            local method = tooltipInfo[name]
+            if type(method)~="function" then return method end
+            local bridge = function(...)
+                local result = Pack(method(...))
+                return unpack(result,1,result.n)
+            end
+            rawset(t,name,bridge)
+            return bridge
+        end})
+    end
     env.SlashCmdList = setmetatable({}, {__newindex=function(t, key, callback)
         rawset(t, key, callback)
         SlashCmdList["FTEMBED_" .. feature .. key] = function(...)

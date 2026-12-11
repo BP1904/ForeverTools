@@ -1,0 +1,26 @@
+-- GTFO 6.12.5 Forever facts, Zensunim; https://www.curseforge.com/wow/addons/gtfo/files/9960842
+local _, FT = ...
+FT.gtfoForeverRules = {
+    [10]={["map"]=0,["sound"]=2},
+    [2120]={["map"]=0,["sound"]=2},
+    [3355]={["map"]=0,["applicationOnly"]=true,["sound"]=3},
+    [5740]={["map"]=0,["sound"]=2},
+    [5857]={["map"]=0,["test"]=true,["sound"]=2,["ignoreSelfInflicted"]=true},
+    [8187]={["map"]=0,["sound"]=2},
+    [8349]={["map"]=0,["sound"]=2},
+    [8364]={["instance"]=329,["sound"]=1},
+    [8814]={["instance"]=189,["sound"]=1,["encounter"]=2779},
+    [10341]={["instance"]=90,["sound"]=1},
+    [12468]={["instance"]=109,["sound"]=1,["encounter"]=3589},
+    [13797]={["map"]=0,["applicationOnly"]=true,["sound"]=3},
+    [13812]={["map"]=0,["sound"]=2},
+    [16805]={["instance"]=229,["sound"]=4,["encounter"]=3069},
+    [16914]={["map"]=0,["sound"]=2},
+    [17742]={["instance"]=289,["sound"]=1},
+    [18399]={["sound"]=1,["instances"]={[1]=289,[2]=2999}},
+    [21070]={["instance"]=349,["sound"]=1},
+    [26573]={["map"]=0,["sound"]=2},
+    [40505]={["tankSound"]=0,["sound"]=3,["instances"]={[1]=389,[2]=2999}},
+    [1294260]={["instance"]=3065,["sound"]=3},
+    [1314281]={["instance"]=33,["sound"]=1},
+}

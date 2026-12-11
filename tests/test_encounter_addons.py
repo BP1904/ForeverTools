@@ -12,6 +12,53 @@ def execute(lua, path):
 
 
 class EncounterAddonsTest(unittest.TestCase):
+    def test_forever_import_uses_mainline_family_and_excludes_other_games(self):
+        from import_encounter_addons import game_entry
+        self.assertEqual(game_entry('Auras.lua [AllowLoadGameType mainline]'), ['Auras.lua'])
+        self.assertEqual(game_entry('Forever.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]'), ['Forever.lua'])
+        self.assertEqual(game_entry('Classic.lua [AllowLoadGameType classic]'), [])
+        self.assertEqual(game_entry('Retail.lua [AllowLoadGameType standard]'), [])
+        self.assertEqual(game_entry('Modern.lua [ExcludeLoadGameType classic]'), ['Modern.lua'])
+
+    def test_typed_native_map_calls_keep_the_client_environment_and_nil_results(self):
+        lua=self.runtime(registry=False)
+        lua.execute('''
+            local host=_G
+            local vector={x=0.2,y=0.3}
+            C_Map={
+                GetWorldPosFromMapPos=function(id,point)
+                    assert(getfenv(2)==host,'unable to find mixin or metatable (Vector2DMixin)')
+                    assert(id==1429 and point==vector);return 1,vector
+                end,
+                GetPlayerMapPosition=function(id)
+                    assert(getfenv(2)==host,'unable to find mixin or metatable (Vector2DMixin)')
+                    return nil
+                end,
+            }
+            local original=C_Map.GetWorldPosFromMapPos
+            C_Texture={GetAtlasInfo=function(name)
+                assert(getfenv(2)==host,'unable to find mixin or metatable (Vector2DMixin)')
+                assert(name=='scrollbar');return {width=8,height=16,uv=vector}
+            end}
+            ColorMixin={native=true};Vector2DMixin={native=true}
+            C_TooltipInfo={GetTrainerService=function(index)
+                assert(getfenv(2)==host,'unable to find mixin or metatable (ColorMixin)')
+                assert(index==1);return {id=123,lines={{leftColor=ColorMixin}}}
+            end}
+            local runtime=namespace:NewEmbeddedRuntime('MapTest',{{name='MapTest',deps={},meta={}}})
+            runtime.running=true
+            local entry=function(point)
+                local id,result=C_Map.GetWorldPosFromMapPos(1429,point)
+                assert(id==1 and result==point)
+                assert(select('#',C_Map.GetPlayerMapPosition(1429))==1)
+                assert(C_Texture.GetAtlasInfo('scrollbar').uv==point)
+                assert(rawget(_G,'Vector2DMixin').native and rawget(_G,'ColorMixin').native)
+                assert(C_TooltipInfo.GetTrainerService(1).lines[1].leftColor==ColorMixin)
+            end
+            setfenv(entry,runtime.env);entry(vector)
+            assert(C_Map.GetWorldPosFromMapPos==original)
+        ''')
+
     def runtime(self, registry=True):
         lua = LuaRuntime(unpack_returned_tuples=True)
         lua.execute(MOCK + '''
@@ -73,8 +120,9 @@ class EncounterAddonsTest(unittest.TestCase):
             self.register_applications(lua, feature)
         lua.execute('''
             local bw=namespace.embedded.BigWigs
-            assert(#bw.order==12 and #bw.packages.BigWigs.chunks>10)
-            assert(#bw.packages.BigWigs_TheVenomousAbyss.chunks==9)
+            assert(#bw.order==5 and #bw.packages.BigWigs.chunks>10)
+            assert(bw.packages.BigWigs_Forever.lod and #bw.packages.BigWigs_Forever.chunks==33)
+            assert(not bw.packages.BigWigs_TheVenomousAbyss)
             assert(#namespace.embedded.NovaInstanceTracker.packages.NovaInstanceTracker.chunks==20)
             assert(BigWigs==nil and BigWigsLoader==nil and NIT==nil)
             assert(not next(SlashCmdList))
@@ -96,10 +144,47 @@ class EncounterAddonsTest(unittest.TestCase):
             assert(r.env.BigWigs and r.env.BigWigsOptions and r.env.BigWigsLoader)
             assert(r.env.BigWigs:GetPlugin('Bars'))
             assert(r.env.BigWigs:GetPlugin('Messages'))
+            assert(r.env.BigWigs:GetPlugin('Auras'))
+            assert(not r.env.BigWigs:GetPlugin('Nameplates',true))
             assert(ForeverToolsBigWigsDB and ForeverToolsBigWigsIconDB)
             assert(BigWigs==nil and BigWigs3DB==nil)
             assert(#nativeLoads==0 and #messages==0)
             assert(SLASH_FTEMBED_BigWigsBigWigs1=='/bw')
+        ''')
+
+    def test_forever_raid_pack_loads_privately_on_demand_with_actual_coverage(self):
+        lua = self.runtime()
+        lua.execute((ROOT/'tests/encounter_mock.lua').read_text())
+        self.register_applications(lua, 'BigWigs')
+        lua.execute('''
+            local r=namespace.embedded.BigWigs; r.running=true
+            assert(r:Load('BigWigs') and r:Load('BigWigs_Core'))
+            assert(not r.packages.BigWigs_Forever.loaded)
+            assert(r:Load('BigWigs_Forever'))
+            local boss=r.env.BigWigs:GetBossModule('Onyxia',true)
+            assert(boss and boss:GetStage()==1)
+            assert(#boss.toggleOptions==1 and boss.toggleOptions[1]=='stages')
+            for _,name in ipairs({'Chillhowl','Khalith the Dreadspinner','Amethrax','Elder Tangleclaw',
+                'Well of Sorrow','Ravus and Darlissa',"Del'lynar Songwood",'Sonya Darkhollow'}) do
+                assert(r.env.BigWigs:GetBossModule(name,true),name)
+            end
+            assert(#r.env.BigWigs:GetBossModulesForInstanceID(3052)==8)
+            assert(#r.env.BigWigs:GetBossModulesForInstanceID(2981)==13)
+            assert(not r.packages.BigWigs_TheWorldcore)
+            assert(#nativeLoads==0 and BigWigs==nil)
+        ''')
+
+    def test_forever_boss_locales_load_only_for_current_client_locale(self):
+        lua = self.runtime()
+        lua.execute((ROOT/'tests/encounter_mock.lua').read_text())
+        lua.execute("function GetLocale() return 'deDE' end")
+        self.register_applications(lua, 'BigWigs')
+        lua.execute('''
+            local r=namespace.embedded.BigWigs; r.running=true
+            assert(r:Load('BigWigs') and r:Load('BigWigs_Core'))
+            assert(r:Load('BigWigs_Plugins') and r:Load('BigWigs_Forever'))
+            assert(#r.env.BigWigs:GetBossModulesForInstanceID(3052)==8)
+            assert(#messages==0 and #nativeLoads==0)
         ''')
 
     def test_bigwigs_nameplates_ignore_secret_guids_and_keep_target_cleanup(self):
@@ -112,6 +197,10 @@ class EncounterAddonsTest(unittest.TestCase):
             function UnitTokenFromGUID() return nil end
         ''')
         self.register_applications(lua, 'BigWigs')
+        # Retain regression coverage for the dormant Classic source; Forever's
+        # live manifest now correctly excludes this Classic-only plugin.
+        lua.globals().classicNameplates = (FEATURES/'BigWigs/BigWigs_Plugins/Nameplates.lua').read_text(encoding='utf-8-sig')
+        lua.execute("namespace.embedded.BigWigs:Add('BigWigs_Plugins',assert(loadstring(classicNameplates)),'classic-regression.lua')")
         lua.execute('''
             local r=namespace.embedded.BigWigs; r.running=true
             assert(r:Load('BigWigs')); assert(r:Load('BigWigs_Core'))
@@ -171,8 +260,8 @@ class EncounterAddonsTest(unittest.TestCase):
             r.running=true
             assert(r:Load('NovaInstanceTracker'))
             local app=r.env.NIT
-            assert(app.isForever and app.hourlyLimit==10)
-            assert(app.version==2.32 and app.name=='FTNovaInstanceTracker')
+            assert(app.isForever and app.hourlyLimit==5)
+            assert(app.version==2.38 and app.name=='FTNovaInstanceTracker')
             assert(type(app.FTInitialize)=='function' and type(app.enteredInstance)=='function')
             assert(type(app.getInstanceLockoutInfo)=='function')
             assert(type(app.openInstanceLogFrame)=='function')
@@ -254,7 +343,7 @@ class EncounterAddonsTest(unittest.TestCase):
         execute(lua, ROOT/'ForeverTools/Modules/EncounterAddons.lua')
         lua.execute('''
             Fire('ADDON_LOADED','ForeverTools')
-            assert(disabled.BigWigs and disabled.BigWigs_Core and disabled.BigWigs_TheVoidspire)
+            assert(disabled.BigWigs and disabled.BigWigs_Core and disabled.BigWigs_Forever)
             assert(disabled.NovaInstanceTracker)
             assert(ForeverToolsBigWigsDB.profiles.Default.test==42)
             assert(ForeverToolsBigWigsIconDB.hide and ForeverToolsBigWigsStatsDB.kills==3)

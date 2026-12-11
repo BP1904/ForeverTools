@@ -7,19 +7,27 @@
       "files": [
         {
           "path": "Core.lua",
-          "sha256": "d0e2733941276f60b9adc1f19b96f4982bbdfce28719016649fbd56828f6f226"
+          "sha256": "953e28589e5a485100bd1c81aa139da162f7a9c37a974b80cba9056f660aacec"
         },
         {
           "path": "Data/CleansingSpells.lua",
           "sha256": "e71bf5030c13615d4daf3842e449971535acfdd58d8a2f5541942b00f570d4e4"
         },
         {
+          "path": "Data/GatheringNodes.lua",
+          "sha256": "73eb44d732e62828e4a588495200deeb3fd9d9ead42b93a0df61f4cb890c5ea6"
+        },
+        {
           "path": "Data/GTFOClassic.lua",
           "sha256": "67e5120e73fdbad61ca7d07d14962f38744b64f3855508a0957f94fdd9d58d1c"
         },
         {
+          "path": "Data/GTFOForever.lua",
+          "sha256": "85956180efcddff6423d131cec690d3bc30b52291b847de95f2a2bd2a5bbdbaa"
+        },
+        {
           "path": "Data/Maps.lua",
-          "sha256": "82a320e5cc9db8ed6c039a8f01d9627ac2f2c1eec58e2a4e23770eb5f08dbe5e"
+          "sha256": "e76d9beca48552eff7003c9c15746563e34903f386113b4f9ccc32636b4f9f47"
         },
         {
           "path": "Data/MaterialUses.lua",
@@ -35,115 +43,115 @@
         },
         {
           "path": "Data/Training/Bootstrap.lua",
-          "sha256": "2327cce3d7f0ac39ca45958fa879a2c120acb58a07a1152c0b4cdc1c8ad4b478"
+          "sha256": "c02caf70d36a2f1bb3a0fe23c4af57eef9fb3e36e9d7adcab21425144eb76b9b"
         },
         {
           "path": "Data/Training/Classes/Camelot/Druid.lua",
-          "sha256": "7deb96ac467f7a5ce3502185b9635068e8906141f3e9af24a948ba8db16c7305"
+          "sha256": "b49c471224ffa63d7ee9e2e16e25d229733f3f726d2e17f167a7f3e6e635e5bb"
         },
         {
           "path": "Data/Training/Classes/Camelot/Hunter.lua",
-          "sha256": "c441d531d78aee5fdc541315c335be4838bbaa06a3433388701175569cca70e4"
+          "sha256": "aea3ac2c43388b452ddb038ec7f9375b0bfc56e901992005b8940a1e90714cb6"
         },
         {
           "path": "Data/Training/Classes/Camelot/HunterPets.lua",
-          "sha256": "d658b5c15183c1c72b959d14695ae6feb6dffa5d6b7f12555fb59aeda4d900b3"
+          "sha256": "f6231beaca8d0bf45a28575e41650f128d2b78f35378d24ff0f81ee03947e3c1"
         },
         {
           "path": "Data/Training/Classes/Camelot/Mage.lua",
-          "sha256": "2a08d7c5ccbfb8714778355a376dd29702904ac54f13303ccb9ad775a330d483"
+          "sha256": "922fa0718da1e37e2eb2b273600823d6b1c581254e98ba9aa348fac25ca55111"
         },
         {
           "path": "Data/Training/Classes/Camelot/Paladin.lua",
-          "sha256": "e40af2fb4c59acd45e4dcce3d794f382d28f7f2c5b4cf11dbca39a3f8084f652"
+          "sha256": "f8e8aaab1775d213a4de74f610cf09ea6ba75321166b3377be7fc30f501f6e9e"
         },
         {
           "path": "Data/Training/Classes/Camelot/Priest.lua",
-          "sha256": "d5bc58ee9569fbd65faf91e008499254a2c624db4d7541ea08b60e0b4b15e5be"
+          "sha256": "14a951b87088e5bf79928eb5e4a5a107eda1e52e7133ec00edfe155953a2b9e8"
         },
         {
           "path": "Data/Training/Classes/Camelot/QuestSpells.lua",
-          "sha256": "29c8ec61699719a05b33b754209b6e9e683c732e0c459b6330a43aa4d31a0718"
+          "sha256": "d866cb9cb891075a7d76612af1ac3768a53ee1653ebe7279b276d90ceac874f3"
         },
         {
           "path": "Data/Training/Classes/Camelot/Rogue.lua",
-          "sha256": "3811d70d0e5e27c2538714f6340bcdcc037568ffa04a3cbc0b2300e1e158eafc"
+          "sha256": "03b70acab83e1d0e2ce703f87a4d3b97dd49ea6c8fb60c1daa7914ec13a0ef23"
         },
         {
           "path": "Data/Training/Classes/Camelot/Shaman.lua",
-          "sha256": "3b765ed6bc13d0c3acacc5af9026c4dc80068ed98a7231881acd6f1e8c30331a"
+          "sha256": "154a32f2096d74772e198eb07f8c17bba1aea6b1a0e9e2da64203c1dd4935482"
         },
         {
           "path": "Data/Training/Classes/Camelot/TrainerFactions.lua",
-          "sha256": "ccdf0282dcb8f9e62cae839a17447cf813decb052aae08a9ec96486638f186f0"
+          "sha256": "dd122eba088ac6821a810551835e4455db0394683a44143510430b375e6cff29"
         },
         {
           "path": "Data/Training/Classes/Camelot/Warlock.lua",
-          "sha256": "99a17efa59ecc0946c84618f053183e3c6f74e5680a9348fa7b5dc9c6e2aa123"
+          "sha256": "d53cd9e73ea04053912af123037e263bec2a6494818eca74f743afd83e5e6050"
         },
         {
           "path": "Data/Training/Classes/Camelot/WarlockTomes.lua",
-          "sha256": "3d5a1af0bd87d8535cced399a640f2fd4b7158c6dcd460eac10c8e78e00be58e"
+          "sha256": "3ab43256f0e0c8bcf794c9a3078f05df00545860d14700ca5f1a78b7e3e5dafb"
         },
         {
           "path": "Data/Training/Classes/Camelot/Warrior.lua",
-          "sha256": "91796022ee481006dd2605859f3f91eb1054d50a1a58f5ff36fa1e7eec66230b"
+          "sha256": "58993d2a611ac34df53fddce31721c7ca343f7f42a0cdbaf4e1bdc60e84b43d0"
         },
         {
           "path": "Data/Training/Classes/Camelot/WeaponSkills.lua",
-          "sha256": "4e71dd00d21bc98aa192e1effc8f332d00e900968c8daa2ee47362c27e977259"
+          "sha256": "3559f412b906775bb1072b75dc9ec68c2139401e36972f16840ba8507172d51a"
         },
         {
           "path": "Data/Training/Classes/WeaponSkills.lua",
-          "sha256": "81abf371942e1e24abd60d3855132816eed2d401a981c86828101c5222226fa8"
+          "sha256": "d445b0eb5cde37490c129060013e0a1ef001eb1766e3323a6dda0cfffe3a40bd"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Alchemy.lua",
-          "sha256": "63443b75055a50559efbd64f7f4f472b9ed021b4ead0a86bf84fc73e2e827862"
+          "sha256": "da5686a20783b4947cf6aa5aaf851b3af9f5ab3d0c63302fdfc5c33e37eb5dcd"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Blacksmithing.lua",
-          "sha256": "eed7fb7f729ba61df829fc53435c7ca58c5e59fcc47eda2196ee10c271217d11"
+          "sha256": "cdf7524a7aaa9c6b8c745944e7e129382994bbcaf9b056102cf502f37454c4ab"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Cooking.lua",
-          "sha256": "198f5ce5d8a02268c63710bd921344e32b07e93c5f6d9eb39881c37a84c17514"
+          "sha256": "e0ce5a2c16b36fe8f06a68a789ae562686fc9e92c5f361f866edf9161bf44bb2"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Enchanting.lua",
-          "sha256": "607ee73e7085daed285febf96b9a601be5dd0270e59a41e7c75c1c9038fac08a"
+          "sha256": "e05d23c189c1fbbbbeb3f4915740256fdc745677404a96a2058bd15277f2465a"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Engineering.lua",
-          "sha256": "cccb8a10edc941dc5c20368b4535b1a9d455f142e38531d414ffbf1447b3c59d"
+          "sha256": "72a8e0a6e855993a4a54d726d952ba1a6e9517680c56e7225ddd5459d799f313"
         },
         {
           "path": "Data/Training/Crafting/Recipes/FirstAid.lua",
-          "sha256": "73abfd87e6e7533644e10ff74514c90f20372d492fc04402875a7edc0b5aceb6"
+          "sha256": "e3646538cc1ad41681a8183028ba44c91f5314d3b1759a78d95cb03d0c40aecf"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Fishing.lua",
-          "sha256": "1e5761238413a14473a6cec84be32d0d24ca5b2321b7d08d2a52b6f1b0f45c58"
+          "sha256": "75888fba419c895474a1a3d19bd73157e04c03e0e86a3e9f51bf5a90f4691ed6"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Herbalism.lua",
-          "sha256": "9b44eb76a2f7962e756d3c6ef460e6aea650911cceeebb344ef749a148be9381"
+          "sha256": "f59afa5ca98360d823dda468c7880c45ecea4f0e4fe19b35284ea4566359d4c5"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Leatherworking.lua",
-          "sha256": "c8188b2cdc26401f24c9d610c0a5571ea43578f5b762425b7cdd72b8b9d4f795"
+          "sha256": "22cc46bbadd7ab63093a268fb41769d6f18e1811034664300211561500173da4"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Mining.lua",
-          "sha256": "6fd9b437eb668f4cc98b4b055e6d0d90537b2d78fb24f8df420f48603dc1e0b9"
+          "sha256": "6d35e5f2aec24da1f995ae81a95d359b16dbb04c19fe9a5c552c4febcbfbc774"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Skinning.lua",
-          "sha256": "271dd7342ff76afe22bb7625b61b85ac4c3d2935a3ef8971badbda2b6a136573"
+          "sha256": "f64b03b9c3fc14d3d9438638c3060f8380a97bde0aeda46835164d1c6a40e544"
         },
         {
           "path": "Data/Training/Crafting/Recipes/Tailoring.lua",
-          "sha256": "deb09438c6f6cad992218ee5daaa23e4c0c9b255d0c3112c0812f8a75c6d8ec4"
+          "sha256": "f6fe24e1f8150787c642f420034fdba565553bd1c06ce4ef9e67bf180670291c"
         },
         {
           "path": "Data/Training/LICENSE.txt",
@@ -155,7 +163,7 @@
         },
         {
           "path": "Data/Training/NOTICE.md",
-          "sha256": "dbccbf30b3ad75c8f828c27b24f01daa93ceee95de67bd2693173b9884ccd190"
+          "sha256": "75ecd1202dc6cf0f27cb96038038d02146b0af7229be8635449d5ab59b365f19"
         },
         {
           "path": "Diagnostics.lua",
@@ -163,7 +171,7 @@
         },
         {
           "path": "Embedded.lua",
-          "sha256": "a1ab2cef69c0a6bbf9ef9affc574298f06377ca13785ff261e6bd5ba78f47f2c"
+          "sha256": "a68c367aef049cfca31a54b18e0a5226d0c446ec66cea82d0b89e815defc6030"
         },
         {
           "path": "Features/AntiFettFinger.lua",
@@ -171,23 +179,23 @@
         },
         {
           "path": "Features/Attune/Attune.lua",
-          "sha256": "6a4c54866ef26c1d6c3f4f1615bf7a720c815cb78e8baf7dac78d8a92cb5d8f0"
+          "sha256": "92b5c19a480d0ef89a90d417f8e442bb995b606a1e0fed5643a1d6821d255834"
         },
         {
           "path": "Features/Attune/AttuneClassQuests.lua",
-          "sha256": "097314d7828191b59d8921a6e986353aa03581b4fbf4a52c144e56e10894bb4e"
+          "sha256": "a532a41fd6a533035f3ec8752189acf0e14334cfa03a1ac41abf946a95d92b3e"
         },
         {
           "path": "Features/Attune/AttuneData.lua",
-          "sha256": "c5cc69d88233c5478ab1e5305ac7fbd8dccfc1d99e52a1084f761aeb11ea74ec"
+          "sha256": "5d5a98eef1e8833c338ddccc652df4bbe750da2143e7e30f5dfc55faf6c14a04"
         },
         {
           "path": "Features/Attune/AttuneQuestGivers.lua",
-          "sha256": "f196cd2b8950fa2c621f6666491444e45010dfcbbee12160888e2ca9843adf27"
+          "sha256": "efe6975b9b4f331e8b934361b7002f6d517c1bca63a3acc2bc120d1b19d63d1d"
         },
         {
           "path": "Features/Attune/AttuneQuestRewards.lua",
-          "sha256": "5dc8021061d0b8b5576ded27876e538e3163b6cc16c728c2917319211ad00d86"
+          "sha256": "d215e382710bce50705307fcf1d7f03773922289aab822a7a8dca60ad65037d4"
         },
         {
           "path": "Features/Attune/Bootstrap.lua",
@@ -647,47 +655,51 @@
         },
         {
           "path": "Features/Attune/Locales/deDE.lua",
-          "sha256": "acd2280c490b6f36c7fa074ed4733431ea3e7104f99a3d6df0e1f8ca5f1f0e85"
+          "sha256": "86ee8d09b881ae7f6c4d840136589156d6f15834d94523c72f2f24a2eeb60f8d"
         },
         {
           "path": "Features/Attune/Locales/enUS.lua",
-          "sha256": "b4433cbf6b70539185aaba32f5e0ae1b596b172308e1d8c188638eb677a4882c"
+          "sha256": "973dd67053bf6a460d43585e50253c542f75ad9c69de640b6694c845149f9f8d"
         },
         {
           "path": "Features/Attune/Locales/esES.lua",
-          "sha256": "cebe5f0e2a4764b50eecd26964a1aa299a60f7a21dde52cbf2cff4d96ed0e5db"
+          "sha256": "aea4d39461daed47ddfe2b32a87dd370b8476317cd313aa0950a8eada9c77de8"
+        },
+        {
+          "path": "Features/Attune/Locales/esMX.lua",
+          "sha256": "cc962704994d7d6d12d219cfb015bb89a5ee2887dfbba87a1227debb5287763c"
         },
         {
           "path": "Features/Attune/Locales/frFR.lua",
-          "sha256": "5b04564b1cea8e3ef13e5362cf6220e844c99c9a874af6d32b5206ec4f246973"
+          "sha256": "383c48b90f550bd51c3d6d434d36531ffd39366c11eacc23af3e54dcc6080729"
         },
         {
           "path": "Features/Attune/Locales/koKR.lua",
-          "sha256": "09ec5a579e760e39ee861b1d9e34e20a91b6e5f7f2864f39b4f38192fc742084"
+          "sha256": "14af585c4749b51ddce5492ed59ff149018eee1bb03cf3c3b07120d5c32cdd18"
         },
         {
           "path": "Features/Attune/Locales/ptBR.lua",
-          "sha256": "bc1ac896f4b8fc282910368dbfd02e1b50df52a8f693d1c35b13c445494639d3"
+          "sha256": "0ee15d7c5141eae66091d7d982dce954066b37e25a31f2a9588fe48996c80675"
         },
         {
           "path": "Features/Attune/Locales/ruRU.lua",
-          "sha256": "937c214d48de419b675e3097d8331ee219f8d26f4b64d41941578e092f2a860b"
+          "sha256": "48e5954bee4372520169110769f7406bccde3bb48b40eb7f119915967cd93056"
         },
         {
           "path": "Features/Attune/Locales/zhCN.lua",
-          "sha256": "62fa7c437a2b5825fb3e06a780a3b4ed17f16bb5129abbcef09cb90629775b1f"
+          "sha256": "7ba1b065d574d45167ccd69eb4105691fe1b932e2b4d5178ef4299442a8333e8"
         },
         {
           "path": "Features/Attune/Locales/zhTW.lua",
-          "sha256": "2ccb88e2a474843cd3bee9e1e3e10bf56adfc6a27c3592ca5b02ee477f2ec4ce"
+          "sha256": "d8e00f9ed4fec34d20ce90af62de6a07ce4605111de55c7de492b5300ff7fe76"
         },
         {
           "path": "Features/Attune/Manifest.xml",
-          "sha256": "83ddf262ac8dc46b79a49704243f9870f67c1c2f37bac676194c1ac4042cfd31"
+          "sha256": "b4f3b7cf784e7d5803f13719bd6d1748f4728249b140ac23d90f15fed64fa908"
         },
         {
           "path": "Features/Attune/NOTICE.txt",
-          "sha256": "fd9fcef26a04c8606f4cb93958567bd45b6c0512a6948a8c000e42171abdedee"
+          "sha256": "b42005c82e82ced7f3237c2511751c2bb998bb3068a3d28c6a61da0806c26c47"
         },
         {
           "path": "Features/AutoRank.lua",
@@ -695,15 +707,15 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/API.lua",
-          "sha256": "1561db284ad1919eea0574a510fb8cde95efb211ddc4f0abc7322101f85748f6"
+          "sha256": "a196c2b78c52ee65f41cd3a250cb439ff9c299a9e45a6d8808b4aa3e9e965e60"
         },
         {
           "path": "Features/BigWigs/BigWigs/BigWigs.toc",
-          "sha256": "977549ab32333faafa71f077f1a8358dfca7317bdcb73a67188acf8946b42ff6"
+          "sha256": "8343f77ddd7df8759184fb5603b80e30d72e73bbb78c241d9bdc636ecd82ba91"
         },
         {
           "path": "Features/BigWigs/BigWigs/CHANGELOG.md",
-          "sha256": "1639ddcc1664d56627c38a9e0006272a58fbc0e13fe5cd3391fe364fc8bf0e62"
+          "sha256": "9a324e7fc2324d1dd1e470fc0ad6f05323af59713e192fa8d6a8be58ff0fbeba"
         },
         {
           "path": "Features/BigWigs/BigWigs/GuildVersion.lua",
@@ -763,7 +775,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Libs/LibKeystone/LibKeystone.lua",
-          "sha256": "04f4bd466f78cdd56f74a52dcc774153d1e8f4cef31634ee013d4c95839a2020"
+          "sha256": "a66b4aaaab3fd9290d481d3d8feb1abd0436205290ac458bbdeb8d2280bc5f9f"
         },
         {
           "path": "Features/BigWigs/BigWigs/Libs/LibLatency/LibLatency.lua",
@@ -771,11 +783,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Libs/LibSharedMedia-3.0/LibSharedMedia-3.0.lua",
-          "sha256": "3cf50b53f0be14cbb05fd416a18639dbfdd1a4b4d1174fe5505e6ce8b4571638"
+          "sha256": "ef79b23171345cca4ff11278c5b9d819becac9ee4732237dc47be0bbcfb0c621"
         },
         {
           "path": "Features/BigWigs/BigWigs/Libs/LibSpecialization/LibSpecialization.lua",
-          "sha256": "59b59775ee914892aab41cd22c83c70dcb0e2f1ff4441fd10210078d4a04ddaa"
+          "sha256": "3497c1cbacfbc2673415d664d7872b3aad3a7b1768919ed8b99e4621d3780ad5"
         },
         {
           "path": "Features/BigWigs/BigWigs/Libs/LibStub/LibStub.lua",
@@ -783,11 +795,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Loader.lua",
-          "sha256": "82d0e36e04310e1f341a360512a5692044df749d90010eb440930af01f67fcb7"
+          "sha256": "ddcfe484c41376267dc862fa2f235f117d1af37ecffc989af329d779dc0ec91b"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/deDE.lua",
-          "sha256": "f78f07b3487cd58e0c1e9f8bb861e94386ff78843109a3490c4d0b47f15df4a0"
+          "sha256": "938d56d9e4bf10776d89fef2f41d1b815160a7e79437aed2e374dfb63642eb1d"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/deDE_bosses.lua",
@@ -795,11 +807,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/deDE_common.lua",
-          "sha256": "4a3e2679a9eb31bcf92c095682405560d726e18f6c319a8b0a700c89a864d252"
+          "sha256": "35d16fbe270987c0c838334811f65840cd0f07405283c28313c2968d55d47254"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.deDE.lua",
-          "sha256": "af737d942b9536b7f6de3b02802c745bf463e143277ea0ddb3f48e4256bb2aa6"
+          "sha256": "079f5f5b994d24d137e119de5369d81efe2c5ef2b3b8fe88f8c4d1d8e7e898ec"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.enUS.lua",
@@ -807,43 +819,43 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.esES.lua",
-          "sha256": "d7115605ada5aeb787f256814e47c676f2561149f181bc914ea9a61a05816e09"
+          "sha256": "293f6154e7f856445c4f7f1686c91567364b8e6d17d475c668cee4fb8187a568"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.esMX.lua",
-          "sha256": "0a9edce646e8f8dc6f02cba2bc9dfa1c751b7169c7a9280f7c7bc8db7a2a5453"
+          "sha256": "8160f15d0859c157766e0cbd69dc760747fad892fa68fcea1eff04861ef2b769"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.frFR.lua",
-          "sha256": "339ad50ba7419b25d2386d5d758a5ef31f84ecbfbeb9ecaa15af975708e5de1b"
+          "sha256": "66754d0cfc77f74260a8acb2bdc995d0e399d0946dc2685eb5498662e30b1c0c"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.itIT.lua",
-          "sha256": "33c4e4e4ba09b7b7e396ec7a9bbd158b16d7fec3a5e25c59d795f7319a2a2ac7"
+          "sha256": "b9a7fb0674190f79610baae28bd2cd57e4032b1a8c52463af433691bb779533c"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.koKR.lua",
-          "sha256": "f9d304bd2981b54e034562318c5263500523759b5d0877e1d29e6c2b79c211b3"
+          "sha256": "b3c7fec425427733b3286440563a470e1115167b9853e47e44e94c9fe35dcd2b"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.ptBR.lua",
-          "sha256": "3947ce227877dc03a17f6b72f332033529ddc9aa0da6914c4f1efee67b69c0a5"
+          "sha256": "476dcab92143997020aeb92cd14bd3e1ac614038cf2e02e55af0ed3183151bf5"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.ruRU.lua",
-          "sha256": "751f7d3fe55910a37503d00321bb2c6173c10b5e4b81444ecca011ded33757cf"
+          "sha256": "7defdd977e48b1b7f8d256743145880c593708b9c7df52c781779c0856c9d7a3"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.zhCN.lua",
-          "sha256": "1135fad6eac70d419a8b76f8b657fda44f1fead8d309cea347abd97bbe16f33b"
+          "sha256": "2759575ed38f9af0ce491d422c0ee68215090d2405e509ae8586543a100fa8f4"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounter.zhTW.lua",
-          "sha256": "0d0f4aff4f3b04fb4cf568c7efaf4d71423625f6c60434293c2326f7ef438905"
+          "sha256": "b3f7027e8c69ca558e5a439dcfd4f3d622648a7d91eac642101f95b67cbb1335"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.deDE.lua",
-          "sha256": "bdadf650d8e941dd7b96ad8482b046194373499a77d3c074119b7946d59e06e6"
+          "sha256": "f6629568c38e4db403b4b608e5bf0a09d361912ff7b10d319f07bb4e20b77b32"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.enUS.lua",
@@ -851,51 +863,51 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.esES.lua",
-          "sha256": "3b8f02010cdf5909e7c94ed8b9df51384bd44d21e5e90de3718e420d3a17af9e"
+          "sha256": "81b61ac299d845dbfc66b300ded59f2936328f51eb48f550f315394d90eea380"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.esMX.lua",
-          "sha256": "23ad298847ee2218c0e01ef61bb3aaf724ffb4172550203ab751a922a0283daa"
+          "sha256": "7cb2e917275136a6027b674b6fc6483ca0c555d06200cfe143d5ce35479add10"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.frFR.lua",
-          "sha256": "cd09d05539fb5fd92f59d72c136f95836c02696ae3c9dcb625a56d59c16a39ff"
+          "sha256": "4103f493b9acf6dfec31635840e0d280c473bb92d87fb456612b90a778dfe218"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.itIT.lua",
-          "sha256": "fc4a7bbba1597269c4b30416406485103bac2188dfaba9b2308fb5c8812ca31f"
+          "sha256": "08582fdfaa24670192222d785bb9d271c416f938c3bdd38a46b9b2d34172dc6d"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.koKR.lua",
-          "sha256": "d1c0ae41de46bac4e7a73b01bb4889e84c1b357f8d853149ce00ff3319422372"
+          "sha256": "0cd901d563434d06a3e5b8276f702786c965b2c0f7a98e4c8e33e348170d6845"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.ptBR.lua",
-          "sha256": "e8d2f1379b2e026494061167ef95945f5a81b49c9e0a36121f5cdd6009acec58"
+          "sha256": "fe0f84847f4884be591575c1b564406f598e983eb3dcbbcba3dc7f2b04f420f0"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.ruRU.lua",
-          "sha256": "90dab60bc49aa2e6cb1cc352f1473935c56841f926f2be8db8f9af7e4066e96b"
+          "sha256": "323c5bf1c4089f7610a72efcf9207a020486db290148a607040b624fbe17d5e6"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.zhCN.lua",
-          "sha256": "7ff14a9a938ee3999f29167b87046b39fb0393fb77924246b64e8cf91858a713"
+          "sha256": "cb343fa7d3d45b330a59bcdb4a6373ad5aed7624366640adf43079b1947e5dc2"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/Encounters_Classic/encounterInfo.zhTW.lua",
-          "sha256": "97f972a470eb2d8f0802d7a7465f6cfab958fad41cce9ef1962b0bc165191b1d"
+          "sha256": "c350ea60c68633678c40ad0cd59d37ce432ec70611a60d975419404ac3c2d400"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/enUS.lua",
-          "sha256": "df9e6b9988fbbc958fdd28a5e5d746717a0c1045ba9223cd154cc8c23822ac94"
+          "sha256": "a3b21cf6ff0dc81cf4752d552be1dcc5d089f913b7d6526ef3e6e6357585cde6"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/enUS_common.lua",
-          "sha256": "1338c43ca18b24ab34d09e05f2898ff7d826d3caf78f91f6af335dbf35d5282c"
+          "sha256": "0b50dadabcae5e3dc746f7077ef07b2560d11811047ef68181a8c6c9e27224b9"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/esES.lua",
-          "sha256": "bc421dcb5eaf3783c590fb2e70cd3884e2045a75ea94e3d9b0d63f1dbc999963"
+          "sha256": "4a8750c80131111be8fb77f8760945d01642dd0f92884f3b59088cf5c1e22862"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/esES_bosses.lua",
@@ -903,11 +915,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/esES_common.lua",
-          "sha256": "b0348fbf50b34d06332a4316608b1dd15a77892e3d5b1ab89fc55ccf4ab69799"
+          "sha256": "2c78bb63b7ab05363021ecab6f04200f3b4a4ba4d61c9e74bbdf4ece32c7c743"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/esMX.lua",
-          "sha256": "616e792fef8351a3d4f845b013997b10390b10e29d2253fe602df252335f71a9"
+          "sha256": "fcb68924e610cd07f6aa764134ded8336e214bbb79783578ebb868e41d660fb8"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/esMX_bosses.lua",
@@ -915,11 +927,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/esMX_common.lua",
-          "sha256": "09ce3b89dc9dbaf779b881682cb548978365caf7464417987d2a1455a5400af3"
+          "sha256": "0cce1829a9d3d68d008b815ddb66cd355ba9acb02e762bb236bcbf18191a87bd"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/frFR.lua",
-          "sha256": "ac2837baaf624fd84fe962d287ca9a9a36b4f71bea92f64106997ec2f14f2e16"
+          "sha256": "051cda07e27fbb46210bc8dca3de3c4b0dad4ede68b57dc3d21685cfb7ca9630"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/frFR_bosses.lua",
@@ -927,11 +939,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/frFR_common.lua",
-          "sha256": "cd7b2698d151bffa941114e2f2121c3cc2d1d451f30a0a49fbf2fce929e270b8"
+          "sha256": "d76e3116f5c9625e64213bb6533ff5c71ed9575caa5b8536a195bfb499baee6f"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/itIT.lua",
-          "sha256": "e6ae53054a29606e93729fb62cf8f1a4ce8e18f861bc84f38c977f59989d0071"
+          "sha256": "ded0d17ab0a2c164ab935d0ff5fa8cd513a8627c0eb17d670dca153429993888"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/itIT_bosses.lua",
@@ -939,11 +951,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/itIT_common.lua",
-          "sha256": "ff4bbbfbdf3f0fd780f569b6a6f1307d625ed41b1ae26ed79540c9598e12aa32"
+          "sha256": "832b36b28d527f14dbeee759f4fc8bab5bda825836fbe074e7c014f998a0b91e"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/koKR.lua",
-          "sha256": "49d0057c359dc8b345eee2fe4f2b1cd83850fe7f513e1637bea97da71428480b"
+          "sha256": "4f51ccf9dddc3160c83c85cd4246fc3cabd8402ddc932ca47c1a2eb04ff905d5"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/koKR_bosses.lua",
@@ -951,11 +963,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/koKR_common.lua",
-          "sha256": "af849bc1c1939fb907191b7328367263c4de568f42fb7c0ab592a670ce46c63e"
+          "sha256": "cb9b1a04f5e7faf89b838237d3f3a51f32bd1102a403c704502ac4e8e3e003bd"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/ptBR.lua",
-          "sha256": "11b80f2e60787bebbf3ecb456c81d1ff3d87012a9afd7b21c0340f335c3f97fa"
+          "sha256": "f32b3a1bf83c88344e28fbf83d775dafe335d9a3bb21ef12278330cc9920ae00"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/ptBR_bosses.lua",
@@ -963,11 +975,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/ptBR_common.lua",
-          "sha256": "08c041c0b54f67dd251b454f0f122c4b51bb9068ab0ef7d95c4c46cda1186762"
+          "sha256": "c981bba19e99dfdac5f0449b8c4d88743ac7d9fd4cdaccf4e92429fd60aa412e"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/ruRU.lua",
-          "sha256": "a50b7b1af9b1d2e7746f739bdd02bd46ae8caabe446c554b0ddae2eb16f42b2f"
+          "sha256": "b197d2145676f8bea2d8f87c2e1f1035823fc68e3519e4e633e5b6aca2760cb3"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/ruRU_bosses.lua",
@@ -975,11 +987,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/ruRU_common.lua",
-          "sha256": "16ca14da2d1f83f477f5cd9a2d37f26243c2b69672fe661784367e0c50abe4c1"
+          "sha256": "b635fe3f8f191e5e453fc49c53705033d6d493b8273c30f5f7315891fc37bfa6"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/zhCN.lua",
-          "sha256": "2e813bea237cd6dbfc88d12c77c45cf1cc1f1ba7a66fab1f3989ab2eef84562a"
+          "sha256": "825e355d38f1c7a8f690b5818dd6a92c92d7d97b93dc2c222a37bbeccbce7a88"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/zhCN_bosses.lua",
@@ -987,11 +999,11 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/zhCN_common.lua",
-          "sha256": "da069da375fa7acc1f9a3e0da1f31b9cc6e51e2bc1fd003863d0c3ff91b06482"
+          "sha256": "beaa6b3ae06c3b598763475e4b26c406ea3cd4bf203dd6e8e73cd0d027d9b974"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/zhTW.lua",
-          "sha256": "14483a23f71d20eb244ed317156b657cb3c1ce804fb6f681fea56ed58a10362f"
+          "sha256": "65a8e6517d1de632855c9d1631a9cfc36814729a2703beb0ceb712c7610dae89"
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/zhTW_bosses.lua",
@@ -999,7 +1011,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Locales/zhTW_common.lua",
-          "sha256": "41cf738010bc84acd1e916f2c1b84f36c62790c4b0a3ba641f677de3a6d44e69"
+          "sha256": "3fa357792828add25dffedc82a6952648bb01e95b2bfd340a352e76c81114e50"
         },
         {
           "path": "Features/BigWigs/BigWigs/Media/Fonts/Noto_license.txt",
@@ -1263,7 +1275,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Media/Media.lua",
-          "sha256": "d4d053a13bd2f1e6ac2243809fe99f5da8462733b6e7df41ee66ff1fbf167dbb"
+          "sha256": "4d121caac338dfaf125a5344b4e580442f5cb08cff2f3b360040812757c18f7b"
         },
         {
           "path": "Features/BigWigs/BigWigs/Media/Sounds/Alarm.ogg",
@@ -1867,7 +1879,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs/Media/Textures/beautycase.tga",
-          "sha256": "5b9c29fc8a683b2065ef2bd833343fcd221aa81ed005b3bffc17f1f2109720b6"
+          "sha256": "ce5f8d3c9fe2bca7bc168bbd99c68cff3b46bd1849113c2728f795b32a1a681b"
         },
         {
           "path": "Features/BigWigs/BigWigs/Media/Textures/blip.tga",
@@ -1906,36 +1918,40 @@
           "sha256": "9146d789cca37ceee269911f807e4aabb04662c9f41a53becd5b914466b3b18e"
         },
         {
+          "path": "Features/BigWigs/BigWigs/Tools/AuraSounds.lua",
+          "sha256": "7f31aca06a7e3dfcee90a961b05eba21c96035a09cf5e68fffa8312e5ebd1b97"
+        },
+        {
           "path": "Features/BigWigs/BigWigs/Tools/AutoInvite.lua",
-          "sha256": "6b995074cbca2f17e16fb498943d89aaf333f544f4fb605263d537a37457c1bd"
+          "sha256": "db7f0801dbc31a8bc26d88fa574fa0e01359ab298cd3c26d5638e9628c621ff4"
         },
         {
           "path": "Features/BigWigs/BigWigs/Tools/AutoRole.lua",
-          "sha256": "b49124d29057baaa09e8f713a18c1ede26d767620df9c19d5c01b8587e0c8ec0"
+          "sha256": "a0e86bdf09dba0f130a2879357c09afa0d50bcec29f0e4d7b2d176b837b9a174"
         },
         {
           "path": "Features/BigWigs/BigWigs/Tools/CombatTimer.lua",
-          "sha256": "bac56dab76dd0314c321c72f3c8ea5c69cda2400e6ecca32f4e544ff50162092"
+          "sha256": "b0707aa7720baee41f6e019b323b992bdd6bf06433f9d188069c930ae2c53bb6"
         },
         {
           "path": "Features/BigWigs/BigWigs/Tools/Keystones.lua",
-          "sha256": "eb5f2a6b90f87317afe55c59b7a0a62a9f9e40285b2e98697b39a4369ed3bcba"
+          "sha256": "dcd67a23a948b5c3a46cd84f493614b6a0864ae717a78323bd01b141839c5474"
         },
         {
           "path": "Features/BigWigs/BigWigs/Tools/LFGTimer.lua",
-          "sha256": "4d572286a071fa617eeeaf2b9fa725eb6202953fac03c584ba26378cd175f39e"
+          "sha256": "64d1259335f33ce8ca7d78ee5642160df03faf41758f9a1ed0ca160fdfb65af1"
         },
         {
           "path": "Features/BigWigs/BigWigs_Core/BigWigs_Core.toc",
-          "sha256": "2d1afb840e18e13bbf9c93626fdb8795d9101da005651ced75b347cba5af0a3d"
+          "sha256": "6990a53a37b6d2c01caec1471064d47fd57bbf89185f4771b4d3f4e92f927283"
         },
         {
           "path": "Features/BigWigs/BigWigs_Core/BossPrototype.lua",
-          "sha256": "371ec7707b8d32be04febdcd5904b079670e809539d34b619922cce0293a543b"
+          "sha256": "1ab08496035f6c95a579d574747376b7069c8cffd90788b15f8a9de34c75222b"
         },
         {
           "path": "Features/BigWigs/BigWigs_Core/BossPrototype_Classic.lua",
-          "sha256": "fec78ff06610fd5037233a90a6b30b940fc9efb4d7c9143459774289d4f8424b"
+          "sha256": "2591aec621e02f4e1f8a2b6041baedf17cff0fc70ace40c6d2f2c4e112a14393"
         },
         {
           "path": "Features/BigWigs/BigWigs_Core/Constants.lua",
@@ -1943,11 +1959,151 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Core/Core.lua",
-          "sha256": "bfcfe3a46e62b82e8f54602208e1adac085ef270afe04fb57785bd37abf667d0"
+          "sha256": "bc7ec4c6cb65979b3191231605984128b052a9857049ce1bdbeb56ec0bb20b6b"
         },
         {
           "path": "Features/BigWigs/BigWigs_Core/PluginPrototype.lua",
           "sha256": "96a45a441ea08654efaccca0713170d3a45c7f22fde52fbf2f27f09db9ec81e4"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/deDE.lua",
+          "sha256": "9e0ed82123dc0070d02ac3839929b138d38ee64321e9f26c7892c110e2bdae76"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/esES.lua",
+          "sha256": "c4b6fad3687698f8425bb1e08cb0945e381deb7612e4d26d002b543ac2540f2f"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/esMX.lua",
+          "sha256": "c8595992ab5f6719269dad4e105c9cc939b6f218237eead23affb7ff80a35b61"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/frFR.lua",
+          "sha256": "51e28d0d3a2dd52cd878b2d739767d39e68e50cd618c0d7cba2edba2cdd69e9f"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/itIT.lua",
+          "sha256": "8d85e062c60ada8fd8a4d62e2b2127a257bc230474909d67bb939eeecf7e4ef4"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/koKR.lua",
+          "sha256": "718ce07de1b0b9db459e59223e6561cf487360c6ff137d40fb2b719aeff92175"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/ptBR.lua",
+          "sha256": "355aeb1d6003b2a5a7592e1c7ea5c50c5f841eb8ce4a72cd6c81e0536f01aa4e"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/ruRU.lua",
+          "sha256": "9831d8ae3ff0eb759acc99ca2d992eb5eda1afd4927ff554951253cf03da7911"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/zhCN.lua",
+          "sha256": "05680b31cfe8fef1812eeca24906e003784ce98ba38674ec48371ede015f2237"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Locales/zhTW.lua",
+          "sha256": "7e4a035b9369d6a6b2afa68643c8fb16231047f36214f362ef95e8b046535b83"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/!Options.lua",
+          "sha256": "eb6a94fe8945354ebaed14930d230cf34cf818f7af279948121eaf5eea1f9f91"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/BigWigs_Forever.toc",
+          "sha256": "c6c63ff17f5d1c83b5796aad62db9c27734a7cd48a8b85293799887b1ed66e10"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/CHANGELOG.md",
+          "sha256": "ed78bb77a9953ade94437066fa2ae04bd715ea39722bb8b34143910665dae4d0"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/Alaro.lua",
+          "sha256": "7ffb4eb6afdd05293b589a1da1961cc29ff62fb4558b1e4542e7240b0c3b0008"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/AncientOfDecay.lua",
+          "sha256": "885d8ebd721093cdc448b8178fcb7cc516d56f6bf39216740effcf047d5052c8"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/Bandalar.lua",
+          "sha256": "62f92dfa0b15fde45d765956b74cc41cc0e72cd89dcbf71adf9bf526f4cce8cf"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/CouncilOfThorns.lua",
+          "sha256": "0a4735541d8dcd517ffe6d1ae4e80921f1cd368404ae499a5cf9cdab3429b426"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/Gharalis.lua",
+          "sha256": "53e8e02041c02858d897c0f754c3b0d9a2944726609e19ce500283b9cb96878e"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/Kathris.lua",
+          "sha256": "f9c52477c61022fffec9e99debdf1e0c8245f79f402d5da8443c0398c2daeb12"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/NythusTheDreambound.lua",
+          "sha256": "cf14f727842f7389fc7319d67b119e24ceee5ba3699df8f61ff027e0784fb3cf"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/OldGloomlurker.lua",
+          "sha256": "92ea6f43cd63cd8f1a55ae667e842fe2396cdd588e3dfc368280dea342db6b29"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/PriestessOfTheEclipse.lua",
+          "sha256": "776dadf3b34666fa697330cc70fea0989bac864b31519207da15072946657455"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/SylvestrisAndStormwraith.lua",
+          "sha256": "21df793031f200018d7af89e6007f97421447960b9a028c50702e9ccca7a7d86"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/TheWildKing.lua",
+          "sha256": "4aea52f7ada95f8dc3ce24f83c65bbb54bbaa731d096a80970f02e6ea99080a6"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/TimeLostBattalion.lua",
+          "sha256": "ee1cb6b8abf29450dcd0157fef66dd853101788022a912e6c91d57608a2f29ee"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/HyjalSummit/TrackerStillwind.lua",
+          "sha256": "a1f7419bdf36a79787b8768fd75c9873a0e5a01c99b8e93a8275bc08db407b0d"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/OnyxiasLair/Onyxia.lua",
+          "sha256": "331754327a69f61a31f6f628fdda7c5d980545bf2874c9f1cc00e9d46802fc18"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/TheBarrowDeeps/Amethrax.lua",
+          "sha256": "a7d8fc0f93c554a583306c54c8e9605cd50ce3dc1ada03fbbfb838781c3e63ea"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/TheBarrowDeeps/Chillhowl.lua",
+          "sha256": "f00116456e5b6ec822771e8e7cb5a7d450ac6e25cbba984ebdb9738c85bbbd5d"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/TheBarrowDeeps/DellynarSongwood.lua",
+          "sha256": "169ef7e674cc5e28af10461055c20933b45114c70110542892e6b59f7b9794c9"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/TheBarrowDeeps/ElderTangleclaw.lua",
+          "sha256": "116d604dfabfd360fc50a864122db810f11ba98ebafadf204cc8b80dbace5de9"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/TheBarrowDeeps/KhalithTheDreadspinner.lua",
+          "sha256": "058693def34c4fe22a563beaed1a646509cfef9d655411099b5d456fc6098d9f"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/TheBarrowDeeps/RavusAndDarlissa.lua",
+          "sha256": "95a39de37c7258f5bbc518a4a7cc08f8c1e8af941313f23e6751f9d88ecc5410"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/TheBarrowDeeps/SonyaDarkhollow.lua",
+          "sha256": "772799d79a9b338df51cd8146e2c6e6ccd7c181a43f9de1bb9a24df113d58b37"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_Forever/TheBarrowDeeps/WellOfSorrow.lua",
+          "sha256": "5b39edb5d8dc8bb5ba2e7272ff49586d71be6d990d9a99a1c4460993710a892e"
         },
         {
           "path": "Features/BigWigs/BigWigs_MarchOnQuelDanas/!Options.lua",
@@ -1959,7 +2115,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_MarchOnQuelDanas/BigWigs_MarchOnQuelDanas.toc",
-          "sha256": "c02ed5c5a2f0052423cb6c9fd710867df7f275b3b9b9c30b335f461f56424d96"
+          "sha256": "6b29dbbc639dd7c01f4029be3700b30f6fddde5f65e5759e2e48b18f0201f9c6"
         },
         {
           "path": "Features/BigWigs/BigWigs_MarchOnQuelDanas/MidnightFalls.lua",
@@ -1967,11 +2123,15 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_MidnightLairs/!Options.lua",
-          "sha256": "eb41e1d90ab499337318bec924c0d13a8934203afc397069463e4ca2f058cc62"
+          "sha256": "0ddedc1e8f9e23c54163a9af365819efabd78ab79e8a3f5113aabe75209220ac"
         },
         {
           "path": "Features/BigWigs/BigWigs_MidnightLairs/BigWigs_MidnightLairs.toc",
-          "sha256": "39c00086650ca558cef8a2d2b8b490779bdd495a9cd4345782f3a8c4e5262da6"
+          "sha256": "5c9104d94484155906fe01d08efb8a31b2fc7ce35c3ad8669a97efbf351b3af4"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_MidnightLairs/Noctinaxx.lua",
+          "sha256": "578e543054a4341c6c6f0ff55ceece000bc1d517cd5143e0756b33444a03aae7"
         },
         {
           "path": "Features/BigWigs/BigWigs_MidnightLairs/Nymrissa.lua",
@@ -1983,7 +2143,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_MidnightWorld/BigWigs_MidnightWorld.toc",
-          "sha256": "b25838ce505ff210a3aa9ee8bc3671c89766e6155714077906c603d984c63dba"
+          "sha256": "397f83a58a9d8213cc20dd05462638a6841fa5fd17b013caaffb83ceec239fb2"
         },
         {
           "path": "Features/BigWigs/BigWigs_MidnightWorld/Cragpine.lua",
@@ -1999,19 +2159,19 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/BigWigs_Options.toc",
-          "sha256": "e13b6b43b871cfcca1c1747f23d34b1f6151d7c6329bbb92249dfc8f3012c2a5"
+          "sha256": "d891eefa7d629b60a3c8c0f30bdda7bfd24af36e3d591f8cb6b05a8e545003a5"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/InstanceSharing.lua",
-          "sha256": "5bf4a7fc14828ce8d61cb1a80df55c1df3347adc2bf84aaa156deda7f1ddadcb"
+          "sha256": "33109f05558e36ca6e4f646cd6a39be4d6fab102b8fb0fd844d06c9bcebe4623"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceConfigDialog-3.0/AceConfigDialog-3.0.lua",
-          "sha256": "56f9cc0e8da69975296e22a1bfe0bc02b86c34a63c28bd5464e3d386fcdb523e"
+          "sha256": "bdcf98ae7a5556c2f691ef357c4921a2d723bab79a3e150c50bab9bb7aa9ef92"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceConfigRegistry-3.0/AceConfigRegistry-3.0.lua",
-          "sha256": "dc0fa1aee9ac56690109078cd58045ae237635cf9dc7d80496242ab358e4d5fe"
+          "sha256": "641e286ab88f822ebe5b47ba1fa6c1164320e49d62ade9f79827f5c0f7bbdbb6"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceDBOptions-3.0/AceDBOptions-3.0.lua",
@@ -2031,7 +2191,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIContainer-DropDownGroup.lua",
-          "sha256": "ecf7743bd5fb9059d4226e35cd2374aa13282eca720938498f85d7f328f8c070"
+          "sha256": "ed51e7c636857bc6f3b2f86c49379379092d0636b91606d2b6505b0914f3426c"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIContainer-Frame.lua",
@@ -2039,7 +2199,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIContainer-InlineGroup.lua",
-          "sha256": "e9458bd6378d017994408618cbc6921ef7e6bbe152e9bbded199255c399468a5"
+          "sha256": "5b0dfbe26fd55f1676d598a591eae642a30bde41e38816df9cc037efc0ee4416"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIContainer-ScrollFrame.lua",
@@ -2051,7 +2211,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIContainer-TabGroup.lua",
-          "sha256": "ad73ed3b619cba61778ec39b73206daac423bd1f539241f4a58ff623b0b0b687"
+          "sha256": "a5e967270eb72ba2123446a53e7bd9be522b03bb27e200a5be417a0f73723f02"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIContainer-TreeGroup.lua",
@@ -2067,7 +2227,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIWidget-CheckBox.lua",
-          "sha256": "81cef4bb6ddef3b8bc31360f292fe7b7a7916d675b9336a697545c9ba9adfd77"
+          "sha256": "48054a28c2e819b5acc427a4d535bed17b2d4f986b98568d27409f8aee108764"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIWidget-ColorPicker.lua",
@@ -2083,7 +2243,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIWidget-EditBox.lua",
-          "sha256": "24a7570e949647c67a0364a8b21d8904c7df812ce0a3d58a74413e473cd023e2"
+          "sha256": "3853eb69cd223cab89c836edd426cb4c82da686b899944b3509764498a1b0272"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIWidget-Heading.lua",
@@ -2107,7 +2267,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIWidget-MultiLineEditBox.lua",
-          "sha256": "ac67fd32a7a5642c0bebc5104ee4ac57088fb04e44b15cee64513b78e532e7cd"
+          "sha256": "8beaafcf65e4a14447f4f70b3d472c6c2a436dbaef0dac2e8f69a575db4014bf"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Libs/AceGUI-3.0/widgets/AceGUIWidget-Slider.lua",
@@ -2123,55 +2283,55 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Options.lua",
-          "sha256": "dd09546fac26d4255f0d856606b1a6de6fe1deca0cb1f479b3d00262e4fdd361"
+          "sha256": "f6bbb409707f8b92420a532ee9c8b8bc7ae4efe66069f95c884d03cc9ced2488"
         },
         {
           "path": "Features/BigWigs/BigWigs_Options/Sharing.lua",
-          "sha256": "adce094db73f7b0756a77e3136e84b0d240119085fa483c6f30bfc43781d3d72"
+          "sha256": "40b3fecd7334e0975365e5300b9a0740fb1a07ccba1147687a8462b0844bdc3a"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/AltPower.lua",
-          "sha256": "cfbec07331dacea075387f50910c8d86a7a3ff5042003f71c348d0aa4b87e7e6"
+          "sha256": "3e71c929828f53f0572767c14f7fd393cc835b7103c60f807dbd72510fbf7daa"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Auras.lua",
-          "sha256": "ead289f6a83c36629a957d8de3769351a795e50a67b6e82118c62baa7fc1721c"
+          "sha256": "674656a4496dae4941c6b5f347ec9ceef7f3896ec09c11bd9489309db750fbba"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/AutoReply.lua",
-          "sha256": "76711a8ca544a8aeb5bff598067a5c239c9cd689681fcbd826c28bce4871f3de"
+          "sha256": "11d9f34210b67944aed917ffed6af79c5cd52bde2b05d7c59bf7fa0f32a49545"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Bars.lua",
-          "sha256": "e4443af5fdf5847f02d074e0830705eaa8c4e1846eef5de0d4c1d2e252f94457"
+          "sha256": "e2a5d1f2146209ee35d0d71b078efe455e1d341eda6c653cf90d1d87fd264ad0"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/BarStyles.lua",
-          "sha256": "d82c9d18021886eea4e2aa17b30718a27cc55c0b652bbfa90e669d612e9215fb"
+          "sha256": "18cf29f038625b8aab9137849086622ee3a721de146ec434e2cf3e58e9a3837f"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/BattleRes.lua",
-          "sha256": "c955694004f83476a63158e783189da7501d7787304aa41fb5dab970ca7f651b"
+          "sha256": "dc0a77d49baad11e768e0df1766ec0aa489684ce89de6311f9cdf5189e531666"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/BigWigs_Plugins.toc",
-          "sha256": "b9d35d3351b8bbb1d678e0259dbca5b59b896f8ee5ea9d4c4d2816ddbf2664cd"
+          "sha256": "c45dfad61d05d2056e7d3b2b0fa42a4d96b9a9149c9e41399eb74a0a679a1d3f"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/BossBlock.lua",
-          "sha256": "081f04ca4704bd0511ce22a482c3b97af6e6ab9bd01f7412a8f227ccc32ba9c9"
+          "sha256": "cf068da1f8662ed9cd0a722d11476f8ce79876dfa8a5d7ce6f8b8634c3be0067"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Break.lua",
-          "sha256": "15b13c4599bcc943ae1288f034a2acf8a40e05f922a9b28c3caf58a5db083615"
+          "sha256": "9482dbde2ddfa2f1fec7999434286748fac27921de270bbe85e164aff3adb20c"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Colors.lua",
-          "sha256": "d046a5bff9a489e000c4f1f67c824126aa3ec47c945d3b9058d8f7dbf244285a"
+          "sha256": "13ef924714732424db9084c45a42d72b17c3fe4724d719e0f7fab0e6942334a1"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Countdown.lua",
-          "sha256": "38843c08ca746a828425af27b2281763c3bdd7257f9f348adbc9dcf370e2b7ca"
+          "sha256": "e9f0d2fb3c2e9fc59c34464c2b9d6325665140e4710fe222af65fbd11d19e89c"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Flash.lua",
@@ -2179,15 +2339,15 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/InfoBox.lua",
-          "sha256": "af17bab0edf8924f8652d3d0b76a4f51e7e90c1ac924f38c2296b1b711b3870a"
+          "sha256": "0306652b7a22e705dcc44943cf5085c54ee79766b38f351c2abad43eb845d68c"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Libs/LibCandyBar-3.0/LibCandyBar-3.0.lua",
-          "sha256": "5c0d8d91523c968dda7339076c6fb1b8e84b8b83df46378c85d22a06f8a740d0"
+          "sha256": "da698588e6b749937a64d83f043608eadb20c34e9adcc02d8ace31ffa4450025"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Libs/LibCustomGlow-1.0/LibCustomGlow-1.0.lua",
-          "sha256": "0bf263c8a9bd95dc85b677a15b310e40144c91806199e7d167bda77f2c79a43c"
+          "sha256": "b1e606cf76b9c3ef27745c8fb6437f97366e22daae62f17518a226cb75889209"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Libs/LibSink-2.0/LibSink-2.0.lua",
@@ -2195,15 +2355,15 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Messages.lua",
-          "sha256": "b203b931cfd3a184ddf8dae4a18476a53c0061ba47fd2e7fa0c384ac67b881e0"
+          "sha256": "c0df4d0b96042426a41fc24c00bd3e16a5416cb11e6238249156cffccc653b93"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Nameplates.lua",
-          "sha256": "919dd8967ca9e83aa9a855cff6bfa4d314479ef439e9c31dc4d1fbcb2fd3aa7e"
+          "sha256": "9b677dbe1341da8c0a13f61f60c8acdcbe98be3e47724a437026dce3df79caa3"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Proximity.lua",
-          "sha256": "13bc2a1bcf552cdc9be72997a1a91e0b04fd90cfb133b1f3220d68a8ff61fde8"
+          "sha256": "95e300d7e14876d3282d334c07a274613210789bb4441f2f313b363d26cc4209"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Pull.lua",
@@ -2211,7 +2371,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/RaidIcon.lua",
-          "sha256": "6f49e3d225c44030b9107addba057efaf40bc79b6da2060b1f93db18e672ef37"
+          "sha256": "59784ad33ac5072ae531671c7496010e7ca7ab5a4b2e253c80c2ba2a8a3bc261"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Sound.lua",
@@ -2219,19 +2379,19 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Statistics.lua",
-          "sha256": "71ab919bb74fb26fdc643ac748af8b224c70bd31c10597501cd3ed9fd1b490f5"
+          "sha256": "73d3844b2e3f871b8ade3443e8647061c72413946c3dcc21a6d7c987baed082e"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Timeline.lua",
-          "sha256": "8f574acdced5618c7b52e186aa418d741f51aa56c9a5d6a3c2c36269f4037068"
+          "sha256": "81c5e77c615587aba1ec8c1936080355f081249825f2281dd48609e29e705c26"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Victory.lua",
-          "sha256": "5c425ffcb3fe6cec99087591e11db70464f3b4a77de46c558b4dae7542541127"
+          "sha256": "826d96b2cfc3d36e814bd1975ffda122f76c281db528ebb4b53b0e5d23f3eda4"
         },
         {
           "path": "Features/BigWigs/BigWigs_Plugins/Wipe.lua",
-          "sha256": "97a36d7920ed71a4d7b1824b7930f1764ed29ba9443c08896453ca29ffdc1782"
+          "sha256": "a666db2829fd5064b282f1698a2a193011aad594141090e82462a2341eda46c5"
         },
         {
           "path": "Features/BigWigs/BigWigs_Sporefall/!Options.lua",
@@ -2239,7 +2399,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_Sporefall/BigWigs_Sporefall.toc",
-          "sha256": "d17cc67ac8d14854f21913b19f9eee17b184b70ad8515838cb398a2f0b6d34ce"
+          "sha256": "64feb97286e984703460f53924f87d5b8fa2ceb5f3b10fd95a334742cb56c7b5"
         },
         {
           "path": "Features/BigWigs/BigWigs_Sporefall/Rotmire.lua",
@@ -2251,7 +2411,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_TheDreamrift/BigWigs_TheDreamrift.toc",
-          "sha256": "9fba8c6a818cdf306a709cbcd7966cdbbc12f19b2e9c63329abdfb9478fefa11"
+          "sha256": "a7903f808f1a5122c9818b963b2e57d69ff2aaa27b45a178a57f9f774f2818f3"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheDreamrift/Chimaerus.lua",
@@ -2259,15 +2419,15 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_TheUnbindingOfKithix/!Options.lua",
-          "sha256": "25b3d78fa4307678e41d42931b61b6069be4f733486f45225d5377f5d08874e8"
+          "sha256": "dbfefb7a9f6c3904c3a49dd6fd10ec06b9485956a3e63afbb4920372249b0583"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheUnbindingOfKithix/BigWigs_TheUnbindingOfKithix.toc",
-          "sha256": "efb8061161da6976c3a3d0dc8e38b7ee873ca9f8d93d28e403a09a4e0687a315"
+          "sha256": "e781cbf31a268f9a9911bd6b90deca761a0ca17f1c2d938eeb71223f498b3a64"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheUnbindingOfKithix/Kithix.lua",
-          "sha256": "4de87aadf85bd1a3e2b9bae5ee1a1a94cfd3002c7189bd4b8392bb2defd1a9c3"
+          "sha256": "704061f90fac4359f206c543aac6d15326ac2cc2ec92b6c57c3aca3ce2f15b1d"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVenomousAbyss/!Options.lua",
@@ -2275,7 +2435,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVenomousAbyss/BigWigs_TheVenomousAbyss.toc",
-          "sha256": "561d20a30e848894f66e59c6aa4434a2e350cf1f0f75bf21db9e9885728665a8"
+          "sha256": "7dfa72919fda278f7dab0abe41f52be03dbfb104e67dd7f88dd576a0ba9ace0a"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVenomousAbyss/CoiledAltar.lua",
@@ -2291,7 +2451,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVenomousAbyss/Sentinels.lua",
-          "sha256": "0c846dbc08c237282877c8b6a921425de5c58f889fb3f4d858de594814ef15a9"
+          "sha256": "f274307c2ee44e8c3326b7b25d7a8d0977f6404fe662607a7a0ddf262a24f06b"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVenomousAbyss/Sszorak.lua",
@@ -2299,15 +2459,15 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVenomousAbyss/TwinFangs.lua",
-          "sha256": "9f81e30762b7b0eccc736e34136a65b8d953a4dec7418b0b6cc10ed07066eba2"
+          "sha256": "896477ef0d84940ecc8130c3f31b93b01c64e2459170d586442f83e201f2eca1"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVenomousAbyss/Ulatek.lua",
-          "sha256": "92b1c2e2664f70dbe3e9053f7dca29de1f55c6cda16e5379e1dbf9b42645d794"
+          "sha256": "23c66a882e8539c17a7e7a567844ac735a82ecea2fcef2adf05b3ef2c605150d"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVenomousAbyss/Vashnik.lua",
-          "sha256": "ced6bf62e321df2ea406ea261102cbe06d8f6b8548621e22bd495ba59b121d5a"
+          "sha256": "57b2949ac3e314c674317a0e0a9b64eb2d15e8e3914a59a8852060619a0d7f3f"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVoidspire/!Options.lua",
@@ -2319,7 +2479,7 @@
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVoidspire/BigWigs_TheVoidspire.toc",
-          "sha256": "ee97a5b565435a6159eae72255a1e63207c8291a1617633c2743b7f4a85406e6"
+          "sha256": "4e25ee8b8553e7ecd20380f2c0ad395edad9056d32ac8f23024dcd56c9072c64"
         },
         {
           "path": "Features/BigWigs/BigWigs_TheVoidspire/Crown.lua",
@@ -2342,20 +2502,60 @@
           "sha256": "907e9c03631988bdc28bc9aa5bb66a11aaa5d96569440bd8bd2bca30dbb16bba"
         },
         {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/!Options.lua",
+          "sha256": "4606975dab956d19a8ddced16363961090f0773cc2a43c758639ef30e05a1f78"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/Azhemoth.lua",
+          "sha256": "e93d33f1452f4d1c6836c4f68b940a44be2f54e69933c424dff6906974efd70e"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/BigWigs_TheWorldcore.toc",
+          "sha256": "04864b726234d9d22281469ab29f0e74e63f4eda4a44e5bc6b31a3025220d865"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/Eccutus.lua",
+          "sha256": "8a4e29a52bb3fdc717aefe77ee29068fd85715bd0c7c71dcdb80261a0b635c80"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/EchoOfArchaedas.lua",
+          "sha256": "fe2bbefacfcb3bb97cd642f268c3001d78460408de9088edc55f79ce5591fb87"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/GemellusPrime.lua",
+          "sha256": "1a2c39b7ea6748e6f7c0323f5c49b3778e9b87f0360e8861e1ef44e4c8dac47c"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/Kethrezar.lua",
+          "sha256": "9919173923a1cfa94a0e4a8be326cce2f2b1c837a0b907d243f818c9458ff6a7"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/Oracle.lua",
+          "sha256": "35888efb19e2dc82a667141b70ebaf99741630355f33939027e2e3c6e829ee54"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/Vixilath.lua",
+          "sha256": "a2f3d871a75d6420e695c32fa46712837fe5f43210507edead119d3252d700d5"
+        },
+        {
+          "path": "Features/BigWigs/BigWigs_TheWorldcore/Xalatath.lua",
+          "sha256": "9055d6f8f88d319315b79ed9b0e618716bbfe147288c7cea20ff6f6706b2ce0b"
+        },
+        {
           "path": "Features/BigWigs/Libraries.xml",
           "sha256": "80d8077cf31abb7fe0cc502b6dc14939b19054710865c7da2dbcb7398440b2b0"
         },
         {
           "path": "Features/BigWigs/Manifest.xml",
-          "sha256": "e8777918df612a4164f860218eaf616ac17b660ff388c8762554f09c2177f562"
+          "sha256": "80ad2e835d006de5a1e9b5b3faccb95d30a8952dd1447510c212b5a21eea4b38"
         },
         {
           "path": "Features/BigWigs/NOTICE.txt",
-          "sha256": "122a4aa49c56dcd34c7b8557b555463b6e011e27c80ef9bd28e25b5f6f8a8d57"
+          "sha256": "ae98c7460764e7dd6fc1e1b3bc7415efb976e096b8796f8d501bdd735f680335"
         },
         {
           "path": "Features/BigWigs/Registry.lua",
-          "sha256": "97ec3f36e2a345119018dc5549d63f14082bbbaeb2c241dfafb632f98524af34"
+          "sha256": "d1f1d8f948ff5869612a2ba9d77f93aa78d8496a42079bc9e6695b9fe3bc6c41"
         },
         {
           "path": "Features/Disenchantry/Bootstrap.lua",
@@ -2363,59 +2563,59 @@
         },
         {
           "path": "Features/Disenchantry/Core/AuctionPurchase.lua",
-          "sha256": "2e7699d24d2b6faf6d55a0237e8e060214cff9230d52767f57187f675b6d91c4"
+          "sha256": "d43e3c131f73a567105e39a7cb22349846eec3b4e5599b8d3d75e1111ace2016"
         },
         {
           "path": "Features/Disenchantry/Core/AuctionScan.lua",
-          "sha256": "988758f2c464058937a8e93d47f3de4c1d55b4c945c037909a05b5c6ba34d079"
+          "sha256": "fd3a3de523f2308861fc9a53807543a50ac8b36dd136fe62ceeabf7f7ec1fda1"
         },
         {
           "path": "Features/Disenchantry/Core/Client.lua",
-          "sha256": "b03f7050e2d58f574cafdf8d7f7b263b8dd945475ec49c9ee9508204a416180d"
+          "sha256": "2d540aabaae59a5d72fd5d36e41fd312212ff257bd2939b11a3918092b50fbdd"
         },
         {
           "path": "Features/Disenchantry/Core/Inventory.lua",
-          "sha256": "4430bd4e0fd4e3bb092239583b22c1fbd2070acd86f8f763fc21a7b628662ce3"
+          "sha256": "c06ca467b2253df09bb62d103f44a2d9cbd7aa7edd232d378bb064536b4c90ad"
         },
         {
           "path": "Features/Disenchantry/Core/ItemRules.lua",
-          "sha256": "0108d1a6567ed5fdfa679cccd15a766ae2d6c53984b4dc2543f6e4ab936ce803"
+          "sha256": "fcec811108e94f52d8d20633aba2290444012f35a1193b6119d412c902ad3a05"
         },
         {
           "path": "Features/Disenchantry/Core/Processing.lua",
-          "sha256": "b518f16125619c3818251fd6b5bb3bbe6315136f386622597b5d01483c002349"
+          "sha256": "3f756f67bf897148ad96b75b70fb6320ac39ad9bcb99c3a550a1933ed99096b5"
         },
         {
           "path": "Features/Disenchantry/Core/Professions.lua",
-          "sha256": "bbf958ba515f676aea13fe3ef1008238c45c5a91735ee32a624556f187b17b9d"
+          "sha256": "7412472e6b3b3c5b854c629e735dffb13d81896fbc13e88dc3c456138c971829"
         },
         {
           "path": "Features/Disenchantry/Core/Queue.lua",
-          "sha256": "34c4449629f78c9bb2198875e7bbc517a463b1cf205a82654870f1f966fe46db"
+          "sha256": "ce59e97a66425ac2a8ae456943a08c39fe9d8d1ad845e2750b294ec35e20c24d"
         },
         {
           "path": "Features/Disenchantry/Core/Runtime.lua",
-          "sha256": "38d75d6d8edb4e01120293dbef9150e24308335443d762458f5136fca396cebb"
+          "sha256": "88e615e91a29581216733d60cb2f823ac22945983ea5f45038c067ee0873b278"
         },
         {
           "path": "Features/Disenchantry/Core/Storage.lua",
-          "sha256": "02b51cbdb958c904cfeba360e17c7706c06cb95c074d1222b6ff736d4fc8ff2e"
+          "sha256": "3a7f8b0029036ce00a88d3105d7f4dd8d14284787cb3e63c27c876d34a7c4691"
         },
         {
           "path": "Features/Disenchantry/DisenchantResults.lua",
-          "sha256": "019638d985cffc6a307b8db07b0704a6f84f8f32b464310c559fafab3f7a0dc9"
+          "sha256": "87c3b4126a4cc5eba0962973572bff4836d406c34ca1993c10f8f54a4019b9d0"
         },
         {
           "path": "Features/Disenchantry/ForecastPolicy.lua",
-          "sha256": "fe618049480a570f2d332a865c51081e3897ade99eb60608562391ee116f8e26"
+          "sha256": "3bb8b04ccc8d8f61732f2d6559546a84f7b43dfd4f9e347da1d22376c1844ac2"
         },
         {
           "path": "Features/Disenchantry/Hotkeys.lua",
-          "sha256": "e9c69844fbd7171dd0f9a1f5ae0a3d2d8197961a8b265dc063b89b95779305ca"
+          "sha256": "a13f6b61924af5fd94f1b43721e0cd22f15f097869ece408b6bcaae67213822a"
         },
         {
           "path": "Features/Disenchantry/Integration.md",
-          "sha256": "03c8ef56ef95d5969463aaf08aaed534f3f2da83c3619f29166955add46e3c6f"
+          "sha256": "578547a658be8a0c4ff4c52332a05ae137e10c2f652281bbeb97c9b2deedeea9"
         },
         {
           "path": "Features/Disenchantry/LICENSE.txt",
@@ -2423,11 +2623,11 @@
         },
         {
           "path": "Features/Disenchantry/Locales/Additional.lua",
-          "sha256": "3b70bdc3ae67df6cc36efc5304c54b183b5af2121b91f873773926aa2341488c"
+          "sha256": "ba0c0ee61dba89e3c315ee0cc449fcd6bf4f68ba8c34f0ebb814cb75f1612731"
         },
         {
           "path": "Features/Disenchantry/Locales.lua",
-          "sha256": "5ea8c918a56c7fa151a27cc4c12d61e3e2041e514559e5f0bae19f0f6ee7758c"
+          "sha256": "0208ce8160ed6bf732395f18b1cdcc64882809b03d411ecc0a1f755022c49954"
         },
         {
           "path": "Features/Disenchantry/Manifest.xml",
@@ -2439,27 +2639,27 @@
         },
         {
           "path": "Features/Disenchantry/PriceProviders.lua",
-          "sha256": "cfde9ce595d78b1d310afce20e49bfb6c28df1313aa5013a215436c017e06ba0"
+          "sha256": "9ce7b45f6146984ebd207ea806bc0965665ee3cea4185fe12e38ce1b9acfb269"
         },
         {
           "path": "Features/Disenchantry/RetailDisenchant.lua",
-          "sha256": "a62699c32516c87f8fa152ca5a43be22213a8f7dcc2c6f338447c75614cb11ae"
+          "sha256": "1c7b3b54d562d8a611628e2a3a63eebfb5e207fb6e10e35402f82c2db2ca700f"
         },
         {
           "path": "Features/Disenchantry/Statistics.lua",
-          "sha256": "2a35c18a7baf176921d29472558af6a751f93279a090c73ead6d2d50ebebe9bb"
+          "sha256": "e6181a144542279488ef61ddf6103d2e1f03f9a532fb8389dee881f84e079e30"
         },
         {
           "path": "Features/Disenchantry/UI/ActionButton.lua",
-          "sha256": "64857cfeffceac6cc7faf40a05bcf29c34a7e6abf412ce2cf578112e8b35276f"
+          "sha256": "3f38a7ffc100b947ed5440049a5c498afab0deb9f0b64e5dfd17d91da8e2c70f"
         },
         {
           "path": "Features/Disenchantry/UI/Auction.lua",
-          "sha256": "a250da55c50121bbffab5bc5d55766f61409f9b07198aaa05749629f0bb2c01a"
+          "sha256": "8e707f97a314d52017d92c150f5ce9d6eb307d183ed4ed2ec3e898bc66aa6a33"
         },
         {
           "path": "Features/Disenchantry/UI/Blacklist.lua",
-          "sha256": "467e2a4b13f912b17afb5193e562c136372b55ed26f9aab447bcf56c5b629d63"
+          "sha256": "84607cc41bfb90ca4f72be2992128b42b487c67e527ead28c51da5e16343b9f7"
         },
         {
           "path": "Features/Disenchantry/UI/Compact.lua",
@@ -2467,19 +2667,19 @@
         },
         {
           "path": "Features/Disenchantry/UI/Diagnostics.lua",
-          "sha256": "831b70012dbe152510d94555c0bd0ecf314523378607971e6fe616df6ba60b6f"
+          "sha256": "23745157ed73eb644778ad55a29656f75e07eaeea0fc07c50fbc1595c8f244ed"
         },
         {
           "path": "Features/Disenchantry/UI/ForecastPreferences.lua",
-          "sha256": "b26f979b9e7fadb1c75d3a5d299da8e3ba2b09bcfe08ef677377192f343389db"
+          "sha256": "ba4b8b6fb0da19d792814b639907840a76744140244d90160f362c2ac67bc77f"
         },
         {
           "path": "Features/Disenchantry/UI/ItemList.lua",
-          "sha256": "494924464a1241e128cf827815619de15b360c1ecf0ce1a3293f73d8c146b72f"
+          "sha256": "896ffe012804ce2ea7e12cdf436339a2ffa83a7f12f0546d0333ccb5a55d88b6"
         },
         {
           "path": "Features/Disenchantry/UI/MainWindow.lua",
-          "sha256": "612c56f4c6644102703edbac50dd5cdd7990f55a0cf77b4d501c982f716c49ec"
+          "sha256": "f73e6975c8a54f5119edbad2ab18d2a93691a87dd6477bac0182f2ede9e22373"
         },
         {
           "path": "Features/Disenchantry/UI/Modes.lua",
@@ -2487,7 +2687,7 @@
         },
         {
           "path": "Features/Disenchantry/UI/Settings.lua",
-          "sha256": "9515205a14ef6cbd34de99c1d8639ef71fd6f221a59666be6f1920819df5064e"
+          "sha256": "6e479053a3e339555063f63b406c254e235040eda2221a3a86c00592b28b2b73"
         },
         {
           "path": "Features/Disenchantry/UI/Widgets.lua",
@@ -2496,6 +2696,338 @@
         {
           "path": "Features/Disenchantry/UI/Windows.lua",
           "sha256": "002ac0aadd32fd664c384649988b03704e4913c58b317fcdf416295e887b9fdb"
+        },
+        {
+          "path": "Features/ManaRise/ActionBars.lua",
+          "sha256": "ef458532744f6ef0f4509372a3bf9ab99c9700335497d20fca4be490b8d3d1b2"
+        },
+        {
+          "path": "Features/ManaRise/Animation.lua",
+          "sha256": "d35b2f216eb7ac38a1e7be5bae71f6a63a9ccd7f35d36c8c6f69daa228571556"
+        },
+        {
+          "path": "Features/ManaRise/BarAddons.lua",
+          "sha256": "ff190042f6953c17e061451b21d3fe8fdc8327acae0e32f50e5cebf7010c18b3"
+        },
+        {
+          "path": "Features/ManaRise/Bootstrap.lua",
+          "sha256": "c0a6428918532db53aab95d487e2751d7f8b4afbdbf9572055da277a81f7d74f"
+        },
+        {
+          "path": "Features/ManaRise/CdmTimer.lua",
+          "sha256": "82baa569c3f996c1f9e3cfbf54d01a2f570c8c3c76a3758c8af74e666dc85a89"
+        },
+        {
+          "path": "Features/ManaRise/CHANGELOG.md",
+          "sha256": "cdc07743a3a7503651681c89e2d7844a21995c2c6b6c37991051108d13de3c86"
+        },
+        {
+          "path": "Features/ManaRise/Config.lua",
+          "sha256": "77920bff7e2ad0a4fec0b57a20935c9fd25b0666865d91ce4c5fc861871b7eed"
+        },
+        {
+          "path": "Features/ManaRise/Core.lua",
+          "sha256": "64aa02b9a572dca85185315e4c018f938deb56052f0ab1a40ca1dce6189739a1"
+        },
+        {
+          "path": "Features/ManaRise/Locales/deDE.lua",
+          "sha256": "2c8d3f6608e52f400f3882b1476c633b0f8751c23321174357241773bfb04e9e"
+        },
+        {
+          "path": "Features/ManaRise/Locales/enUS.lua",
+          "sha256": "e32189d722c2b04ee41639a207c4de454bdb8a28ec0618588e20cb25f44315aa"
+        },
+        {
+          "path": "Features/ManaRise/Locales/esES.lua",
+          "sha256": "ab3a80f27a15c83fa956b1c2d803ec057f8b94bcc55b509e29bfb4423d7ff532"
+        },
+        {
+          "path": "Features/ManaRise/Locales/frFR.lua",
+          "sha256": "af21e4006e01fdf9314c93cdca96da2fbf6e095959186af240f65fee2c4747e3"
+        },
+        {
+          "path": "Features/ManaRise/Locales/itIT.lua",
+          "sha256": "1624f2fdacb73b7a9bd3e020a11bf961a1512939244c735e48c5aa5bcfbe59df"
+        },
+        {
+          "path": "Features/ManaRise/Locales/koKR.lua",
+          "sha256": "ffa4a3068a327828b2be6739b9a9a789340b12c6016552c6404c396c83baa697"
+        },
+        {
+          "path": "Features/ManaRise/Locales/ptBR.lua",
+          "sha256": "d2c27fc8468f3676f895ead6b437ff9c9f5fa6a9635300663050556986ef6320"
+        },
+        {
+          "path": "Features/ManaRise/Locales/ruRU.lua",
+          "sha256": "34eebf6be360fc8e5bbe51b9ef310fed7aca780a09f829bb8cdea61624a59cbe"
+        },
+        {
+          "path": "Features/ManaRise/Locales/zhCN.lua",
+          "sha256": "f224647eb6d1dbba7b049a0ee4c859a88c2b25249d4e94a3a90b38d42a28dd59"
+        },
+        {
+          "path": "Features/ManaRise/Locales/zhTW.lua",
+          "sha256": "ca2733051475ae6ef3c8d2d6be6c013bee584ad591f569b3716a0ac96a853fde"
+        },
+        {
+          "path": "Features/ManaRise/Mana.lua",
+          "sha256": "8d2cf95c8d9889e0c002c0b7c7570ddd22ed9ee0ef84a434c0a63013dad103d7"
+        },
+        {
+          "path": "Features/ManaRise/ManaRise.xml",
+          "sha256": "a81b3efca6432a3ab405385d467bcc865dfbcd250eb8af3610411cd0538d48b4"
+        },
+        {
+          "path": "Features/ManaRise/Manifest.xml",
+          "sha256": "1ed9163eaf0f633bda5a32317e9506bf6574fb387162004a79173b6ab915398f"
+        },
+        {
+          "path": "Features/ManaRise/Media/ash.tga",
+          "sha256": "d0da2196d18c4f4e923f9d42823b0e1fee7de032f04194f5f48cbf270cb17ad2"
+        },
+        {
+          "path": "Features/ManaRise/Media/bubble.tga",
+          "sha256": "f4e51c48c684e747084b8ce0c3cdff13e24a386b055ff1432712cfc110f0a7e9"
+        },
+        {
+          "path": "Features/ManaRise/Media/burn_edge.tga",
+          "sha256": "e6eac9b460c02f69680f347eb0bc6bb94c79fd814b4702d4a81d1ab0cc75bfa0"
+        },
+        {
+          "path": "Features/ManaRise/Media/burn_fill.tga",
+          "sha256": "5ec6955c62d760c294c1d6a9dc3a66ff59669247177315caee1acf29a120079c"
+        },
+        {
+          "path": "Features/ManaRise/Media/ember.tga",
+          "sha256": "3755d18912cedb8e81f1d4f9a5add2ba141ec6f2641a18eb5a3102ee1ab6b9ca"
+        },
+        {
+          "path": "Features/ManaRise/Media/gradient.tga",
+          "sha256": "73ece9be491852d8ff1ab64f26ef94d133389bb0633cb8df0d4fe65c1198e4d8"
+        },
+        {
+          "path": "Features/ManaRise/Media/ice_edge.tga",
+          "sha256": "0ec5e514ef155800458155bb3b176e65bcbe215e13d4a6d09a29f9ccf4423dea"
+        },
+        {
+          "path": "Features/ManaRise/Media/ice_fill.tga",
+          "sha256": "55e06d7e0af8f25281c4de173585943a556de66776563d84a83ab61db63222b9"
+        },
+        {
+          "path": "Features/ManaRise/Media/icon.tga",
+          "sha256": "d53d6276ddf2802c59ff6129d5ced1630f5792d229520bd2d202dc6ed27fce92"
+        },
+        {
+          "path": "Features/ManaRise/Media/logo.tga",
+          "sha256": "5d79c3c726d5d2a1d15bb14f017b8aee8ed152ee4ede0919f8c417f2b72fa3d6"
+        },
+        {
+          "path": "Features/ManaRise/Media/minimap_icon.tga",
+          "sha256": "67f2ebd2721a01d4a53b7725755163c1ffa337a715df76d3f3c3a147f7c2f633"
+        },
+        {
+          "path": "Features/ManaRise/Media/parch_body.tga",
+          "sha256": "68a20c4757d2ab76fe871ed8006d4698ca456db8af831cdbe1eb925a6f406aa0"
+        },
+        {
+          "path": "Features/ManaRise/Media/parch_edge.tga",
+          "sha256": "bdcbeeb80e8877521048571b14ad516ba93b09874458faebc6ffeb86511e202f"
+        },
+        {
+          "path": "Features/ManaRise/Media/parch_fill.tga",
+          "sha256": "23c64ffda18916b63868d22dd0fde8b415257baad77c50846ac78e11588f4e78"
+        },
+        {
+          "path": "Features/ManaRise/Media/parch_top.tga",
+          "sha256": "95725d3dc268d45ab4ed0e09f060afbeb1d4d79f1906443558b57c9ddf9e0292"
+        },
+        {
+          "path": "Features/ManaRise/Media/sheen.tga",
+          "sha256": "e2f96b30eab614a0d0d20a45a5d5f719b748dacc5c5312a5504ddcc1c423f428"
+        },
+        {
+          "path": "Features/ManaRise/Media/spark.tga",
+          "sha256": "e87e40daae2c4763b524a996be5c87e8c5a17d26491eb3b0951fb9e142b4c873"
+        },
+        {
+          "path": "Features/ManaRise/Media/wave_back.tga",
+          "sha256": "e4e397119cf9b867dc8267301efcdc6f41350e6d1c3545618fe7f28ea0501f87"
+        },
+        {
+          "path": "Features/ManaRise/Media/wave_crest.tga",
+          "sha256": "edda0a94b3e02e1f245e1691803b4f914279f653dfffbc0c8a49f667594afe2b"
+        },
+        {
+          "path": "Features/ManaRise/Media/wave_fill.tga",
+          "sha256": "65ceeeb29f904746578bf4b06bb241e8966bf52d48f4564fab9b212a2042791a"
+        },
+        {
+          "path": "Features/ManaRise/Media/wave_top.tga",
+          "sha256": "01accb89e6449bb8d8bcb05026ea3085b9fd1bb9f3dbeff890b635793d7fb110"
+        },
+        {
+          "path": "Features/ManaRise/Minimap.lua",
+          "sha256": "3daad3f24d5db4271e7b724842a1443ac71ef074dcbe66d4f133f7eac81084f2"
+        },
+        {
+          "path": "Features/ManaRise/NOTICE.txt",
+          "sha256": "5d765ab092e6bdfa5e6e64c3eb05bd9bbe46c41d49471cf489ce929d7da59675"
+        },
+        {
+          "path": "Features/ManaRise/Options.lua",
+          "sha256": "e1e4defc2d939154fd41f86c11c07a389ccea2b0e98112a5502e64591347dc08"
+        },
+        {
+          "path": "Features/ManaRise/Packages.lua",
+          "sha256": "b7869c4ec2840eafa13d9007ad6b8d78d18d75c15ac65418fffe20cbf88d7d03"
+        },
+        {
+          "path": "Features/ManaRise/README.md",
+          "sha256": "3843af5544f58bc188025f6e0e5e7d411055a1a554138d624bc2286c63169964"
+        },
+        {
+          "path": "Features/ManaRise/Report.lua",
+          "sha256": "71dec61644c75d79db250a76733fec5d9684aa132c8875fb703c8bded56ee29a"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/AirHorn.ogg",
+          "sha256": "1e51b4be8e35e4bd99ecb82e4b056005f074f195490fa2cf75d206f450536f5e"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/AlertToastWarm.ogg",
+          "sha256": "64d78655e20f1cc8676636683e411fc4469b87ff596c523c3c7f1efda98333d3"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Applause.ogg",
+          "sha256": "c5c8449bdfc45d9f213e0b5778ba53c34897c4276d84ffbda919d8bf44b09948"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Blast.ogg",
+          "sha256": "5a19163856fc1e3df873e389c2b37f4e08113140ce54d5892da9acf4e0985780"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Bleat.ogg",
+          "sha256": "100963acae71f12416982fa1ce96fb8ffa98c59caa0a38e92753105dde2f6f55"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/BoxingArenaSound.ogg",
+          "sha256": "a5c99cabbeb47f4d2f07c367f04421e77dd0b077ef2c2880e1d7f65f5eeaf948"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/CartoonVoiceBaritone.ogg",
+          "sha256": "458f9b03ff54a180768958056531afdd0f35cfa7601940c0d35e0917402354de"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/CartoonWalking.ogg",
+          "sha256": "f336d2595cd00567814a3b5d3169a25133a78966a520feb0c5997d82966580cd"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/CatMeow2.ogg",
+          "sha256": "b56fc3541563c2dafd2bb2b094c81ae991f32e0e16307cb43df615b9da0e27c0"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/CowMooing.ogg",
+          "sha256": "0c6c7c78ffa9ffe7167cde4fb419b8021e077eb8011cf27a65a4a687f8729da6"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Focus.ogg",
+          "sha256": "acf3d7fa0b52e218ebe6cdbd156e46fd4834d7a759692f4cf596b574b2767e3b"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/HeartbeatSingle.ogg",
+          "sha256": "8113669b3ba48ade1952bc4f64d26328b7471aefe3e5093e52a23d48133af301"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/KittenMeow.ogg",
+          "sha256": "8228dd735bb3cf348ad50904b09fd1c7c1446df8bafaf57cfec3419b3f9641f5"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Licenses/Anahkas-Provided-by.txt",
+          "sha256": "e2f365012cd50d4432e77fe17feea9cf033eb6800664f791d87611336a136611"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Licenses/ATTRIBUTION.md",
+          "sha256": "466da364150771f07f2c9e5de231fde94a0f56e2d6a20555421b2d33e3d291fd"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Licenses/CC-BY-3.0.txt",
+          "sha256": "6b49bd2718ba456314903e79038810ec0668ff1b9793e412a7a83bc3886dc39a"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Licenses/CC0-1.0.txt",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Licenses/sArena_Reloaded-MIT.txt",
+          "sha256": "2b7225137f0d7cac5636455c3ae344f62853061381dde2bb8c4403177973e5db"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Licenses/WeakAuras-Provided-by.txt",
+          "sha256": "7e844887231345b9442712c88149e10ed0276206469b0bb221a756ca2f3a277b"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/LossaHealerTrinket.ogg",
+          "sha256": "38a27df0fd7c0f2c6fda510d09a26746717a1ae26f4863c301ea107dc5c21cc3"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/LossaTrinket.ogg",
+          "sha256": "0834298c6a2b06f275db49942841d80838f21d6a92ff93f59bec26d0b73ce775"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Notification18.ogg",
+          "sha256": "666f9d61b63dbf36fac634f50beca6766e7663f9852e02b3a930a865c914aaa1"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Notification38.ogg",
+          "sha256": "5de347f0038aec78ed34021b1ced573583363734ca5306d675ec8dc154682a52"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/RingingPhone.ogg",
+          "sha256": "848ec6111bd861a3aea4c2591cdce07f1f744264c3332ef9b25460955e94de93"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/RoaringLion.ogg",
+          "sha256": "255c69f06db886ab703b92fce0ff8ec5c881f0ce3839e8d738ecdaf0762a11d1"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/RobotBlip.ogg",
+          "sha256": "07601e812f4dd9e0963282662d965e1aceeee253eb468caffb97e75025903c7d"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/SheepBleat.ogg",
+          "sha256": "118d28ace5c0d1ef03dcdf653a9b15ba8bc46f819a33bbc65857bb55e7f10052"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Shotgun.ogg",
+          "sha256": "8dd7d0f08e67ef9ae74553a6d80cb76f4cf3f31d5840e79dc2b5679e8f336c6f"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Sonar.ogg",
+          "sha256": "8b630564f7f77791f9b0e4f6f59ee0bebc8c163f4824032ead60e506747f49e1"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/TempleBellHuge.ogg",
+          "sha256": "ea3b4adb80affddb2d7f77073cef423f5ccb28ad7de390aad071993f725d318f"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/Torch.ogg",
+          "sha256": "42ef2181769739bf9841c05a54b014936dddbe7cb57aca1a9d32951c31b2693d"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/WarningSiren.ogg",
+          "sha256": "3d872aaa2ad6e9ba30fd703ead3011814df6e90cf5fa07be02e7d77d48e6c86c"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/WatchOut.ogg",
+          "sha256": "0b5306381c6e085ee6ce5d2480f0fd484c0070b45158d3f1169a24e4c9501dd4"
+        },
+        {
+          "path": "Features/ManaRise/Sounds/WaterDrop.ogg",
+          "sha256": "fb9422e9c5835078a229aa9410e0d497151f00aaaeedbb6cab9a21d295787f95"
+        },
+        {
+          "path": "Features/ManaRise/WhatsNew.lua",
+          "sha256": "1292b88ca90e1d157690f83a68310e7fbb24911499d245aaf162acc2817da159"
         },
         {
           "path": "Features/Maps.xml",
@@ -2511,7 +3043,7 @@
         },
         {
           "path": "Features/NovaInstanceTracker/NOTICE.txt",
-          "sha256": "9ab75802039fae826dea9fb20e9f800eccf40fc0cb78fdeb4b4ffc42ed2b6c92"
+          "sha256": "d6263460010a38fd7b342bb0a84765d65a73c184bc539f07d13680bd84cc67c5"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/embeds.xml",
@@ -3155,19 +3687,19 @@
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Locale/enUS.lua",
-          "sha256": "54ebab270a3e48e5957c501a18e1fd22965ad4b076a1510e05b21658b8db4d7f"
+          "sha256": "327080777e217d267bbad61e21570c60f578d59da0b8953a1d61390f8a72135d"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Locale/esES.lua",
-          "sha256": "8a2c4157977ce37b09cd0de1c32fd5c4874745a3835c35960f7b58e4c3cc405b"
+          "sha256": "094bdfc0d6c5427c6fa09d692694e19403d17736d863ab8cc90fa7a7ba6cfdf7"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Locale/esMX.lua",
-          "sha256": "12ef6083a5f1ff54581e59ddb3eba0ddc72b4f8f1a077a6eda46dd60ef83a1c9"
+          "sha256": "55db8fa6df36ace1f5bb75d80b6d86c81183cd233a0b8a88c7aaad35e160de51"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Locale/frFR.lua",
-          "sha256": "a35d25433528183864fdf26eeb1ad6b573b7cb2bb95e0a332b30184ea7bc32b6"
+          "sha256": "d4a85cbf633d03e0dc3a23afe274e10fdf64cf1cd1c2bc72e804a519f55083de"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Locale/itIT.lua",
@@ -3183,7 +3715,7 @@
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Locale/ptBR.lua",
-          "sha256": "c603ff24c9bf871c07f55a4e06bcbe342651f88fa46945fa83a60ddfb128e70a"
+          "sha256": "a908192c2f2c8106b180304b84bba1b1bacab6fcc90d1c483a08083ed6c77342"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Locale/ruRU.lua",
@@ -3267,7 +3799,7 @@
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Modules/Data.lua",
-          "sha256": "d8c0297c4e36a15f61513c1c2b267cf8dfbb38a6f66b2e83290f4209368986c0"
+          "sha256": "4fd000a8e4a224ec39382f623fcc9890a251fb5bd5bf7df086a06bdf7c191c4c"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Modules/Douses.lua",
@@ -3283,11 +3815,11 @@
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Modules/LootReminder.lua",
-          "sha256": "c2c357b0bbea1c208c08596b0968b44e2ead2eb49d4de90eea1a9a27b7bbd249"
+          "sha256": "7d0aee2080bab25f2cb9fe0cf36b0c758b284544cb578765cc0698c0d7572672"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Modules/Options.lua",
-          "sha256": "917975ca55a695d93045ea5af7c5f34df66a036454658fcaff7a290c3037a459"
+          "sha256": "b3d4358b2739ad85e378ea3dd1655fdfe1ea6f76245c8139b665476168bd71f7"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/Modules/README.txt",
@@ -3299,11 +3831,11 @@
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/NovaInstanceTracker.lua",
-          "sha256": "07ec537df2ddaac19020389e2af827e0a498d9f9ce4ebeaa07bff766a7c05ed9"
+          "sha256": "9091dfe98d70f29f55fe3b7d5507f5d85f9e0292c544e7114ef507212f473f5b"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/NovaInstanceTracker.toc",
-          "sha256": "b1be02f97493a872f22c8ffceac467dac6cd68675631a302a52a57b3f51f3f71"
+          "sha256": "8c1b23cc64aec49a2eec35c8838372c95e2f1f323be43d623b87a9482b20c774"
         },
         {
           "path": "Features/NovaInstanceTracker/NovaInstanceTracker/readme.txt",
@@ -3311,23 +3843,667 @@
         },
         {
           "path": "Features/NovaInstanceTracker/Registry.lua",
-          "sha256": "c5d0b08c7398efaa6f399bdc0f1c02d0f64d2da47b0c795a58572a2974d3cc07"
+          "sha256": "f9e5fa2b9da63da174e462708ac2366b775cbaf17c74b4b56e8abd6709cc0fa8"
+        },
+        {
+          "path": "Features/ScrollingLoot/ApiCompat.lua",
+          "sha256": "4e2919e7c8ba7f5b14e783d9e873dcf2ecdb93650cf39a926286e1380de5b28d"
+        },
+        {
+          "path": "Features/ScrollingLoot/Bootstrap.lua",
+          "sha256": "f3053074b1ff15ab2bf3997b2828da333d827b1a3c829cd82091990d624e764d"
+        },
+        {
+          "path": "Features/ScrollingLoot/CompatibilityProbe.lua",
+          "sha256": "0efcfd8832c00b690f24e769637cd7ce836ea48f30d83a1500658e901be0ef77"
+        },
+        {
+          "path": "Features/ScrollingLoot/Core.lua",
+          "sha256": "30294f304a4f45dbbdd50ad5c79f9d7344c9037d13c8554d87355bb9f48423d2"
+        },
+        {
+          "path": "Features/ScrollingLoot/Database.lua",
+          "sha256": "7b135cf7f0957123d18219a42e50a780f4df48beccf9895547da3388f63e8660"
+        },
+        {
+          "path": "Features/ScrollingLoot/Debug.lua",
+          "sha256": "ed0734403b2cee61e72341a864a2348eef5acfacada6b28c93d5ccf4f3ea79bf"
+        },
+        {
+          "path": "Features/ScrollingLoot/Defaults.lua",
+          "sha256": "21152f5f24f5996e92bc086bab76f9f85cf97d4fa4d62799462c84f60f5f37d5"
+        },
+        {
+          "path": "Features/ScrollingLoot/Events.lua",
+          "sha256": "3ec937902d0cb8074506931ea281ff12826f6aebee4a1410a8b5bd4fd7726d07"
+        },
+        {
+          "path": "Features/ScrollingLoot/ItemResolver.lua",
+          "sha256": "e62a3d0731d0b33ecef2e74e3ca1447781fd9323a43afc09d9325896ad8e7c21"
+        },
+        {
+          "path": "Features/ScrollingLoot/LICENSE.txt",
+          "sha256": "5f094ec53c1fd971abf638abc8b34c1c670dc35bddfa56984b80013e53ef4bdf"
+        },
+        {
+          "path": "Features/ScrollingLoot/Locales/enUS.lua",
+          "sha256": "d3483fa0773cf03348e758cd0f78db45c7d2943a7c1ad67214d3106eedd64471"
+        },
+        {
+          "path": "Features/ScrollingLoot/LootParser.lua",
+          "sha256": "bd9e381405c03c43f35bc1c229ad5417a5c710939f03d515723407a31fcc64b0"
+        },
+        {
+          "path": "Features/ScrollingLoot/Manifest.xml",
+          "sha256": "10fce7cd882bf8d48aef0cd7492681b48c7e46eddedfea482d6be91fee0ee1a3"
+        },
+        {
+          "path": "Features/ScrollingLoot/Media.lua",
+          "sha256": "229b8cb1a580e560e702dbc29ec6c4bd38b6135c10e1181a23d08807a30f55b1"
+        },
+        {
+          "path": "Features/ScrollingLoot/MoneyTracker.lua",
+          "sha256": "a8d354a1ff993f2770b3799ded917f641e997f79e0d39bf02944c80a49d48114"
+        },
+        {
+          "path": "Features/ScrollingLoot/NOTICE.txt",
+          "sha256": "aa660d79c53d16b834f694bbb05717a5f0a611cb76264f3e2bd93e856006aee8"
+        },
+        {
+          "path": "Features/ScrollingLoot/NotificationManager.lua",
+          "sha256": "f3bc5cee9184823b9d6cbeb9609079d4d5661f569664fb9a773a3880f2d078ed"
+        },
+        {
+          "path": "Features/ScrollingLoot/NotificationRow.lua",
+          "sha256": "8dd0e0749d6ee20cc68a4f15a053a6ffc30771e962fa3dca524702b5432c4753"
+        },
+        {
+          "path": "Features/ScrollingLoot/Options.lua",
+          "sha256": "6825d56b56f8d50f17e4b07804e063a3bcbe8fd734a3dd6c3a556d290f639fc2"
+        },
+        {
+          "path": "Features/ScrollingLoot/SlashCommands.lua",
+          "sha256": "c09c3c26d31c217d2c0574c7692f1c522d5b40fc9e6e74efce462800c6b67172"
+        },
+        {
+          "path": "Features/SkillUp/Bootstrap.lua",
+          "sha256": "d6977f931955a9d6dd8106d28ccc26282ec762a18104fd60369cdf60fce2c22d"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/API.lua",
+          "sha256": "a8e6ed1986d622bf4b4377f7bd223e27124b0fa6bec4ad303acbca7221d49111"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/APIKit.lua",
+          "sha256": "6b2d58fd358f4e7dde164de16cb67ccf6ed07fe3b0489b5425ff6ab13a6eeb12"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/Capture.lua",
+          "sha256": "999a4bdf5b45a9de3a3bd34b9c4fbb750a926c6c7878f43f0b215a5f5a0d0df2"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/Character.lua",
+          "sha256": "edb68825844832c13dc393f23a1cad6dd5ad27fa949dd7fdcb36197dd6db7f87"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/Journey.lua",
+          "sha256": "c219234375752f82109541b2090dbb14d9e03296916dfab2b3e8894a7a70f92d"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/Loader.lua",
+          "sha256": "e3c4a5158f7ec0ef7fbe132db2f6801c64168e2f1da731152b359ef7e55e2e9a"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/Log.lua",
+          "sha256": "0b228f9f151e7a4b9630b42a502c49eb745dc726d138abbfdb013725c27304a0"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/Open.lua",
+          "sha256": "1089e15b4bb3e01edfa9f0c29f67d61f189a7b103a0cdfb8bc7e1a61a2a2a1ca"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/OpenMap.lua",
+          "sha256": "cb3f3c8a3effbaa2bbdf889d0ccae2c64fa3dea138a8664dbe02ebf8410bb148"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/OpenSettings.lua",
+          "sha256": "7172f665750f8fbdb15a48db674685372071510a57a0519ca7ce0a7c873e3ac7"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/Performance.lua",
+          "sha256": "c2e538848de2f43a1edd38907b269ed87133d6522f0a6b045894a67807503d0c"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/SafeCall.lua",
+          "sha256": "5f06906588c25eb42df36cc4dd790968f5749d54a1d9191128597b36eaadecf1"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core/Text.lua",
+          "sha256": "1295050602482e7a8e2d4c1c9949c22a82e1fa96de35f1f6929cccde8f192af5"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Core.lua",
+          "sha256": "3946cc0dacad235d5bf48b59da4b66a2f5c8a83a3f8fc1fcd20eb0c16ca1fc0e"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Data/Credits.lua",
+          "sha256": "930d8b85f31f1c276f237c903f55b315c6644e85c348a8361bfd3b59fb3762ae"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Expose.lua",
+          "sha256": "5069b94ab073364cf14ff065b694c24692b4514261f4b5877dfd3ad075992abd"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/LICENSE.txt",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/deDE.lua",
+          "sha256": "a1955c4c338118e9ab7d405e1cc32948c96016a72eb68172405922ba20324806"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/enUS.lua",
+          "sha256": "a877cb9c50be9452bbb155e2629006d9c4a42397fa89fc8021a07f352d1a6009"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/esES.lua",
+          "sha256": "a636dc8e833e1ddf021f8dd82ba85b0ed59fc0c9c9fe364085cbb28b33832cfd"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/esMX.lua",
+          "sha256": "213fa433dddf3858a9e4bd9b7cfe7ddbe1497b45666657065e9ac5005f180002"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/frFR.lua",
+          "sha256": "b13c583d4e63c632a7b21702fc3e28001ff95cf61123d2143b0bc5636d9ac6f8"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/koKR.lua",
+          "sha256": "8234b7d35dc4e9516a2b658315a4f89635563fecd22489ea02d0af99f6cf1a0e"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/ptBR.lua",
+          "sha256": "8bfb667b6eb4a0a58892025cbdb642cae497facd3cdc92f0400e47fcec90c811"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/ruRU.lua",
+          "sha256": "6b7b62030f0a53a42832c9cb806453e62bef518891e5db0c2fe995b9c56ca781"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/zhCN.lua",
+          "sha256": "8175ee0338c6533928bbc02b572b41533ac9020a81728ac3766da72fb1544ae1"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/Locales/zhTW.lua",
+          "sha256": "e1e874da04449c07f0ffc0515f4fbc196694d26c0a8b4956b9406a128a60d785"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Icon.tga",
+          "sha256": "2f7d66bf9fe56a64bae94c29874ad697be137edd998dc94349e21793b063ac93"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/1.tga",
+          "sha256": "fdd659b1efb8a1acf5516f6f49906b30d2c1985fab13eb9bb0a5312e7f65f8ed"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/10.tga",
+          "sha256": "30276dd0d9d4f702c10b8dfd96b76a8ee2ec3d2f086b93a4a600c884318ef18f"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/11.tga",
+          "sha256": "9574c45d8566c814c045a97ea9748d60e5636d7f62aae7d46e885ff1b3f8d6c4"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/12.tga",
+          "sha256": "93d8cf366d711dd004dd9542bd53a49e00c2227e02f18b5a9df580c106b164dc"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/13.tga",
+          "sha256": "c64711baa6d09616bb6f3d32143ff83e52adc7be0c0145c5cbb5757d5ca32d91"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/14.tga",
+          "sha256": "2302518b0aaaadacb1d3caf5203ff4ed2e1ee1a26037edb730eb9ef90e3352bf"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/15.tga",
+          "sha256": "e4609c52dc9602b25427be05d660b5aade94d874d1777e6b87ab98a771698e87"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/16.tga",
+          "sha256": "35cd39d0ee785afd01115fe581ecc106e52a8bd9b9a88ba2670978d7acbb3e12"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/17.tga",
+          "sha256": "f7e8536c959f03b3749ce4628bad05f7604978bae8a38d945b0b9ff126c6174a"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/18.tga",
+          "sha256": "7ac12f737467f26553ab6be3b30c9a9c8b8a77b5f708af97860c7712e4033df8"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/19.tga",
+          "sha256": "6b56ddcd9597203e302bd2a682b2b089aaa20b9fbfc04d178aacd917abcf6962"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/2.tga",
+          "sha256": "f0d5cbaa90fcde79cb4e220f67def313a554bf20ad8bcd93bd389a67ba5fd799"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/20.tga",
+          "sha256": "f1247de0794d3d723a5e52619b1fec942f029b0a670a52461e0d85f0a4b6f78b"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/21.tga",
+          "sha256": "2b80de9065656da05481632a9c46ca07199bb24573bbf1ef5b912121e9bc65e8"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/22.tga",
+          "sha256": "1ab8ab5dc4a1a2c558e1ef836f25577756010fa9a065ab65a79e994541e7ca9e"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/23.tga",
+          "sha256": "c3f72b0cac0b1d7ed7a0f72afe4eb84c138a05e6a93c9032f973321f21d05818"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/24.tga",
+          "sha256": "b75a96ddf96364c59dd6f773a1749874113638222f22963e86017b5fa300e39a"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/25.tga",
+          "sha256": "929f8d9a645d41bfe72b63a8bf726426033a6a4db5175095292a2abc501d3244"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/3.tga",
+          "sha256": "08bcb018883884551df12cdb1854b1e1f9519f4c8e73f9f6dc7fb90b322ebe7a"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/4.tga",
+          "sha256": "2d0ed338d60cff7101f4b49a19f983f8e59b9fa587c5ddf2555e069ee7b65448"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/5.tga",
+          "sha256": "13297f68b1ad97cdef3de4bc6c9f3afe4fa146f0d645d2688b620f611ba6f0c8"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/6.tga",
+          "sha256": "9087b87748829bf49114eace205f3d6d6420c1af897427c1c705de1c57303517"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/7.tga",
+          "sha256": "aef6030f9a485e0c5586008382ed3455caa467ca51e5cc5e8d072f0bcfa93d35"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/8.tga",
+          "sha256": "14ed945c08bbf02fa44a8a5676edaaecc443d5c514f49b066e38c1f3c3e2f907"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/9.tga",
+          "sha256": "3a4d2e3dd4cddedc012ac5fff8b461da8e55163fecc9ffa127f2437dc48ea4aa"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/Diamond.tga",
+          "sha256": "5159cd2f10236d0588e34dd460bf2d48031a7efc7563b5d4354609b2a8ea6ca4"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/media/Numbers/Ring.tga",
+          "sha256": "583fb883d8b9dbf835dfa8235c0d5859abceda70f1e7a8b9e46f15f0481ea14d"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/README.md",
+          "sha256": "7612f22b6000f30a3940aadb28ed20b31dee7656d06c0d18302a15b65063c821"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/THIRD_PARTY.md",
+          "sha256": "702283d884e2a350c075b028bd2ba7c0ac2ae3278e468b5bb1ae84f0f602d1ea"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/Art.lua",
+          "sha256": "142bb0323ade145fda676b2f3ad97e48629f873725a63c93ddd71ad054f8b996"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/ContextMenu.lua",
+          "sha256": "381e316a61e3d7eac249a5c09750e8e226bba80668cac92946106d04c4146c7e"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/Credits.lua",
+          "sha256": "05e9c7f05f0620df2b2079931af70ff24ddd20a014472d9e35019a1f965a90b7"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/MapCanvas.lua",
+          "sha256": "a7540b26806499b7c9f77cabedd848cbf47915b34a61743004922c5ffe8ff6cf"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/ProfessionTabs.lua",
+          "sha256": "ae769c341b041fdcafcdb08b43b31231415165cf53208b6913c59dfea6ba0d2e"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/QuestLogTabs.lua",
+          "sha256": "57259e72e1c3d8a86c254308aece60ab8725e301b8429c187ea3d616cc7b9a60"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/Report.lua",
+          "sha256": "96e78a467e8cc38b651d67b06f719af65be0214ee0d60d95a9efae1439cdfde9"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/SettingsPage.lua",
+          "sha256": "af520b162b2eb2cf03453b4a83ebf412d041bd027eadd4e9ff04a2f441ecb213"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/SettingsSections.lua",
+          "sha256": "426893086338273c561ae4266797c79be2d31535a9465db710bf9efbb0bfa172"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/TrackerHost.lua",
+          "sha256": "f2657d41bccf7049f11e7e15a02939ac7d2234d4e795a02396adcf571b7a8d78"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/TrackerLock.lua",
+          "sha256": "a316ae4c5d31127eec45f5febeb7dc78035c771f08598cda9da3063bc6c7744b"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/TrackerOrder.lua",
+          "sha256": "13fe24e89a7d39042bdcb9d3e152ea7306c26c83c59d98748c48f397e06cab03"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/TrackerSection.lua",
+          "sha256": "981b79b988bea5e1b52ef2a600a5f913158de8a221e13f02f68d7350adc42b20"
+        },
+        {
+          "path": "Features/SkillUp/ForeverCore/UI/TrackerSection.xml",
+          "sha256": "10315ff2b764c1c8b036697a327b4f747f117f17cdba9e37854a285bed048ffc"
+        },
+        {
+          "path": "Features/SkillUp/Manifest.xml",
+          "sha256": "fc35e1c6e1f8c7cd98db3998bae361a3130f8246d05ad0671c4f39d66bd5d0dc"
+        },
+        {
+          "path": "Features/SkillUp/NOTICE.txt",
+          "sha256": "32699ab9185910e1101590df7939ecff4ea84bbd307b3148ce8f5b8f1d4e1a16"
+        },
+        {
+          "path": "Features/SkillUp/Packages.lua",
+          "sha256": "7c55e69636b18eefbc2296db130e454c6d4856e36fe2a3fac155594979888fef"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/API.lua",
+          "sha256": "9da61c1010d12d7e4947ae0d436ef8cc314b448b36bd7973024470f14b5730e8"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Buffs.lua",
+          "sha256": "d419a2625353f53244dfb60f3e65666a3c2d52ebb26c64400233fade988a2ffe"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Changes.lua",
+          "sha256": "f165cf1b81fc7a32b4dac996020ce1a106f8238abccec735713e8f1e84e8ff63"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Core.lua",
+          "sha256": "317ed8c10c5bb39230b40beb373c2d6dde7199c7200ee526986eabb6b133b7ee"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Demand.lua",
+          "sha256": "ac27fe1062b43b5994cbc08831e1758c8054a5b69c2995a23f9f420c78079088"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Dyadic.lua",
+          "sha256": "3004f84c9ce79d1674c361899bcbf58393191fc5de00594ea57b1455ade7b339"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/FiniteAcquisition.lua",
+          "sha256": "63e391908f4fa4c8ef89cee66b6ec2f22911dfe1bb7642f5db2426ce336d106d"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/ForeverRequire.lua",
+          "sha256": "d07d14aa4d387ad6ab86f29fdd67c5ac69d801a9f9286e42a6a99c5a43ab39c1"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Gear.lua",
+          "sha256": "35116ae080cee1a24f12df616bc0e639fee13a0ad434ca11e8a08ce9f11f6316"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Live.lua",
+          "sha256": "87627c458d5f70aa8cf3a98e373ab2e78a9c7db58868510c71deadccccdcc161"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Model.lua",
+          "sha256": "91b9bddd90015a4d581b3c251f521f5d3d0f94905b36143cccd9727754d7de12"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Plan.lua",
+          "sha256": "c4e88c8236fb1b58a530af4d0c1efee6a6444192105bf579b924213a9cb012ca"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/RecipeEvidence.lua",
+          "sha256": "008f85b30b2cdc28ca415728c8c81d9d507c67618b4860ea8ac7e5643a6226ab"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Report.lua",
+          "sha256": "8963939cc2572c670b1c043df882900526619832892913723c5344bb452c0085"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Require.lua",
+          "sha256": "7098218958254551fb99f249475ee83333dba3477ffb59d22c9bd3ef7347fce1"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Resupply.lua",
+          "sha256": "c5718e3475a33119a9bad3d2e857f9e2023dbae07f5ea087d90f54f44e937fb9"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/RouteDemand.lua",
+          "sha256": "c057a6e2bb8833ab32e99a5a9cdd7b040a2626dca67dc4a103e41ac43398b4e8"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/Stats.lua",
+          "sha256": "659547cbcc81121c757c40361dbddcd61662ab78f70a4816a772cff6b003dd02"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/SupplyChoice.lua",
+          "sha256": "cebe1292d6954cd2d959470342df763daad008d4182ac99ccc5eda29d53415bd"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/SupplyDraft.lua",
+          "sha256": "7ab607de71d0d2605133b2cbe97d4693d94bade00fef41dc8e867e30b83ea823"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Core/SupplySources.lua",
+          "sha256": "b24eec9331c3ba58b77125a59bbb48adec9062e418e19ef7a901cc9ae61f34be"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Data/Credits.lua",
+          "sha256": "d376b84ec22fac568bdfc8c45366fb136d61896bfae805cb0e9a6f6e5028bdee"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Data/Recipes.lua",
+          "sha256": "3f15b177b17aa5d9b78abd75533a4d69d4cac44f36f54ae69327290171a39b88"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Data/Sources.lua",
+          "sha256": "b2871428f48382098b61885d1f0ad286e15cd13c7a7c23a9bd57b968b1668215"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Data/Thresholds.lua",
+          "sha256": "4edf7ec69cf5ff926f3478dd6e9cc358295bf1cc8447c0fbdd99d1eefec296b6"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Data/Trainer.lua",
+          "sha256": "089c3164df72c4cb5fb4b6754208c181396704a6acc9dfed34e5c5addbfb4ce3"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Data/Vendor.lua",
+          "sha256": "43170f2166d54df15e76b92d33bef4a99497238a8c6c2bc07c6a03e1633bfcf3"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/ForeverCoreReady.lua",
+          "sha256": "3576c414e1977a7cfc683e64d87e5e6759f79a81d28f29891c922fbb6cdbf72c"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Integrations/AtlasLoot.lua",
+          "sha256": "bb7afd1b5e40bf8658a600ba1eebbbfd5a267d7efed3048fcdd155a0297ee9d1"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Integrations/Catalogue.lua",
+          "sha256": "dc5bfff5c174fa853a21a4dd306dcaa57bb638b9eb507259d87f193e3af04588"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Integrations/MerchantOffers.lua",
+          "sha256": "13dd82018b08ad93f0a166023e6113e849b644ef63c1a980ba3a71767a6f00c2"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Integrations/Prices.lua",
+          "sha256": "38145c0c0befedc1388e2e36c5cb3c4f854dc2cc387613ad1e05141abf942b3b"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Integrations/Questie.lua",
+          "sha256": "b7e653ac0817cc35205aef3e1bf5b93924dea749a860224d7c531818956466d6"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Integrations/Sources.lua",
+          "sha256": "d5f7d3e3b18a4602c06ffd52dab18da06fa1e3fb7886176e095d45e908936730"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Integrations/Trainer.lua",
+          "sha256": "417eae7c0528ab0db2a2a270746454c9d2454c456ae7cbbc6535b2e789fcd5ff"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/LICENSE.txt",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/deDE.lua",
+          "sha256": "3f71ffa5bd38c17e7852467b746d3a3d0cad181f976e5d0bb139b9bc4c4e0219"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/enUS.lua",
+          "sha256": "dda965b27b2853e56eba1f00bf28947c0ead4d470d8f52db38231104458fdb0c"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/esES.lua",
+          "sha256": "234e5a15600409a156cc2701defdafb8319bfa1e4e9ad18d98a3902756aa4d1c"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/esMX.lua",
+          "sha256": "69c775dc698c68e8b0a320ceb53150a99bdcd2571829d284944d50ceaeec5a05"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/frFR.lua",
+          "sha256": "6fd9f0c51efef0d6be133fbcadbc185ba9a82d9861974d2af74b330eb84ebdb3"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/koKR.lua",
+          "sha256": "020d3942ef84f17182e3ef4f13f3372587f583a6c880aa08a80c955c2898f5f2"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/ptBR.lua",
+          "sha256": "520d465c7f92b12f215e7545576ef1aee16c8cd595bc8b167b31091c05eec050"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/ruRU.lua",
+          "sha256": "0893eb47a5c2df380f4f8484477d4a8f24dc4e23cadeb3b3476ccbd40d3d21df"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/zhCN.lua",
+          "sha256": "037154a5749564c14d44d228c71d37ddaec33a73410faee37677f3162498c7cf"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/Locales/zhTW.lua",
+          "sha256": "8b13fd85314a9c5337e497e19a10dc6443eb0455a4760e2fe8e2e9e8f880bf51"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/media/Icon.tga",
+          "sha256": "6b61040453f2559ec7bae4db67eaacdece7e62465f99d588d087d6ca4e212d56"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/README.md",
+          "sha256": "9d400cc7af39473df86b1084252ee341395bb26668a4bf24d880b1a0ba591cff"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/THIRD_PARTY.md",
+          "sha256": "99d9e76709b250c14b337440c3f29ce14d191ec7707ed8accc0bac20f93477a5"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Art.lua",
+          "sha256": "bf1d9426d4144d91495335f671eb562b8e4bc12b15ac48c0eb5fae80d7e6ae52"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/AuctionSearch.lua",
+          "sha256": "770e6659884467f77d594db2e13537a4c1fb767dc3768425442a89d39b8e3fd3"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Buffs.lua",
+          "sha256": "38408e4df5868d04614aaf0ba911042c48181e814f0963522f43a350f1ce2171"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/DetailsBar.lua",
+          "sha256": "beeb63404ad4195c96ead8b5c13f83db1ab6e2804903dfdf36f5eccdded5f6dc"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Gear.lua",
+          "sha256": "8950360a2a3158133fba69e2f934b26bfcdfd5f829b4c8fd609b6fcf816a0205"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/List.lua",
+          "sha256": "0f78674cfcba1f3c650a890fdf0aa74ec203ac49274fcd863957eda414bc889f"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/PageParts.lua",
+          "sha256": "e88cb1c1a7946197411f6e01b2c140523ac375e309f557bd21638bf295952ccc"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Pages.lua",
+          "sha256": "3c5290595117de541e83b1c54ad57361c5f5ba69c5f8d95d75ede5bfda136a15"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/RecipeList.lua",
+          "sha256": "815c30206b15bd154bc472fc8a9b52936f35c9d0cfbf92b8d43f7e61fc6401a4"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/RecipePreview.lua",
+          "sha256": "2c574f65f3037e9d2e3b2f8e8dd6a3bba2c1eef0413707ea64714a373031eae9"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Route.lua",
+          "sha256": "fb86dd73114170f53847effef88c48173f37adfac52d2e6e25187745b99b9e82"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Settings.lua",
+          "sha256": "55643411df616afd63b80b01769f1fdf2b290107207f64b8f091c57435a4f31b"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Shopping.lua",
+          "sha256": "3c861cb0f5e8455403c7f1c1be7634d7cb3ef0cee43c973bfafcb798fd40cfdf"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Shopping.xml",
+          "sha256": "4d778d4719bee2d59bb87573cc19f3416ba6cfc2b378721c05d01237f1e0e311"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/ShoppingList.lua",
+          "sha256": "ec4c01706caa8e70e0958e8dc9adad715b0620cd57bdda683ad33442361ff51f"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Supply.lua",
+          "sha256": "fc292816422a67553fb7992b9b9d8ddce3b1a203e69316171911e0598f7822d1"
+        },
+        {
+          "path": "Features/SkillUp/SkillUpForever/UI/Tooltip.lua",
+          "sha256": "5d6529c79a115ae2baf5ccb1b3834c132979af56bc7893830503197cee0167b9"
         },
         {
           "path": "ForeverTools.toc",
-          "sha256": "83f32a950410ba622cd22586fac011ab435192e562193374bf40e28d7be1b5c5"
+          "sha256": "d10d40e6b254cb34abbd5ad592e210df39764593fd92dff10d1eb96a4b02da89"
         },
         {
           "path": "ForeverTools_Camelot.toc",
-          "sha256": "83f32a950410ba622cd22586fac011ab435192e562193374bf40e28d7be1b5c5"
+          "sha256": "d10d40e6b254cb34abbd5ad592e210df39764593fd92dff10d1eb96a4b02da89"
         },
         {
           "path": "Menu.lua",
-          "sha256": "9e428c25bf7559ca71b9146d1679b4ac9b55a8db57f50421e5369a2d6734be13"
+          "sha256": "a0a8fc47a2cc1b2ec8e4faefeb658dd6e3e5e45a5d1bba0f71f31ea1904545f8"
         },
         {
           "path": "Modules/AntiFettFinger.lua",
-          "sha256": "ecfda3b3b5c7abc7ad4d19aafc3fc032166b2caa84ede869634223f4ed43272f"
+          "sha256": "e0a7396222c442c1914fb2da8aa25b779177599af43f01e340fcbece0eacad71"
         },
         {
           "path": "Modules/Attune.lua",
@@ -3347,7 +4523,7 @@
         },
         {
           "path": "Modules/AutoRank.lua",
-          "sha256": "61b0b8452f4304b4bab8aeeff3c503a87f00cf19e11a53fa4130ff7088779138"
+          "sha256": "5789a5673ff71197251787d824f6c34c0a640354ba0f7d6c3c2ab259bb60fd2a"
         },
         {
           "path": "Modules/BankView.lua",
@@ -3355,7 +4531,7 @@
         },
         {
           "path": "Modules/BuffCheck.lua",
-          "sha256": "6d7d17cb791e94a6c86872ea73974e359450607f84fa750e007765be6010e37c"
+          "sha256": "e960cf1344826181bcafbb3af1e271432e5b98fe0ac044e36de7389ebb6f849c"
         },
         {
           "path": "Modules/Decursive.lua",
@@ -3379,11 +4555,15 @@
         },
         {
           "path": "Modules/GTFO.lua",
-          "sha256": "3633b6db8a6a71687510ee0f3d2f59c0bc921a87492f18e03b7b60f088e9ab9a"
+          "sha256": "d845138334c836ea194df38242df2213e3dec422275a2cf69650686bbef87b0a"
+        },
+        {
+          "path": "Modules/ManaRise.lua",
+          "sha256": "b5ffad6343c9ab0974799d30880ecda9d65a88cc79c2704fd2e68d096d0af423"
         },
         {
           "path": "Modules/Maps.lua",
-          "sha256": "66675cdfeed72d312266008f12f90fba2cd861c0a7ef629f41cefa05002cf1e8"
+          "sha256": "f239db561393b03d8533a87a6cfb088a4519e25eaf4f1c0bf4991294dead19b0"
         },
         {
           "path": "Modules/Materials.lua",
@@ -3391,11 +4571,11 @@
         },
         {
           "path": "Modules/Merchant.lua",
-          "sha256": "e9252f57602d2e6f58df1f26829bf3d22670c73a3f7ee4e5d0dff22e6163705c"
+          "sha256": "2c0e73718c73c0dcb7e24bd1b1a137fa41849b2e188af1dd49b3d74bcc9bfb59"
         },
         {
           "path": "Modules/Paladin.lua",
-          "sha256": "e912c8ffd2187d419f8d7fdef7182b0f12ac193f677290486fe0844ee8060b29"
+          "sha256": "b251e8aa213cdcad874f8483f1dc50b11f01a3daa6a7e17fdcaa7ff384648822"
         },
         {
           "path": "Modules/ProfessionPlanner.lua",
@@ -3403,11 +4583,23 @@
         },
         {
           "path": "Modules/QuestMarkers.lua",
-          "sha256": "f3b84741cec72f8c4946ab2ebcc45c5395685a758aa59dd326feb2d9b23195d4"
+          "sha256": "14a53b8e74580b4a248df252a0d2718eb567201d0266e17b565882b888ae1395"
         },
         {
           "path": "Modules/Quests.lua",
           "sha256": "833cff358a74bdf9f59ffe22105998eceea13de9ade78691bc096b4f6fb24400"
+        },
+        {
+          "path": "Modules/Rolls.lua",
+          "sha256": "0aa0af167865865de085fee5c02efa70b70680f49db0f942bc804e385a32e0b5"
+        },
+        {
+          "path": "Modules/ScrollingLoot.lua",
+          "sha256": "035d497d395e4c86bc505ad11920d1b256d096692c2cd23ee3270f899a4d8b84"
+        },
+        {
+          "path": "Modules/SkillUp.lua",
+          "sha256": "033a8ca8e7404e1afaff331aa266eec5e45422d79f29aeadddc1bb4ef82bdd78"
         },
         {
           "path": "Modules/ThreatPlates.lua",
@@ -3422,8 +4614,12 @@
           "sha256": "77df52b2be4abcca9f270c007f5ce45d386c22f88b1b275cc022dbfe1ba6c580"
         },
         {
+          "path": "QuestItems.lua",
+          "sha256": "32dcee19fd35b7d094ad39b9538186d3888dd9fbca312713582badf15d43c379"
+        },
+        {
           "path": "README.md",
-          "sha256": "803ce75c09a6fba92edd824879b0f5da6de71163da01986b06e80ca3cb433a1e"
+          "sha256": "dfb8dfc1ec01f14fc6611c4f1c810fbeec9a34e91791044575eb0ccdae573db9"
         },
         {
           "path": "RefreshmentMacro.lua",

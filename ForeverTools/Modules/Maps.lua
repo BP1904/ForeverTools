@@ -337,6 +337,7 @@ function Pin:OnReleased()
     MapCanvasPinMixin.OnReleased(self)
 end
 function M:RefreshPOI()
+    if Combat() then self.contentPending=true; return end
     local map=self.map
     map:RemoveAllPinsByTemplate(PIN_TEMPLATE)
     self.pois={}
@@ -359,6 +360,7 @@ end
 
 function M:RefreshContent()
     if not self.map then return end
+    if Combat() then self.contentPending=true; return end
     self.contentPending=false
     -- Independent displays must not depend on exploration being initialized.
     self:RefreshPOI()
@@ -435,7 +437,10 @@ function M:Attach()
     self.tooltip:SetFrameStrata("TOOLTIP")
     self.provider=CreateFromMixins(MapCanvasDataProviderMixin)
     self.provider.RefreshAllData=function() M:RefreshPOI(); M:UpdateZoneLabel() end
-    self.provider.RemoveAllData=function() map:RemoveAllPinsByTemplate(PIN_TEMPLATE) end
+    self.provider.RemoveAllData=function()
+        if Combat() then M.contentPending=true; return end
+        map:RemoveAllPinsByTemplate(PIN_TEMPLATE)
+    end
     map:AddDataProvider(self.provider)
     local titleParent=map.BorderFrame or map
     local handle=CreateFrame("Frame",nil,titleParent)
@@ -512,7 +517,7 @@ function M:Initialize()
         if M.map and M.map:IsShown() then
             M:UpdateZoneLabel()
             -- Discover replacement exploration pins after map transitions.
-            if M.dirty or M.contentPending or M.lastMapID~=M.map:GetMapID() then
+            if not Combat() and (M.dirty or M.contentPending or M.lastMapID~=M.map:GetMapID()) then
                 M.lastMapID=M.map:GetMapID(); M.dirty=nil; M:RefreshContent()
             end
         end

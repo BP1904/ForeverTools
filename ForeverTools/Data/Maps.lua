@@ -1,5 +1,5 @@
--- Map geometry, Blizzard file IDs and location facts from Leatrix Maps 1.60.31 (Forever).
--- Source: https://www.curseforge.com/wow/addons/leatrix-maps/files/9571295
+-- Map geometry, Blizzard file IDs and location facts from Leatrix Maps 1.60.41 (Forever).
+-- Source: https://www.curseforge.com/wow/addons/leatrix-maps/files/10152975
 -- Original author: Leatrix. No original runtime code or artwork included.
 local _, FT = ...
 FT.mapReveal = {
@@ -897,7 +897,7 @@ FT.mapPOI = {
         {"FlightA", 51, 29.3, "Gadgetzan, Tanaris", 0, 0},
         {"FlightH", 51.6, 25.5, "Gadgetzan, Tanaris", 0, 0},
         {"Spirit", 54, 28.6, "Spirit Healer", 0, 0},
-        {"TravelH", 68.6, 23, "Boat to Riverglades", 0, 0},
+        {"TravelN", 68.6, 23, "Boat to Riverglades", 0, 0},
     },
     [1447] = {
         {"Dungeon", 38.6, 33.2, "Blackmaw Hold", 55, 60},
@@ -940,7 +940,6 @@ FT.mapPOI = {
         {"Dungeon", 52.4, 70, "The Stockade", 22, 30},
         {"FlightA", 71.6, 72.3, "Stormwind, Elwynn", 0, 0},
         {"TravelA", 66.6, 34.7, "Tram to Tinker Town, Ironforge", 0, 0},
-        {"PortalA", 50, 86.9, "Portal to Dalaran, Alterac Mountains", 0, 0},
         {"TravelA", 21.8, 56.9, "Boat to Auberdine, Darkshore", 0, 0},
     },
     [1454] = {
@@ -976,7 +975,7 @@ FT.mapPOI = {
         {"Dungeon", 37.5, 37.3, "Krol'dok Stronghold", 40, 45},
         {"FlightA", 60.6, 81.6, "Farholde Keep, Riverglades", 0, 0},
         {"FlightH", 59.6, 45.1, "Rog'mar, Riverglades", 0, 0},
-        {"TravelH", 80.6, 54.6, "Boat to Tanaris", 0, 0},
+        {"TravelN", 80.6, 54.6, "Boat to Tanaris", 0, 0},
     },
     [2652] = {
     },

@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -63,16 +63,25 @@ local function languageControls(window)
     paragraph(window, "LANGUAGE_HINT", 18, 490)
 end
 function App.CreateSettingsFrame()
-    local window = App.CreateStyledWindow("ForeverToolsDisenchantry_SettingsFrame", 470, 910)
+    local window = App.CreateStyledWindow("ForeverToolsDisenchantry_SettingsFrame", 940, 615)
     App.settingsFrame = window
-    UI.Anchor(window, {{"CENTER", UIParent, "CENTER", -300, 0}})
+    UI.Anchor(window, {{"CENTER", UIParent, "CENTER", 0, 0}})
     window:Hide()
     window.title:SetText(App.L.SETTINGS_TITLE)
     local group = CreateFrame("Frame", nil, window)
-    group:SetAllPoints(window)
+    group:SetPoint("TOPLEFT", window, "TOPLEFT")
+    group:SetSize(470, 550)
+    local right = CreateFrame("Frame", nil, window)
+    right:SetPoint("TOPRIGHT", window, "TOPRIGHT")
+    right:SetSize(470, 550)
+    local separator = window:CreateTexture(nil, "ARTWORK")
+    separator:SetPoint("TOP", window, "TOP", 0, -38)
+    separator:SetPoint("BOTTOM", window, "BOTTOM", 0, 18)
+    separator:SetWidth(1)
+    separator:SetColorTexture(0.4, 0.4, 0.4, 0.4)
     App.settingsProtectionGroup = group
     App.settingsModeHint = UI.Text(window, App.L.MODE_NO_PROTECTION_SETTINGS, "GameFontNormal",
-        {{"TOPLEFT", 24, -54}, {"RIGHT", window, "RIGHT", -24, 0}})
+        {{"TOPLEFT", 24, -54}, {"RIGHT", group, "RIGHT", -24, 0}})
     App.settingsModeHint:SetWordWrap(true)
     local controls = {limits={}, qualities={}}
     App.settingsControls = controls
@@ -87,10 +96,10 @@ function App.CreateSettingsFrame()
         UI.Color(check.caption, quality)
         controls.qualities[quality] = check
     end
-    languageControls(window)
-    ns.Hotkeys.CreateControls(window, App.CreateStyledButton)
-    App.settingsMaterialsButton = UI.Button(window, {width=100, height=22,
-        points={{"TOPRIGHT", window, "TOPRIGHT", -18, -666}},
+    languageControls(right)
+    ns.Hotkeys.CreateControls(right, App.CreateStyledButton)
+    App.settingsMaterialsButton = UI.Button(right, {width=100, height=22,
+        points={{"TOPRIGHT", right, "TOPRIGHT", -18, -168}},
         click=App.ToggleDisenchantMaterials, hint=App.L.TOGGLE_MATERIALS_HINT})
     controls.disenchantDisplay = {}
     for index, spec in ipairs({
@@ -99,8 +108,8 @@ function App.CreateSettingsFrame()
         {key="hideDisenchantValue", label="SHOW_DE_VALUE"},
     }) do
         local key = spec.key
-        controls.disenchantDisplay[key] = UI.Check(window, App.L[spec.label],
-            {{"TOPLEFT", 14, -700 - (index - 1) * 28}}, function(show)
+        controls.disenchantDisplay[key] = UI.Check(right, App.L[spec.label],
+            {{"TOPLEFT", 14, -202 - (index - 1) * 28}}, function(show)
                 if InCombatLockdown() then
                     App.Print(App.L.NOT_IN_COMBAT)
                     controls.disenchantDisplay[key]:SetChecked(not App.db[key])
@@ -111,8 +120,8 @@ function App.CreateSettingsFrame()
                 App.RefreshUI()
             end)
     end
-    divider(window, 790)
-    UI.Text(window, App.L.AUCTIONATOR_SOURCE, "GameFontNormal", {{"TOPLEFT", 18, -802}})
+    divider(right, 294)
+    UI.Text(right, App.L.AUCTIONATOR_SOURCE, "GameFontNormal", {{"TOPLEFT", 18, -309}})
     controls.auctionator = {}
     local function syncAuctionator()
         for key, button in pairs(controls.auctionator) do
@@ -122,22 +131,76 @@ function App.CreateSettingsFrame()
     end
     for index, entry in ipairs({{"last", "AUCTIONATOR_LAST"}, {"average", "AUCTIONATOR_AVERAGE"}}) do
         local key = entry[1]
-        controls.auctionator[key] = UI.Button(window, {key=entry[2], width=210, height=24,
-            points={{"TOPLEFT", 18 + (index - 1) * 220, -824}}, click=function()
+        controls.auctionator[key] = UI.Button(right, {key=entry[2], width=210, height=24,
+            points={{"TOPLEFT", 18 + (index - 1) * 220, -336}}, click=function()
                 if InCombatLockdown() then App.Print(App.L.NOT_IN_COMBAT); return end
                 App.db.auctionatorSource = key
-                ns.Prices.ClearCache()
                 syncAuctionator()
                 GameTooltip:Hide()
-                App.RefreshWorkspace()
+                App.ForecastPreferencesChanged()
             end})
     end
-    paragraph(window, "AUCTIONATOR_SOURCE_HINT", 18, 856)
+    paragraph(right, "AUCTIONATOR_SOURCE_HINT", 18, 370)
     UI.Button(window,{text=GetLocale()=="ruRU" and "Оценка и отображение…" or "Forecast and display…",width=245,height=22,
         points={{"BOTTOMLEFT",18,12}},click=function() App.ToggleForecastPreferences() end})
+    local salvager = UI.Check(window, ns.L.SHOW_SALVAGER_VALUE, {{"TOPLEFT",18,-484}}, function(show)
+        App.db.showSalvagerValue = show
+        GameTooltip:Hide()
+    end)
+    salvager:SetShown(ns.ForecastPolicy.IsForever())
+    local autoLoot = UI.Check(window, ns.L.DE_AUTO_LOOT, {{"TOPLEFT",18,-516}}, function(show)
+        App.db.autoLootDisenchant = show
+    end)
+    UI.Text(right, ns.L.DE_TOOLTIP_MODE, nil, {{"TOPLEFT",18,-524}})
+    local modeButtons = {}
+    local function syncModes()
+        for key, button in pairs(modeButtons) do
+            button:SetEnabled(key ~= (App.db.tooltipModifier or "always"))
+        end
+    end
+    for index, key in ipairs({"always","shift","ctrl"}) do
+        modeButtons[key] = UI.Button(right, {text=({always=ns.L.DE_ALWAYS,shift="Shift",ctrl="Ctrl"})[key],
+            width=90,height=22,points={{"TOPLEFT",18+(index-1)*98,-545}},click=function()
+                App.db.tooltipModifier = key
+                GameTooltip:Hide()
+                syncModes()
+            end})
+    end
+    local sourceNames = {auto=GetLocale()=="ruRU" and "Авто" or "Auto", tsm="TSM DBMarket", auctionator="Auctionator"}
+    local menu
+    local auctionTab = UI.Check(window, ns.L.AH_SHOW_DISENCHANTRY_AUCTION_TAB_AFTER_RELOAD,
+        {{"TOPLEFT",18,-455}}, function(show) App.db.hideAuctionTab = not show end)
+    local sourceButton
+    local function syncSource()
+        local source = sourceNames[App.db.marketSource] or sourceNames.auto
+        sourceButton:SetText((GetLocale()=="ruRU" and "Цены: " or "Prices: ") .. source .. "  v")
+    end
+    sourceButton = UI.Button(window, {width=175,height=22,points={{"BOTTOMRIGHT",-18,12}},click=function()
+        menu:SetShown(not menu:IsShown())
+    end})
+    menu = UI.Surface(window, "menu", {width=175, height=84})
+    menu:SetPoint("BOTTOMRIGHT", sourceButton, "TOPRIGHT", 0, 2)
+    menu:SetFrameLevel(sourceButton:GetFrameLevel()+8)
+    menu:EnableMouse(true)
+    menu:Hide()
+    for index, key in ipairs({"auto","tsm","auctionator"}) do
+        UI.Button(menu, {text=sourceNames[key], width=165, height=24,
+            points={{"TOP",0,-5-(index-1)*25}}, click=function()
+                App.db.marketSource = key
+                menu:Hide()
+                syncSource()
+                App.ForecastPreferencesChanged()
+            end})
+    end
+    window:HookScript("OnHide", function() menu:Hide() end)
     for _, key in ipairs({"ForeverToolsDisenchantry_SettingsFrame", "ForeverToolsDisenchantry_BlacklistFrame"}) do table.insert(UISpecialFrames, key) end
     window:SetScript("OnShow", function()
         App.UpdateModeSurface()
+        autoLoot:SetChecked(App.db.autoLootDisenchant == true)
+        syncModes()
+        salvager:SetChecked(App.db.showSalvagerValue)
+        auctionTab:SetChecked(not App.db.hideAuctionTab)
+        syncSource()
         syncAuctionator()
         for _, field in pairs(controls.limits) do field.sync() end
         for quality, check in pairs(controls.qualities) do check:SetChecked(App.db.qualityFilter[quality] ~= false) end
@@ -146,8 +209,7 @@ function App.CreateSettingsFrame()
     end)
 end
 function App.ToggleSettingsFrame()
-    local points = App.mainFrame and App.mainFrame:IsShown()
-        and {{"TOPRIGHT", App.mainFrame, "TOPLEFT", -20, -12}} or {{"CENTER", UIParent, "CENTER", -300, 0}}
+    local points = {{"CENTER", UIParent, "CENTER", 0, 0}}
     UI.Toggle(App.settingsFrame, points)
 end
 

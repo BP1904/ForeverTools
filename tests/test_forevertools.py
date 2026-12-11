@@ -125,7 +125,7 @@ end
 function C_Item.GetItemFamily(link) return Find(link).family end
 function C_Item.GetItemInfo(link)
     local item = Find(link)
-    return '', link, item.quality, nil, nil, nil, nil, nil, nil, nil, item.price
+    return '', link, item.quality, nil, nil, nil, nil, nil, nil, nil, item.price, item.classID or 7
 end
 C_Container = {}
 function C_Container.GetContainerNumSlots(bag) return sizes[bag] end
@@ -180,7 +180,7 @@ class ForeverToolsTest(unittest.TestCase):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute(MOCK)
         self.lua.execute('namespace = {}')
-        for filename in ('Core.lua', 'Updates.lua', 'Modules/Merchant.lua', 'Modules/Quests.lua', 'Menu.lua'):
+        for filename in ('Core.lua', 'Updates.lua', 'QuestItems.lua', 'Modules/Merchant.lua', 'Modules/Quests.lua', 'Menu.lua'):
             code = (ROOT / 'ForeverTools' / filename).read_text(encoding='utf-8')
             self.lua.execute('assert(loadstring(...))("ForeverTools", namespace)', code)
         self.lua.execute('Fire("ADDON_LOADED", "ForeverTools")')
@@ -333,7 +333,7 @@ class ForeverToolsTest(unittest.TestCase):
             assert(inventory[0][3] and repairCost == 100 and sortCalls == 0)
             SlashCmdList.FOREVERTOOLS()
             assert(ForeverTools.menu:IsShown())
-            assert(#ForeverTools.menu.checks == 6)
+            assert(#ForeverTools.menu.checks == 7)
             assert(not ForeverTools.menu.checks[2].box.enabled)
             SlashCmdList.FOREVERTOOLS(); assert(not ForeverTools.menu:IsShown())
         ''')

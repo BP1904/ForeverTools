@@ -45,10 +45,178 @@ function CreateFrame(...)
     return f
 end
 function Row(key) for _,r in ipairs(m.rows) do if r.key==key then return r end end end
+function NativeMocks()
+    nativeContainers={}
+    for _,f in ipairs(frames) do function f:GetFrameLevel() return 1 end end
+    Enum=Enum or {}; Enum.NumericRuleFormatRounding={Down=0}
+    C_XMLUtil={GetTemplateInfo=function() return {} end}
+    C_AddOns={LoadAddOn=function(name) assert(name=='Blizzard_AuraContainer');return true end}
+    C_StringUtil={CreateNumericRuleFormatter=function()
+        return {AddBreakpoint=function(self,rule) self.rule=rule end}
+    end}
+    C_DurationUtil={CreateDurationTextBinding=function()
+        return {SetFormatter=function(self,v) self.formatter=v end,
+            SetExpiredText=function(self,v) self.expired=v end,
+            SetZeroDurationText=function(self,v) self.zero=v end,
+            SetUpdateInterval=function(self,v) self.interval=v end}
+    end}
+    local base=CreateFrame
+    function CreateFrame(kind,...)
+        local f=base(kind,...)
+        function f:EnableMouseWheel() assert(not self.private,'private region accessed') end
+        function f:GetFrameLevel() assert(not self.private,'private frame accessed');return 1 end
+        function f:SetFrameLevel() assert(not self.private,'private frame accessed') end
+        if kind=='AuraContainer' then
+            assert(not combat,'native allocation in combat')
+            nativeContainers[#nativeContainers+1]=f
+            function f:AddAuraSlot(key,filter,options)
+                assert(filter=='HELPFUL')
+                self.key=key;self.filters=options.candidateFilters
+                local frame=CreateFrame('TestNativeAura')
+                function frame:SetIcon(icon)
+                    if nativeFailInitialize then error('initialization failed') end
+                    self.icon=icon
+                end
+                function frame:SetDurationText(text,options)
+                    self.binding=options.binding
+                    self.private=true
+                end
+                -- The native API may report callback errors without throwing to its caller.
+                self.callbackOK=pcall(options.initializeFrame,frame)
+                self.testFrame=frame
+            end
+            function f:SetAuraSlotCandidateFilters(key,filters) self.filters=filters end
+            function f:SetUnit(unit) assert(unit=='player');self.unit=unit end
+        end
+        return f
+    end
+end
 '''
 
 
 class BuffCheckTest(unittest.TestCase):
+    def test_native_rows_delegate_hidden_buff_matching_and_duration_to_client(self):
+        self.run_lua('''
+            NativeMocks();auras={secret};m:Refresh()
+            assert(Row('fortitude').state=='unknown')
+            for _,button in ipairs(m.display.buttons) do
+                if button:IsShown() and button.row.nativeIDs then
+                    assert(button.native and not button.nativeError)
+                    local container=button.native.container
+                    assert(container.unit=='player' and container.enabled and container.callbackOK)
+                    for _,id in ipairs(button.row.nativeIDs) do assert(container.filters.includeSpellIDs[id]) end
+                    assert(container.testFrame.private and container.testFrame.binding.zero=='aktiv')
+                end
+            end
+            local count=#nativeContainers
+            combat=true;m:Refresh();assert(#nativeContainers==count)
+            namespace:SetEnabled('buffcheck',false)
+            for _,c in ipairs(nativeContainers) do assert(not c.enabled) end
+            namespace:SetEnabled('buffcheck',true)
+            assert(#nativeContainers==count)
+        ''')
+
+    def test_native_filter_follows_row_changes_and_custom_food_ids(self):
+        self.run_lua('''
+            NativeMocks();members.player.level=59;m:Refresh()
+            local bag
+            for _,b in ipairs(m.display.buttons) do if b.row.key=='sleepingBag' then bag=b end end
+            assert(bag.native.container.filters.includeSpellIDs[429959])
+            members.player.level=60;m:Refresh()
+            assert(bag.row.key=='food' and not bag.native.container.filters.includeSpellIDs[429959])
+            SlashCmdList.FOREVERTOOLSBUFF('food 777777')
+            assert(bag.native.container.filters.includeSpellIDs[777777])
+        ''')
+
+    def test_native_creation_defers_combat_and_failed_initializer_keeps_fallback(self):
+        self.run_lua('''
+            NativeMocks();combat=true;m:Refresh();assert(#nativeContainers==0)
+            combat=false;nativeFailInitialize=true;Fire('PLAYER_REGEN_ENABLED')
+            for _,b in ipairs(m.display.buttons) do
+                if b:IsShown() then assert(not b.native and b.nativeError) end
+            end
+            local count=#nativeContainers;m:Refresh();assert(#nativeContainers==count)
+            for _,c in ipairs(nativeContainers) do assert(not c.enabled) end
+        ''')
+
+    def test_hidden_raid_slot_does_not_hide_later_readable_buffs(self):
+        self.run_lua('''
+            raid=true
+            members.raid1={name='Ich',class='MAGE',level=60,player=true,group=1}
+            members.raid2={name='Priester',class='PRIEST',level=60,group=1}
+            auras={secret,{name='Spell21564',spellId=21564,expirationTime=7200},
+                {name='Intelligenz',spellId=23028,expirationTime=3600}}
+            m:Refresh()
+            assert(Row('fortitude').state=='active' and Row('intellect').state=='active')
+        ''')
+
+    def test_blocked_list_uses_name_query_and_legacy_adapter(self):
+        self.run_lua('''
+            C_UnitAuras.GetAuraDataByIndex=function() error('restricted') end
+            C_UnitAuras.GetAuraDataBySpellName=function(unit,name,filter)
+                assert(unit=='player' and filter=='HELPFUL')
+                if name=='Intelligenz' then return {expirationTime=3600} end
+            end
+            m:Refresh(); assert(Row('intellect').state=='active')
+            C_UnitAuras.GetAuraDataBySpellName=nil
+            UnitBuff=function(unit,index)
+                if index==1 then return 'Spell21564',nil,1,nil,7200,7200,nil,nil,nil,21564 end
+            end
+            m:Refresh(); assert(Row('fortitude').state=='active')
+        ''')
+
+    def test_old_missing_state_is_not_reported_as_missing_when_raid_data_is_blocked(self):
+        self.run_lua('''
+            assert(Row('fortitude').state=='missing')
+            auras={secret};m:Refresh()
+            assert(Row('fortitude').state=='unknown' and not Row('fortitude').cache)
+            local text,color=m:RowAppearance(Row('fortitude'))
+            assert(text=='unbekannt' and color=='unknown')
+            IsInInstance=function() return true,'pvp' end
+            auras={};m:Refresh(); assert(Row('fortitude').state=='unknown')
+            IsInInstance=function() return false,'none' end
+            m:Refresh(); assert(Row('fortitude').state=='missing')
+        ''')
+
+    def test_blocked_blessing_reuses_confirmed_paladin_cast_with_estimate_marker(self):
+        self.run_lua('''
+            members.party1={name='Paladin',class='PALADIN',level=60}
+            namespace.modules.paladin={settings={enabled=true},RememberedPlayerBlessing=function()
+                return {name='Spell20217',expirationTime=3600,estimated=true}
+            end}
+            namespace.db.modules.paladin=namespace.modules.paladin.settings
+            auras={secret};m:Refresh()
+            assert(Row('blessing').state=='active' and Row('blessing').aura.estimated)
+            local text,color=m:RowAppearance(Row('blessing'))
+            assert(text=='~60:00' and color=='green' and m.display.notice.shown)
+            namespace.modules.paladin.settings.enabled=false; m.buffCache={};m:Refresh()
+            assert(Row('blessing').state=='unknown')
+        ''')
+
+    def test_sleeping_bag_is_removed_at_cap_even_when_buff_is_active_or_cached(self):
+        self.run_lua('''
+            assert(not Row('sleepingBag'))
+            members.player.level=59; m:Refresh(); assert(Row('sleepingBag'))
+            auras={{name='Schlafsackbonus',spellId=429959,expirationTime=600}}
+            m:Refresh(); assert(Row('sleepingBag').state=='active')
+            members.player.level=60; auras={secret};m:Refresh()
+            assert(not Row('sleepingBag') and not m.buffCache.sleepingBag)
+            for _,b in ipairs(m.display.buttons) do
+                assert(not b:IsShown() or b.row.key~='sleepingBag')
+            end
+        ''')
+
+    def test_sleeping_bag_cap_uses_client_cap_and_level_up_payload(self):
+        self.run_lua('''
+            GetMaxPlayerLevel=function() return 70 end
+            m:Refresh(); assert(Row('sleepingBag'))
+            GetExpansionLevel=function() return 0 end
+            GetMaxLevelForExpansionLevel=function() return 60 end
+            m:Refresh(); assert(not Row('sleepingBag'))
+            members.player.level=59;m:Refresh(); assert(Row('sleepingBag'))
+            Fire('PLAYER_LEVEL_UP',60); assert(not Row('sleepingBag'))
+        ''')
+
     def test_bar_colors_follow_exact_three_minute_boundary_and_expiry(self):
         self.run_lua('''
             local function FoodButton()
@@ -90,7 +258,7 @@ class BuffCheckTest(unittest.TestCase):
             assert(button.row.state=='cached' and button.color=='yellow')
             assert(button.time.text=='3:00 *' and button.icon.texture==34567)
             now=400; m:Refresh()
-            assert(button.color=='red' and button.time.text=='abgelaufen *')
+            assert(button.color=='unknown' and button.time.text=='unbekannt')
             assert(m.display.notice.shown and #frames==count)
             m.buffCache={}; m:Refresh()
             assert(button.row.state=='unknown' and button.color=='unknown')
@@ -183,6 +351,7 @@ class BuffCheckTest(unittest.TestCase):
 
     def test_sleeping_bag_active_missing_cached_and_separate_from_food(self):
         self.run_lua('''
+            members.player.level=59; m:Refresh()
             assert(Row('sleepingBag').state=='missing')
             auras={{spellId=1225478,name='Legacy Well Rested'}};m:Refresh()
             assert(Row('sleepingBag').state=='missing')
@@ -333,7 +502,7 @@ class BuffCheckTest(unittest.TestCase):
             assert(m.display.notice.shown and m.display.buttons[#m.rows].text.text:find('20 s',1,true))
             now=51;m:Refresh()
             assert(Row('food').state=='cached')
-            assert(m.display.buttons[#m.rows].text.text:find('abgelaufen',1,true))
+            assert(m.display.buttons[#m.rows].text.text=='unbekannt')
             combat=false;auras={};Fire('PLAYER_REGEN_ENABLED')
             assert(Row('food').state=='expired' and Row('fortitude').state=='missing')
             assert(not m.display.notice.shown)
@@ -349,7 +518,7 @@ class BuffCheckTest(unittest.TestCase):
             m:Refresh()
             assert(Row('fortitude').state=='active' and Row('food').state=='active')
             assert(Row('food').aura.expirationTime==80)
-            assert(Row('intellect').state=='cached')
+            assert(Row('intellect').state=='unknown')
             C_UnitAuras.GetPlayerAuraBySpellID=function() return secret end
             m:Refresh();assert(Row('food').state=='cached')
         ''')

@@ -1,7 +1,6 @@
 -- Local adaptation; see ../NOTICE.txt.
 local _, FT = ...
 local function Component(...)
-if not BigWigsLoader.isNext then return end
 
 --------------------------------------------------------------------------------
 -- Module Declaration
@@ -14,6 +13,7 @@ mod:SetEncounterID(3513)
 mod:SetRespawnTime(30)
 mod:SetStage(1)
 mod:UseCustomTimers(true)
+mod:SetBlockedUnitsForWipeHealthCheck({[268201] = true}) -- Mindstinger Egg
 
 --------------------------------------------------------------------------------
 -- Locals
@@ -47,7 +47,7 @@ mod:SetRenames({
 	[1304930] = {CL.tank_bomb, CL.cast:format(CL.tank_bomb), notes = {CL.generalNote, CL.castTimerNote}, original = {mod:SpellName(1304930), CL.cast:format(mod:SpellName(1304930))}}, -- Dark Devastation
 	[1304424] = {1304424}, -- Extinguish
 	[1304508] = {CL.orbs}, -- Light's Embrace
-	[1304045] = {CL.debuffs}, -- Unspeakable Horrors
+	[1304045] = {CL.debuffs, CL.you:format(CL.fear), notes = {CL.generalNote, CL.messageOnYouNote}, original = {mod:SpellName(1304045), CL.you:format(mod:SpellName(1304045))}}, -- Unspeakable Horrors
 	[1302951] = {CL.intermission}, -- Suffocating Darkness XXX Full Energy?
 	[1303169] = {CL.stage:format(1)}, -- Divine Radiance XXX Full Energy? Weakened? Boss Stunned?
 	[1303406] = {CL.heal_absorbs}, -- Abyssal Grasp
@@ -61,7 +61,7 @@ mod:SetRenames({
 --
 
 mod:SetAuraData({
-	{1304045, soundOnApplied = "alarm", note = CL.preDebuffNote, header = CL.important}, -- Unspeakable Horrors
+	{1304045, soundOnApplied = "warning", note = CL.preDebuffNote, header = CL.important}, -- Unspeakable Horrors
 	{1304046, soundOnApplied = "info", note = CL.postDebuffNote:format(mod:SpellName(1304045)), mechanic = "fleeing"}, -- Overwhelming Fear
 	{1303406, soundOnApplied = "warning"}, -- Abyssal Grasp
 	{1304948, soundOnApplied = "alarm"}, -- Devastated (tank)
@@ -90,8 +90,8 @@ function mod:GetOptions()
 		-- Stage One: Darkness' Domain
 		1301511, -- Voidswarm
 		1304424, -- Extinguish
-		1304508, -- Light's Embrace
-		1304045, -- Unspeakable Horrors
+		{1304508, "EMPHASIZE"}, -- Light's Embrace
+		{1304045, "ME_ONLY_EMPHASIZE"}, -- Unspeakable Horrors
 		1303681, -- Twisted Appendage
 		{1304930, "CASTBAR"}, -- Dark Devastation
 
@@ -182,7 +182,7 @@ function mod:MythicTimeline(_, eventInfo)
 
 	if stage == 1 then
 		if rounded == 5 then
-			barInfo = self:Voidswarm()
+			barInfo = self:Voidswarm(duration)
 		elseif rounded == 12 or rounded == 15 or rounded == 16 or rounded == 18 then
 			barInfo = self:TwistedAppendage()
 		elseif rounded == 19 or rounded == 20 or rounded == 23 or rounded == 66 then
@@ -219,7 +219,7 @@ function mod:MythicTimeline(_, eventInfo)
 			durationEventCount[rounded] = (durationEventCount[rounded] or 0) + 1
 			local count = durationEventCount[rounded]
 			if count % 2 == 1 then
-				barInfo = self:Voidswarm()
+				barInfo = self:Voidswarm(duration)
 			else
 				barInfo = self:SuffocatingDarkness()
 			end
@@ -261,7 +261,7 @@ function mod:HeroicTimeline(_, eventInfo)
 
 	if stage == 1 then
 		if rounded == 5 then
-			barInfo = self:Voidswarm()
+			barInfo = self:Voidswarm(duration)
 		elseif rounded == 12 or rounded == 15 or rounded == 18 or rounded == 32 then
 			barInfo = self:TwistedAppendage()
 		elseif rounded == 20 or rounded == 22 or rounded == 69 then
@@ -298,7 +298,7 @@ function mod:HeroicTimeline(_, eventInfo)
 			durationEventCount[rounded] = (durationEventCount[rounded] or 0) + 1
 			local count = durationEventCount[rounded]
 			if count % 2 == 1 then
-				barInfo = self:Voidswarm()
+				barInfo = self:Voidswarm(duration)
 			else
 				barInfo = self:SuffocatingDarkness()
 			end
@@ -342,7 +342,7 @@ function mod:EasyTimeline(_, eventInfo)
 
 	if stage == 1 then
 		if rounded == 5 then
-			barInfo = self:Voidswarm()
+			barInfo = self:Voidswarm(duration)
 		elseif rounded == 15 or rounded == 21 or rounded == 34 then
 			barInfo = self:TwistedAppendage()
 		elseif rounded == 20 or rounded == 22 or rounded == 77 then
@@ -377,7 +377,7 @@ function mod:EasyTimeline(_, eventInfo)
 			durationEventCount[rounded] = (durationEventCount[rounded] or 0) + 1
 			local count = durationEventCount[rounded]
 			if count % 2 == 1 then
-				barInfo = self:Voidswarm()
+				barInfo = self:Voidswarm(duration)
 			else
 				barInfo = self:SuffocatingDarkness()
 			end
@@ -563,16 +563,21 @@ end
 
 -- Stage One
 
-function mod:Voidswarm()
+function mod:Voidswarm(duration)
 	local barText = CL.count:format(self:GetRename(1301511), voidswarmCount)
 	voidswarmCount = voidswarmCount + 1
 	return {
 		msg = barText,
 		key = 1301511,
+		timer = self:ShouldShowBars() and self:ScheduleTimer(function() self:StopBlizzMessages(1) end, duration - 0.5), -- block +/- 0.5s around the event, can fire before sometimes but is usually ~0.2 after
 		onFinished = function()
-			self:StopBlizzMessages(1)
 			self:Message(1301511, "cyan", CL.incoming:format(barText))
 			self:PlaySound(1301511, "info")
+		end,
+		onCanceled = function(this)
+			if this.timer then
+				self:CancelTimer(this.timer)
+			end
 		end,
 	}
 end
@@ -613,8 +618,13 @@ function mod:Extinguish(duration)
 	local barText = CL.count:format(self:GetRename(1304424), count)
 	extinguishCount = extinguishCount + 1
 
+	local orbTimer
 	if self:ShouldShowBars() then
 		self:Bar(1304508, duration + 2, CL.count:format(self:GetRename(1304508), count)) -- Light's Embrace
+		orbTimer = self:ScheduleTimer(function()
+			self:Message(1304508, "green", CL.count:format(self:GetRename(1304508), count))
+			self:PlaySound(1304508, "warning")
+		end, duration + 2)
 	end
 
 	return {
@@ -622,12 +632,17 @@ function mod:Extinguish(duration)
 		key = 1304424,
 		delay = self:Mythic() and 7 or 8, -- show timer to the damage
 		count = count,
+		orbMessageTimer = orbTimer,
 		onFinished = function()
 			self:StopBlizzMessages(1)
 			self:Message(1304424, "red", CL.casting:format(barText))
 			self:PlaySound(1304424, "alarm")
 		end,
 		onCanceled = function(this)
+			if this.orbMessageTimer then
+				self:CancelTimer(this.orbMessageTimer)
+				this.orbMessageTimer = nil
+			end
 			self:StopBar(CL.count:format(self:GetRename(1304508), this.count)) -- Light's Embrace
 		end,
 	}
@@ -640,11 +655,14 @@ function mod:UnspeakableHorrors()
 		msg = barText,
 		key = 1304045,
 		onFinished = function()
-			-- self:PersonalMessageFromBlizzMessage
-			self:Message(1304045, "orange", barText)
-			if self:Healer() then
-				self:PlaySound(1304045, "alert")
-			end
+			local timer = self:ScheduleTimer(function()
+				self:Message(1304045, "orange", barText)
+				if self:Healer() then
+					self:PlaySound(1304045, "alert")
+				end
+			end, 0.45)
+			self:PersonalMessageFromBlizzMessage(1304045, 0.4, false, self:GetRename(1304045, 2), nil, true, function() self:CancelTimer(timer) end)
+			--self:PlaySound(1304045, "warning") -- Aura sound
 		end,
 	}
 end

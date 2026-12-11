@@ -28,7 +28,7 @@ class MenuTest(unittest.TestCase):
             assert(#menu.checks==expected)
             local count=#frames
             menu:Refresh(); menu:Layout(); menu:Refresh()
-            assert(#frames==count and menu.summary.text:find('21'))
+            assert(#frames==count and menu.summary.text:find('24'))
         ''')
 
     def test_status_tracks_disabled_and_unavailable_modules(self):

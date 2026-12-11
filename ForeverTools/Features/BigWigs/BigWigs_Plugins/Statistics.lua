@@ -37,6 +37,8 @@ local difficultyTable = {
 	[220] = "story", -- Story
 	[226] = "SOD", -- 20 Player (Molten Core & ZG - Classic Season of Discovery)
 	[233] = "mythic_flex", -- Mythic (Flexible 15-25 player raids)
+	[242] = "N20", -- 20 Player (Hyjal Summit - WoW Forever)
+	[243] = "N10", -- 10 Player (The Barrow Deeps - WoW Forever)
 	[244] = "titan", -- Raid: 25 Titan-Reforged
 	[250] = "world", -- World (Lair bosses on retail wow)
 }
@@ -117,6 +119,30 @@ local dontPrint = { -- Don't print a warning message for these difficulties
 254. Naigtal
 257. Timewalking
 
+1.60.1 (Forever)
+1. Normal
+9. 40 Player
+148. 20 Player
+184. Normal
+185. 20 Player
+186. 40 Player
+197. 10 Player
+198. Normal
+201. Normal
+202. Difficulty A
+203. Difficulty B
+204. Difficulty C
+207. Normal
+213. Infinite
+214. DNT - Internal only
+215. Normal
+226. 20 Player
+231. Normal
+242. 20 Player
+243. 10 Player
+255. 20 Player
+256. 10 Player
+
 5.5.3
 1. Normal
 2. Heroic
@@ -188,30 +214,6 @@ local dontPrint = { -- Don't print a warning message for these difficulties
 226. 20 Player
 231. Normal
 
-1.60.1
-1. Normal
-9. 40 Player
-148. 20 Player
-184. Normal
-185. 20 Player
-186. 40 Player
-197. 10 Player
-198. Normal
-201. Normal
-202. Difficulty A
-203. Difficulty B
-204. Difficulty C
-207. Normal
-213. Infinite
-214. DNT - Internal only
-215. Normal
-226. 20 Player
-231. Normal
-242. 20 Player
-243. 10 Player
-255. 20 Player
-256. 10 Player
-
 /run for i=1, 1000 do local n = GetDifficultyInfo(i) if n then print(i..".", n) end end
 ]]--
 
@@ -228,6 +230,7 @@ plugin.defaultDB = {
 	showBar = false,
 }
 
+local updateProfile
 do
 	local function checkDisabled() return plugin.db.profile.disabled end
 	plugin.pluginOptions = {
@@ -308,6 +311,26 @@ do
 				end,
 				width = "full",
 			},
+			resetHeader = {
+				type = "header",
+				name = "",
+				order = 6,
+			},
+			reset = {
+				type = "execute",
+				name = L.reset,
+				desc = L.resetDesc,
+				func = function()
+					local wasDisabled = plugin.db.profile.disabled
+					plugin.db:ResetProfile()
+					updateProfile()
+					if wasDisabled then
+						plugin:Disable()
+						plugin:Enable()
+					end
+				end,
+				order = 7,
+			},
 		},
 	}
 end
@@ -323,7 +346,7 @@ function plugin:OnRegister()
 end
 
 do
-	local function updateProfile()
+	function updateProfile()
 		local db = plugin.db.profile
 
 		for k, v in next, db do

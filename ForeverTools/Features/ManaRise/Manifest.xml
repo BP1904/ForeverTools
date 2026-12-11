@@ -1,0 +1,26 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <Script file="Packages.lua"/>
+  <Script file="Bootstrap.lua"/>
+  <Include file="ManaRise.xml"/>
+  <Script file="Core.lua"/>
+  <Script file="Locales\enUS.lua"/>
+  <Script file="Locales\deDE.lua"/>
+  <Script file="Locales\frFR.lua"/>
+  <Script file="Locales\esES.lua"/>
+  <Script file="Locales\ruRU.lua"/>
+  <Script file="Locales\ptBR.lua"/>
+  <Script file="Locales\koKR.lua"/>
+  <Script file="Locales\zhCN.lua"/>
+  <Script file="Locales\zhTW.lua"/>
+  <Script file="Locales\itIT.lua"/>
+  <Script file="Config.lua"/>
+  <Script file="Animation.lua"/>
+  <Script file="Mana.lua"/>
+  <Script file="ActionBars.lua"/>
+  <Script file="CdmTimer.lua"/>
+  <Script file="BarAddons.lua"/>
+  <Script file="Options.lua"/>
+  <Script file="Minimap.lua"/>
+  <Script file="Report.lua"/>
+  <Script file="WhatsNew.lua"/>
+</Ui>

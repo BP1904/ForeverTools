@@ -1,10 +1,10 @@
--- Adapted from What's Training? 11.4.8 (MIT); see LICENSE.txt and NOTICE.md.
+-- Adapted from What's Training? 12.0.0 (MIT); see LICENSE.txt and NOTICE.md.
 local _, FT = ...
 local tinsert = table.insert
 local function LoadData(...)
 local _, wt = ...
 -- Forever shares Era's weapon masters
-local version = wt.gameVersion == "forever" and "era" or wt.gameVersion
+local version = wt.isForever() and "era" or wt.gameVersion
 
 local IRONFORGE = 1537
 local STORMWIND = 1519

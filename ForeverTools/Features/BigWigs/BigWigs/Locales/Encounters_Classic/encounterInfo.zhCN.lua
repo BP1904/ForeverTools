@@ -1,6 +1,7 @@
 -- Local adaptation; see ../NOTICE.txt.
 local _, FT = ...
 local function Component(...)
+if GetLocale() ~= "zhCN" then return end
 local _, addonTbl = ...
 local L = addonTbl.API:NewLocale("BigWigs: Encounter Info", "zhCN")
 if not L then return end

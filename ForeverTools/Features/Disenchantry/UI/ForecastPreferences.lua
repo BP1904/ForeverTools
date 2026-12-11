@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -7,6 +7,7 @@ local App, UI=ns.App,ns.UI
 local ru=GetLocale()=="ruRU"
 function App.ForecastPreferencesChanged()
     ns.Prices.ClearCache()
+    if ns.Statistics then ns.Statistics.Refresh() end
     if InCombatLockdown() then App.needsRefreshAfterCombat=true
     else App.RefreshWorkspace() end
     if ns.AuctionScan and ns.AuctionScan.running then

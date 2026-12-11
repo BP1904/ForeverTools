@@ -15,6 +15,9 @@ function M:Bind()
     if self:IsAvailable() and self.bound~=AutoRank then
         self.bound=AutoRank; AutoRank:RegisterStateListener(function() self:Sync() end)
     end
+    if self:IsAvailable() and FT.activeCharacterKey and not FT.profileIsNew then
+        AutoRank:SetEnabled(self.settings.enabled)
+    end
     self:Sync()
 end
 function M:OnSettingsChanged()

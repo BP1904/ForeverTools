@@ -15,6 +15,30 @@ import test_maps as map_tests
 
 
 class PerformanceTest(unittest.TestCase):
+    def test_quest_refresh_shares_plate_snapshot_and_skips_living_sparkle_tooltips(self):
+        fixture = quest_tests.QuestMarkersTest()
+        fixture.setUp()
+        fixture.lua.execute('''
+            MakePlate('nameplate2'); Fire('NAME_PLATE_UNIT_ADDED','nameplate2')
+            local plates=C_NamePlate.GetNamePlates; plateReads=0
+            C_NamePlate.GetNamePlates=function(...) plateReads=plateReads+1; return plates(...) end
+            local tooltip=C_TooltipInfo.GetUnit; tooltipReads={}
+            C_TooltipInfo.GetUnit=function(unit)
+                tooltipReads[unit]=(tooltipReads[unit] or 0)+1
+                return tooltip(unit)
+            end
+            Q:Refresh()
+            assert(plateReads==1)
+            assert(tooltipReads.nameplate1==1 and tooltipReads.nameplate2==1)
+            assert(not tooltipReads.softinteract)
+            assert(Q.byUnit.nameplate1.text.text==icon..'1/15')
+            lines[2].leftText='Wölfe getötet: 2/15'
+            Q:Refresh()
+            assert(Q.byUnit.nameplate1.text.text==icon..'2/15' and plateReads==2)
+            ForeverToolsDB.modules.questmarkers=false
+            Q:Refresh(); assert(plateReads==2)
+        ''')
+
     def test_threatplates_keep_fast_polling_and_immediate_target_updates(self):
         fixture = plate_tests.ThreatPlatesTest()
         fixture.setUp()

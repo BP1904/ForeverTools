@@ -1,10 +1,11 @@
 local _, FT = ...
 local M = {
     title = "Quest-Gegner",
-    description = "Gelbes Questzeichen mit Fortschritt über dem Gegnernamen, z. B. 1/15. Gegnerplaketten auch ohne Auswahl anzeigen.",
-    defaults = {objectSparkles = true, objectTooltips = true},
+    description = "Questzeichen mit Fortschritt und leuchtende Sammelobjekte. Kräuter, Erze und kürschnereifähige Leichen passend zu den eigenen Sammelberufen hervorheben.",
+    defaults = {objectSparkles = true, objectTooltips = true, gatheringSparkles = true},
     options = {
         {key = "objectSparkles", title = "Quest-Sammelobjekte funkeln lassen"},
+        {key = "gatheringSparkles", title = "Sammelobjekte für eigene Berufe funkeln lassen"},
         {key = "objectTooltips", title = "Sammelobjekt-Tooltip: ! mit Zähler anzeigen"},
     },
 }
@@ -51,6 +52,66 @@ local GRAPHICS_KEYS = {graphicsquality = true, raidgraphicsquality = true}
 for key in pairs(SPARKLES) do GRAPHICS_KEYS[key:lower()] = true end
 for key in pairs(PARTICLES) do GRAPHICS_KEYS[key:lower()] = true end
 
+function M:WantsObjectEffects()
+    return self.settings.objectSparkles or self.settings.gatheringSparkles and next(self.gatheringSkills or {})~=nil
+end
+
+function M:ReadGatheringSkills()
+    self.gatheringSkills = {}
+    local wanted = {[182]=true,[186]=true,[393]=true,[2944]=182,[2946]=186,[2947]=393}
+    if type(GetProfessions)=="function" and type(GetProfessionInfo)=="function" then
+        local indices={pcall(GetProfessions)}
+        if indices[1] then
+            for i=2,7 do
+                local index=indices[i]
+                if not Secret(index) and type(index)=="number" then
+                    local info={pcall(GetProfessionInfo,index)}
+                    local id,rank=info[8],info[4]
+                    if info[1] and not Secret(id) and not Secret(rank) and wanted[id]
+                        and type(rank)=="number" and rank>0 then
+                        self.gatheringSkills[type(wanted[id])=="number" and wanted[id] or id]=true
+                    end
+                end
+            end
+        end
+    end
+    for _,id in ipairs({182,186,393}) do
+        local info=C_SkillInfo and Safe(C_SkillInfo.GetSkillLineInfoByID,id)
+        if type(info)=="table" and not Secret(info.rank) and type(info.rank)=="number" and info.rank>0 then
+            self.gatheringSkills[id]=true
+        end
+    end
+end
+
+function M:GatheringSkillForUnit(unit, data)
+    if not self.settings.gatheringSparkles then return end
+    local skill
+    if Safe(UnitIsGameObject,unit)==true then
+        local guid=Safe(UnitGUID,unit)
+        if type(guid)~="string" and type(data)=="table" and not Secret(data.guid) then guid=data.guid end
+        local entry=type(guid)=="string" and tonumber(guid:match("^GameObject%-%d+%-%d+%-%d+%-%d+%-(%d+)"))
+        local node=entry and FT.gatheringNodeEntries and FT.gatheringNodeEntries[entry]
+        if not entry then
+            local locale=Safe(GetLocale)
+            local names=locale and FT.gatheringNodeNames and FT.gatheringNodeNames[locale]
+            local name=Safe(UnitName,unit)
+            node=names and name and names[name]
+        end
+        skill=node and node[1]
+    elseif Safe(UnitIsDeadOrGhost,unit)==true and type(data)=="table"
+        and not Secret(data.lines) and type(data.lines)=="table" then
+        for _,line in ipairs(data.lines) do
+            local text=not Secret(line.leftText) and line.leftText
+            if text then
+                if UNIT_SKINNABLE_LEATHER and text==UNIT_SKINNABLE_LEATHER then skill=393
+                elseif UNIT_SKINNABLE_HERB and text==UNIT_SKINNABLE_HERB then skill=182
+                elseif UNIT_SKINNABLE_ROCK and text==UNIT_SKINNABLE_ROCK then skill=186 end
+            end
+        end
+    end
+    return skill and self.gatheringSkills and self.gatheringSkills[skill] and skill or nil
+end
+
 function M:ScheduleVisibility(delay)
     -- The graphics engine finishes applying a preset after CVAR_UPDATE has fired.
     self.visibilityDue = GetTime() + delay
@@ -75,7 +136,7 @@ function M:ApplyVisibility()
         if PARTICLES[key] and tonumber(current) and tonumber(current) >= PARTICLES[key] then desired = current end
         if type(current) == "string" then
             local enabled = FT:IsEnabled("questmarkers")
-                and (not (SPARKLES[key] or PARTICLES[key] or OBJECT_INTERACTION[key]) or self.settings.objectSparkles)
+                and (not (SPARKLES[key] or PARTICLES[key] or OBJECT_INTERACTION[key]) or self:WantsObjectEffects())
             if enabled then
                 if original[key] ~= desired and not backup[key] then backup[key] = {previous = original[key]} end
                 if current ~= desired then
@@ -90,7 +151,7 @@ function M:ApplyVisibility()
         end
     end
     self.applyingVisibility = nil
-    local sparkles = FT:IsEnabled("questmarkers") and self.settings.objectSparkles
+    local sparkles = FT:IsEnabled("questmarkers") and self:WantsObjectEffects()
     if self.sparklesActive and not sparkles then
         FT:Print("Sammelobjekte: Bereits sichtbares Funkeln kann bis zum vollständigen Spielneustart bleiben.")
     end
@@ -200,7 +261,15 @@ function M:SetObjectGate(open)
 end
 
 function M:ObjectNeedsSparkles(unit)
+    -- Living creatures cannot be gathering nodes or quest objects. Avoid a
+    -- second native tooltip build before their quest-progress check below.
+    local object = Safe(UnitIsGameObject,unit)==true
+    local gathering = self.settings.gatheringSparkles and next(self.gatheringSkills or {})~=nil
+    if not object and not (gathering and Safe(UnitIsDeadOrGhost,unit)==true) then return false end
+    if object and not self.settings.objectSparkles and not gathering then return false end
     local data = C_TooltipInfo and Safe(C_TooltipInfo.GetUnit, unit)
+    if self:GatheringSkillForUnit(unit,data) then return true end
+    if not self.settings.objectSparkles or not object then return false end
     if self:ProgressFromTooltipData(data) ~= "" then return true end
     -- A readable completed objective must override any cached relation to an active quest.
     if type(data) == "table" and not Secret(data.lines) and type(data.lines) == "table" then
@@ -236,27 +305,27 @@ function M:ShowObjectGlow(plate)
     return glow
 end
 
-function M:UpdateObjectSparkles()
+function M:UpdateObjectSparkles(visiblePlates)
     self.objectEffectActive = false
     self.objectEffectCount = 0
     for _, glow in pairs(self.objectGlows) do glow.active = false; glow:SetAlpha(0) end
-    if not FT:IsEnabled("questmarkers") or not self.settings.objectSparkles then
+    if not FT:IsEnabled("questmarkers") or not self:WantsObjectEffects() then
         self.objectEffectState = "aus"; self:SetObjectGate(false); return
     end
     if Safe(InCombatLockdown) then self.objectEffectState = "wartet auf Kampfende"; return end
     local soft = "softinteract"
-    local wanted = Safe(UnitIsGameObject, soft) == true and self:ObjectNeedsSparkles(soft)
+    local wanted = self:ObjectNeedsSparkles(soft)
     self:SetObjectGate(wanted and true or false)
     local candidates = {}
     local plate = wanted and C_NamePlate and Safe(C_NamePlate.GetNamePlateForUnit, soft)
     if Accessible(plate) then candidates[plate] = true end
-    local plates = C_NamePlate and Safe(C_NamePlate.GetNamePlates)
+    local plates = visiblePlates or C_NamePlate and Safe(C_NamePlate.GetNamePlates)
     for _, candidate in pairs(plates or {}) do
         if Accessible(candidate) then
             local token = Safe(function() return candidate.namePlateUnitToken end)
                 or Safe(candidate.GetUnit, candidate)
                 or Safe(function() return candidate.UnitFrame and candidate.UnitFrame.unit end)
-            if type(token) == "string" and Safe(UnitIsGameObject, token) == true
+            if type(token) == "string"
                 and self:ObjectNeedsSparkles(token) then candidates[candidate] = true end
         end
     end
@@ -368,9 +437,10 @@ function M:Attach(unit, deferUpdate)
 end
 
 function M:Refresh()
-    self:UpdateObjectSparkles()
-    if not FT:IsEnabled("questmarkers") then return end
-    local plates = C_NamePlate and Safe(C_NamePlate.GetNamePlates)
+    if not FT:IsEnabled("questmarkers") then self:UpdateObjectSparkles(); return end
+    -- Share one native nameplate snapshot between sparkles and quest labels.
+    local plates = C_NamePlate and Safe(C_NamePlate.GetNamePlates) or {}
+    self:UpdateObjectSparkles(plates)
     for _, plate in pairs(plates or {}) do
         if Accessible(plate) and Accessible(plate.UnitFrame) then
             local unit = Safe(function() return plate.namePlateUnitToken end)
@@ -384,6 +454,7 @@ end
 
 function M:OnSettingsChanged()
     for _, record in pairs(self.byUnit) do record.text:SetText("") end
+    self:ReadGatheringSkills()
     self:ApplyVisibility()
     self:ScheduleVisibility(1)
     self:ReadQuestLog()
@@ -397,6 +468,7 @@ function M:Initialize()
     self.byUnit = {}
     self.objectGlows = setmetatable({}, {__mode = "k"})
     self.byPlate = setmetatable({}, {__mode = "k"})
+    self:ReadGatheringSkills()
     self:ApplyVisibility()
     self:ReadQuestLog()
     self:InitializeObjectTooltips()
@@ -437,7 +509,7 @@ function M:Initialize()
     for _, event in ipairs({"NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "PLAYER_ENTERING_WORLD",
         "QUEST_LOG_UPDATE", "QUEST_WATCH_UPDATE", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED",
         "CVAR_UPDATE", "PLAYER_TARGET_CHANGED", "PLAYER_LOGIN", "PLAYER_SOFT_INTERACT_CHANGED",
-        "PLAYER_REGEN_DISABLED"}) do
+        "PLAYER_REGEN_DISABLED", "SKILL_LINES_CHANGED", "SPELLS_CHANGED"}) do
         frame:RegisterEvent(event)
     end
     frame:SetScript("OnEvent", function(_, event, unit)
@@ -445,7 +517,7 @@ function M:Initialize()
         if event == "CVAR_UPDATE" then
             if type(unit) == "string" and FT:IsEnabled("questmarkers") and not self.applyingVisibility then
                 local key = unit:lower()
-                if GRAPHICS_KEYS[key] and self.settings.objectSparkles then self:ScheduleVisibility(1)
+                if GRAPHICS_KEYS[key] and self:WantsObjectEffects() then self:ScheduleVisibility(1)
                 elseif CONTROLLED_KEYS[key] then self:ApplyVisibility() end
             end
         elseif event == "PLAYER_REGEN_ENABLED" then
@@ -456,6 +528,8 @@ function M:Initialize()
             if record then record.text:SetText(""); record.unit = nil; self.byUnit[unit] = nil end
         elseif event == "NAME_PLATE_UNIT_ADDED" then self:Attach(unit)
         else
+            if event=="SKILL_LINES_CHANGED" or event=="SPELLS_CHANGED" or event=="PLAYER_LOGIN"
+                or event=="PLAYER_ENTERING_WORLD" then self:ReadGatheringSkills();self:ApplyVisibility() end
             if event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_LOGIN" then
                 self:ApplyVisibility(); self:ScheduleVisibility(5)
             end

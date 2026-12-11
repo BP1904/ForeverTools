@@ -67,13 +67,79 @@ class QuestMarkersTest(unittest.TestCase):
             end
             namespace={}
         ''')
-        for filename in ('Core.lua', 'Modules/QuestMarkers.lua'):
+        for filename in ('Core.lua', 'Data/GatheringNodes.lua', 'Modules/QuestMarkers.lua'):
             self.lua.execute('assert(loadstring(...))("ForeverTools", namespace)',
                              (ROOT / 'ForeverTools' / filename).read_text(encoding='utf-8'))
         self.lua.execute('''
             Fire('ADDON_LOADED','ForeverTools'); Q=ForeverTools.modules.questmarkers
             plate=MakePlate('nameplate1'); Fire('NAME_PLATE_UNIT_ADDED','nameplate1')
             record=Q.byUnit.nameplate1
+        ''')
+
+    def test_herbs_and_ores_follow_learned_professions_in_every_locale(self):
+        self.lua.execute('''
+            lines={}; skills={[1]=182}; function GetProfessions() return 1,2 end
+            function GetProfessionInfo(i) return 'Beruf',nil,skills[i] and 300 or 0,300,nil,nil,skills[i] end
+            units.nameplate2={name='Friedensblume',guid='GameObject-0-1-2-3-1617-0001',object=true}
+            units.nameplate3={name='Kupferader',guid='GameObject-0-1-2-3-1731-0002',object=true}
+            local herb=MakePlate('nameplate2');local ore=MakePlate('nameplate3')
+            Fire('SKILL_LINES_CHANGED')
+            assert(Q.objectGlows[herb] and Q.objectGlows[herb].active)
+            assert(not Q.objectGlows[ore] or not Q.objectGlows[ore].active)
+            skills[1]=186;Fire('SKILL_LINES_CHANGED')
+            assert(not Q.objectGlows[herb].active and Q.objectGlows[ore].active)
+            skills[2]=182;Fire('SKILL_LINES_CHANGED')
+            assert(Q.objectGlows[herb].active and Q.objectGlows[ore].active)
+            units.nameplate2.name='任意名稱';Fire('SPELLS_CHANGED')
+            assert(Q.objectGlows[herb].active)
+            skills={};Fire('SKILL_LINES_CHANGED')
+            assert(not Q.objectGlows[herb].active and not Q.objectGlows[ore].active)
+        ''')
+
+    def test_gathering_independent_switch_name_fallback_and_unknown_objects(self):
+        self.lua.execute('''
+            lines={};function GetLocale() return 'deDE' end
+            C_SkillInfo={GetSkillLineInfoByID=function(id) if id==182 then return {rank=1} end end}
+            units.softinteract={name='Friedensblume',object=true}
+            local herb=MakePlate('softinteract')
+            Q.settings.objectSparkles=false;Q:OnSettingsChanged()
+            assert(Q.objectGlows[herb].active and cvars.SoftTargetNameplateInteract=='1')
+            -- A known GUID must take precedence over a misleading display name.
+            units.softinteract.guid='GameObject-0-1-2-3-999999-0001';Q:Refresh()
+            assert(not Q.objectGlows[herb].active)
+            units.softinteract.guid=nil;Q.settings.gatheringSparkles=false;Q:OnSettingsChanged()
+            assert(not Q.objectEffectActive and cvars.SoftTargetNameplateInteract=='0')
+            assert(cvars.SoftTargetInteract=='1')
+            Q.settings.gatheringSparkles=true;Q:OnSettingsChanged()
+            assert(Q.objectGlows[herb].active)
+        ''')
+
+    def test_skinning_corpses_require_own_skill_and_readable_native_tooltip(self):
+        self.lua.execute('''
+            UNIT_SKINNABLE_LEATHER='Häutbar'
+            lines={{leftText='Häutbar'}}
+            units.nameplate2={name='Toter Wolf',dead=true,object=false}
+            local corpse=MakePlate('nameplate2')
+            C_SkillInfo={GetSkillLineInfoByID=function(id) if id==393 then return {rank=50} end end}
+            Fire('SKILL_LINES_CHANGED')
+            assert(Q.objectGlows[corpse].active)
+            units.nameplate2.dead=false;Q:Refresh();assert(not Q.objectGlows[corpse].active)
+            units.nameplate2.dead=true;lines[1].leftText=secret;Q:Refresh()
+            assert(not Q.objectGlows[corpse].active)
+        ''')
+
+    def test_gathering_handles_secret_professions_and_does_not_depend_on_skillup(self):
+        self.lua.execute('''
+            lines={};function GetProfessions() return 1,secret end
+            function GetProfessionInfo() return 'Beruf',nil,300,300,nil,nil,secret end
+            units.softinteract={name='Kraut',guid='GameObject-0-1-2-3-1617-0001',object=true}
+            local herb=MakePlate('softinteract')
+            Fire('SKILL_LINES_CHANGED');assert(not Q.objectEffectActive)
+            function GetProfessionInfo() return 'Beruf',nil,300,300,nil,nil,2944 end
+            Fire('SKILL_LINES_CHANGED')
+            assert(Q.objectGlows[herb].active and not ForeverTools.modules.skillup)
+            GetProfessions=nil;C_SkillInfo={GetSkillLineInfoByID=function() error('unavailable') end}
+            Fire('SKILL_LINES_CHANGED');assert(not Q.objectGlows[herb].active)
         ''')
 
     def test_progress_updates_and_completed_objectives_disappear(self):

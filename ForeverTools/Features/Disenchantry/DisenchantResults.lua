@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -83,11 +83,11 @@ end
 function ns.DisenchantResults.IsSupported()
     return IsForever() or WOW_PROJECT_ID ~= nil
 end
-function ns.DisenchantResults.Get(item)
+function ns.DisenchantResults.Get(item, boosted)
     if not item or not ns.DisenchantResults.IsSupported() then return nil end
     if ns.DisenchantResults.IsExcluded(item) then return nil end
     if ns.ForecastPolicy then
-        local observed=ns.ForecastPolicy.Observed(item)
+        local observed=ns.ForecastPolicy.Observed(item, boosted)
         if observed then return observed end
         local override=ns.ForecastPolicy.overrides[ns.ForecastPolicy.ItemID(item)]
         if ns.ForecastPolicy.IsForever() and override then return override end
@@ -141,10 +141,7 @@ end
 local function materialPrice(id)
     local prices = ns.Prices
     if not prices then return nil end
-    if ns.DisenchantResults.IsRetail() then
-        return prices.GetValue and prices.GetValue(id)
-    end
-    return prices.GetAuctionatorValue and prices.GetAuctionatorValue(id)
+    return prices.GetValue and prices.GetValue(id)
 end
 
 local function materialInfo(id)
@@ -166,7 +163,10 @@ local function chanceText(result)
     end
     local text = quantity .. "x"
     if result.reagentRank then text = "R" .. result.reagentRank .. " " .. text end
-    if not ns.App.db.hideDisenchantChances then text = text .. " " .. result.chance .. "%" end
+    if not ns.App.db.hideDisenchantChances then
+        local percent = string.format("%.1f", result.chance):gsub("[.,]0$", "")
+        text = text .. " " .. percent .. "%"
+    end
     local prices = ns.Prices
     local copper = materialPrice(result.itemID)
     if copper then
@@ -188,29 +188,47 @@ function ns.DisenchantResults.Text(item)
 end
 
 -- Quantity ranges have no individual probabilities: use their midpoint.
-function ns.DisenchantResults.ExpectedValue(item)
-    local results = ns.DisenchantResults.Get(item)
+local function valueOf(results, extendRanges)
     local prices = ns.Prices
     if not results or not prices then return nil end
-    local total = 0
+    local total, common = 0, 0
     for _, result in ipairs(results) do
         if result.chance > 0 then
             local copper = materialPrice(result.itemID)
             if not copper then return nil end
             local quantity = result.meanQuantity or (result.minQuantity + result.maxQuantity) / 2
-            total = total + result.chance / 100 * quantity * copper
+            if extendRanges and result.maxQuantity > result.minQuantity then
+                quantity = quantity + 0.5
+            end
+            local contribution = result.chance / 100 * quantity * copper
+            total = total + contribution
+            if result.chance > 1 then common = common + contribution end
         end
     end
-    return total * (1 + (not results.empirical and ns.ForecastPolicy and ns.ForecastPolicy.BonusPercent() or 0)/100)
+    return total, common
+end
+
+function ns.DisenchantResults.ExpectedValue(item)
+    local results = ns.DisenchantResults.Get(item)
+    local total, common = valueOf(results)
+    if not total then return end
+    local multiplier = 1 + (not results.empirical and ns.ForecastPolicy and ns.ForecastPolicy.BonusPercent() or 0)/100
+    return total * multiplier, common * multiplier
 end
 
 function ns.DisenchantResults.AddTooltip(item, tooltip)
     if not ns.IsEnabled() then return end
     tooltip = tooltip or GameTooltip
+    local modifier = ns.App.db.tooltipModifier
+    if modifier == "shift" and not IsShiftKeyDown() or modifier == "ctrl" and not IsControlKeyDown() then return end
     if ns.App.db.hideDisenchantMaterials and ns.App.db.hideDisenchantValue then return end
-    local results = ns.DisenchantResults.Get(item)
+    local compare = ns.App.db.showSalvagerValue and IsForever() and not ns.App.db.hideDisenchantValue
+    local profile
+    if compare then profile = false end
+    local results = ns.DisenchantResults.Get(item, profile)
+    local boostedResults = compare and ns.DisenchantResults.Get(item, true)
     if tooltip.foreverToolsDisenchantryResults then return end
-    if not results then
+    if not results and not boostedResults then
         if ns.ForecastPolicy and ns.ForecastPolicy.IsUnverified(item) then
             tooltip.foreverToolsDisenchantryResults=true
             tooltip:AddLine(GetLocale()=="ruRU" and "Распыление: данные нового синего предмета Forever не подтверждены." or "Disenchant: this new Forever rare has no verified yield data.",1,0.65,0.2,true)
@@ -218,6 +236,7 @@ function ns.DisenchantResults.AddTooltip(item, tooltip)
         end
         return
     end
+    results = results or {}
     local db = ns.App.db
     if db.hideDisenchantMaterials and db.hideDisenchantValue then return end
     tooltip.foreverToolsDisenchantryResults = true
@@ -229,7 +248,10 @@ function ns.DisenchantResults.AddTooltip(item, tooltip)
         end
     end
     if not db.hideDisenchantValue then
-        local expected = ns.DisenchantResults.ExpectedValue(item)
+        local expected
+        if compare then
+            if #results > 0 then expected = valueOf(results) end
+        else expected = ns.DisenchantResults.ExpectedValue(item) end
         local value = expected and ns.Prices.FormatMoney(expected) or L.DE_UNKNOWN
         local r,g,b=0.75,0.75,0.75
         if expected and item.link then
@@ -246,9 +268,19 @@ function ns.DisenchantResults.AddTooltip(item, tooltip)
         end
         tooltip:AddLine(" ")
         tooltip:AddDoubleLine(results.approximate and not results.foreverCraftEstimate and L.DE_BASELINE_VALUE or L.DE_EXPECTED_VALUE or "Expected disenchant value", value, r,g,b, r,g,b)
+        if compare then
+            -- Estimate from the same baseline until the boosted sample is large enough.
+            local boostedValue
+            if boostedResults and boostedResults.empirical then
+                boostedValue = valueOf(boostedResults)
+            elseif #results > 0 then
+                boostedValue = valueOf(results, true)
+            end
+            tooltip:AddDoubleLine(L.DE_SALVAGER_VALUE, boostedValue and ns.Prices.FormatMoney(boostedValue) or L.DE_UNKNOWN, 0.6,0.85,1, 1,0.82,0)
+        end
         if results.empirical then
             tooltip:AddLine((GetLocale()=="ruRU" and "По вашим распылениям: " or "Based on your disenchants: ") .. results.samples .. (GetLocale()=="ruRU" and ". Наблюдаемые частоты, не гарантии." or ". Observed frequencies, not guarantees."),1,0.75,0.2,true)
-        elseif ns.ForecastPolicy and ns.ForecastPolicy.SalvagerActive() then
+        elseif not compare and ns.ForecastPolicy and ns.ForecastPolicy.SalvagerActive() then
             local bonus=ns.ForecastPolicy.BonusPercent()
             tooltip:AddLine((GetLocale()=="ruRU" and "Arcane Salvager: оценка с пользовательским бонусом +" or "Arcane Salvager: user-estimated bonus +") .. bonus .. "%",1,0.75,0.2,true)
         end
@@ -259,6 +291,26 @@ end
 
 function ns.DisenchantResults.InstallTooltipHooks()
     local watched = setmetatable({}, {__mode = "k"})
+    local listener = CreateFrame("Frame")
+    listener:RegisterEvent("MODIFIER_STATE_CHANGED")
+    listener:SetScript("OnEvent", function(_, _, key)
+        local modifier = ns.App.db.tooltipModifier
+        if not key or not ((modifier == "shift" and key:find("SHIFT",1,true)) or
+            (modifier == "ctrl" and key:find("CTRL",1,true))) then return end
+        for tooltip in pairs(watched) do
+            if tooltip:IsShown() and tooltip.GetItem then
+                local _, link = tooltip:GetItem()
+                if not (issecretvalue and issecretvalue(link)) and link then
+                    local owner = tooltip:GetOwner()
+                    local enter = owner and owner.GetScript and owner:GetScript("OnEnter")
+                    if tooltip.RefreshData and tooltip.GetTooltipData and tooltip:GetTooltipData() then
+                        tooltip:RefreshData()
+                    elseif enter then enter(owner)
+                    else tooltip:SetHyperlink(link) end
+                end
+            end
+        end
+    end)
     local function enhance(tooltip, data, explicitRef)
         if not ns.IsEnabled() then return end
         if not tooltip or (tooltip.GetName and tooltip:GetName() == "ForeverToolsDisenchantry_ScanTooltip") then return end

@@ -44,6 +44,18 @@ function CreateFrame(...)
     local f=create(...)
     function f:UnregisterAllEvents() self.events={} end
     function f:Hide() self.shown=false end
+    function f:Show() self:SetShown(true) end
+    function f:SetAttribute(key,value) self.attributes=self.attributes or {};self.attributes[key]=value end
+    function f:GetAttribute(key) return self.attributes and self.attributes[key] end
+    function f:SetPushedTexture() end
+    function f:GetNormalTexture() return nil end
+    function f:GetPushedTexture() return nil end
+    function f:GetHighlightTexture() return nil end
+    function f:SetWordWrap() end
+    function f:SetParent(parent) self.parent=parent end
+    function f:SetFrameLevel(level) self.frameLevel=level end
+    function f:GetFrameLevel() return self.frameLevel or 1 end
+    function f:GetStringWidth() return #(self.text or '')*8 end
     return f
 end
 '''
@@ -170,11 +182,11 @@ class AttuneTest(unittest.TestCase):
             assert(nextFrame.shown and #nextFrame.entries>0)
             assert(FTAttuneNextFrame==nil and AttuneNextFrame==nil)
             local toon=ForeverToolsAttuneDB.toons['Tester Forever']
-            assert(toon.done['20-20']==1 and not toon.done['20-45'])
-            app:QUEST_TURNED_IN('QUEST_TURNED_IN',7848)
+            assert(toon.done['50-10']==1 and not toon.done['50-65'])
+            app:QUEST_TURNED_IN('QUEST_TURNED_IN',7761)
             RunTimers()
-            assert(toon.done['20-45']==1)
-            assert(toon.attuned['20']==100)
+            assert(toon.done['50-65']==1)
+            assert(toon.attuned['50']==100)
             assert(app.events.QUEST_TURNED_IN)
             for _,frame in ipairs(env.frames) do assert(not frame.events.COMBAT_LOG_EVENT_UNFILTERED) end
             app:BAG_UPDATE('BAG_UPDATE')
@@ -186,7 +198,7 @@ class AttuneTest(unittest.TestCase):
             namespace:SetEnabled('attune',true)
             app:BAG_UPDATE('BAG_UPDATE')
             RunTimers()
-            assert(app.enabled and not module.failed and toon.attuned['20']==100)
+            assert(app.enabled and not module.failed and toon.attuned['50']==100)
             assert(nextFrame.shown and app.events.PLAYER_REGEN_ENABLED and app.events.CRITERIA_UPDATE)
             assert(Attune_DB==nil and attunelocal_panelDirty==nil and guildName==nil)
         ''')

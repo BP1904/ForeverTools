@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def build():
+    from import_gathering_nodes import build as build_gathering_nodes
+    build_gathering_nodes()
     updater = ROOT / 'ForeverTools/Updater/Update-ForeverTools.ps1'
     updater.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / 'tools/Update-ForeverTools.ps1', updater)

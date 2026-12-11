@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -70,6 +70,11 @@ function Diagnostics.Collect()
     add(L.DIAG_MARKET, not App.db or not App.db.priceWarnEnabled or #providers > 0,
         (#providers > 0 and table.concat(providers, ", ") or L.DIAG_NO_SOURCE) .. "; "
         .. string.format(L.DIAG_THRESHOLD, state(App.db and App.db.priceThresholdGold)))
+    if ns.AuctionScan and ns.AuctionScan.Diagnostic then
+        local scan=ns.AuctionScan
+        local failed=scan.state=="failed" or scan.state=="timeout" or scan.state=="stalled" or scan.state=="interrupted"
+        add("AH scanner", not failed, scan.Diagnostic())
+    end
     local modes = App.AvailableProfessions()
     add(L.DIAG_PROFESSIONS, #modes > 0)
     for _, mode in ipairs(modes) do add(string.format(L.DIAG_SPELL, App.GetModeName(mode)), mode.spellName() ~= nil) end

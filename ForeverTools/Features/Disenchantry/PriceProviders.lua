@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -49,7 +49,7 @@ adapters.tsm = {
         return TSM_API and type(TSM_API.ToItemString) == "function" and type(TSM_API.GetCustomPriceValue) == "function"
     end,
     quote=function(reference)
-        local token = TSM_API.ToItemString(reference)
+        local token = TSM_API.ToItemString(type(reference) == "number" and ("item:" .. reference) or reference)
         if token then return TSM_API.GetCustomPriceValue("DBMarket", token) end
     end,
 }
@@ -105,7 +105,11 @@ function Market.Query(reference, channel)
     book[reference] = quote.value and quote or nil
     return quote.value, quote.source, quote.label
 end
-function Market.GetValue(link) return Market.Query(link) end
+function Market.GetValue(link)
+    local source = ns.App and ns.App.db and ns.App.db.marketSource
+    if source == "tsm" or source == "auctionator" then return Market.Query(link, source) end
+    return Market.Query(link)
+end
 function Market.GetAuctionatorValue(id)
     if type(id) == "number" then return Market.Query(id, "auctionator") end
 end

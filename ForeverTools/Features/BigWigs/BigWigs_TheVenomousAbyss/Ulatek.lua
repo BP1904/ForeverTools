@@ -986,7 +986,7 @@ do
 	local sawMalice = false
 
 	local function isWardenInRange(unit)
-		if mod:UnitLevel(unit) ~= 92 then  -- Doomscale Warden only
+		if mod:UnitLevel(unit) ~= 92 then -- Doomscale Warden only
 			return false
 		end
 		if unit == "target" or unit == "focus" then -- Always assume this is on your side.
@@ -1571,7 +1571,7 @@ function mod:VirulentSpit(duration, count)
 		key = 1302982,
 		delay = delay,
 		count = count,
-		onFinishedDelayed = function(this)
+		[delay and "onFinishedDelayed" or "onFinished"] = function(this)
 			self:Message(1302982, "yellow", barText)
 			self:PlaySound(1302982, "alarm")
 			if this.count == 1 or this.count == 3 then

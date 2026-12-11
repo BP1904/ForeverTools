@@ -115,6 +115,271 @@ end
 
 
 class PaladinTest(unittest.TestCase):
+    def test_buffcheck_blessing_memory_only_reports_own_living_confirmed_recipient(self):
+        self.battleground()
+        self.lua.execute('''
+            assert(not P:RememberedPlayerBlessing())
+            Fire('UNIT_SPELLCAST_SENT','player','Ben Forever','other',19740)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','other',19740)
+            assert(not P:RememberedPlayerBlessing())
+            Fire('UNIT_SPELLCAST_SENT','player',P.player,'self',20217)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','self',20217)
+            local buff=P:RememberedPlayerBlessing()
+            assert(buff.name=='Spell20217' and buff.expirationTime==3600 and buff.estimated)
+            units.player.dead=true
+            assert(not P:RememberedPlayerBlessing())
+            units.player.dead=false
+            assert(not P:RememberedPlayerBlessing())
+        ''')
+
+    def test_active_native_aura_is_displayed_without_assignment(self):
+        self.lua.execute('''
+            own.aura=0
+            GetNumShapeshiftForms=function() return 2 end
+            GetShapeshiftFormInfo=function(i) return 100,i==1,true,i==1 and 10293 or 7294 end
+            auras.player='error'
+            Fire('PLAYER_LOGIN')
+            local b=P.bar.aura
+            assert(own.aura==0 and b.displayAuraName=='Spell10293')
+            assert(b:GetAttribute('spell1')=='Spell10293')
+            assert(b.time.text=='|cff55ee88∞|r' and b.background.color[2]==0.55)
+            P:ToggleWindow(); ClickPaladinToggle(P.gridOptions)
+            assert(P.auraButton.text=='Spell10293 |cff55ee88aktiv|r')
+            assert(P.assignedAura.text=='Aura-Zuweisung: aus')
+        ''')
+
+    def test_native_aura_switch_and_off_are_reflected_without_changing_assignment(self):
+        self.lua.execute('''
+            own.aura=0; active=1
+            GetNumShapeshiftForms=function() return 2 end
+            GetShapeshiftFormInfo=function(i) return 100,active==i,true,i==1 and 465 or 7294 end
+            Fire('PLAYER_LOGIN')
+            active=2; Fire('UPDATE_SHAPESHIFT_FORM')
+            assert(P.bar.aura.displayAuraName=='Spell7294' and own.aura==0)
+            assert(P.bar.aura:GetAttribute('spell1')=='Spell7294')
+            active=0; Fire('UPDATE_SHAPESHIFT_FORM')
+            assert(P.bar.aura.time.text=='aus' and not P.bar.aura:GetAttribute('type1'))
+        ''')
+
+    def test_assigned_aura_compares_rank_family_against_native_active_aura(self):
+        self.lua.execute('''
+            known[10293]=true; P:ScanSpells(); own.aura=1
+            activeID=27149
+            GetNumShapeshiftForms=function() return 1 end
+            GetShapeshiftFormInfo=function() return 100,true,true,activeID end
+            Fire('PLAYER_LOGIN')
+            assert(P.bar.aura.displayAuraName=='Spell10293')
+            assert(P.bar.aura.background.color[2]==0.55)
+            activeID=7294; Fire('UPDATE_SHAPESHIFT_FORM')
+            assert(own.aura==1 and P.bar.aura:GetAttribute('spell1')=='Spell10293')
+            assert(P.bar.aura.time.text=='|cffff6666--|r' and P.bar.aura.background.color[1]==0.8)
+        ''')
+
+    def test_native_aura_display_updates_in_combat_without_protected_mutation(self):
+        self.lua.execute('''
+            own.aura=0; active=1
+            GetNumShapeshiftForms=function() return 2 end
+            GetShapeshiftFormInfo=function(i) return 100,active==i,true,i==1 and 465 or 7294 end
+            Fire('PLAYER_LOGIN'); local spell=P.bar.aura:GetAttribute('spell1')
+            combat=true; active=2; Fire('UPDATE_SHAPESHIFT_FORM')
+            assert(P.bar.aura.displayAuraName=='Spell7294' and P.bar.aura.background.color[2]==0.55)
+            assert(P.bar.aura:GetAttribute('spell1')==spell)
+            combat=false; Fire('PLAYER_REGEN_ENABLED')
+            assert(P.bar.aura:GetAttribute('spell1')=='Spell7294')
+        ''')
+
+    def test_unassigned_aura_has_scan_fallback_and_hidden_native_state_stays_unknown(self):
+        self.lua.execute('''
+            own.aura=0
+            auras.player={{name='Spell465',expirationTime=0}}
+            Fire('PLAYER_LOGIN')
+            assert(P.bar.aura.displayAuraName=='Spell465' and P.bar.aura.background.color[2]==0.55)
+            GetNumShapeshiftForms=function() return 1 end
+            GetShapeshiftFormInfo=function() return 100,secret,true,465 end
+            auras.player='error'; P.auraCache={}; Fire('UNIT_AURA','player')
+            assert(P.bar.aura.time.text=='?' and P.bar.aura.background.color[2]==0.2)
+        ''')
+
+    def battleground(self):
+        self.raid()
+        self.lua.execute('''
+            IsInInstance=function() return true,'pvp' end
+            for unit in pairs(units) do auras[unit]='error' end
+            Fire('PLAYER_LOGIN')
+        ''')
+
+    def test_battleground_remembers_only_confirmed_blessing_and_marks_estimate(self):
+        self.battleground()
+        self.lua.execute('''
+            local row=P.byName[P.player]
+            Fire('UNIT_SPELLCAST_SENT','player',P.player,'cast1',20217)
+            assert(P:BuffRemaining(row,3)==nil)
+            combat=true
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','cast1',20217)
+            assert(P:BuffRemaining(row,3)==3600 and P:IsEstimated(row,3))
+            assert(P.bar.classes[5].estimated and P.bar.classes[5].time.text:find('~',1,true))
+            now=60; assert(P:BuffRemaining(row,3)==3540)
+            now=3601; assert(P:BuffRemaining(row,3)==nil)
+            assert(not P:IsEstimated(row,3))
+        ''')
+
+    def test_failed_and_unmatched_casts_do_not_create_buff_timers(self):
+        self.battleground()
+        self.lua.execute('''
+            local row=P.byName[P.player]
+            Fire('UNIT_SPELLCAST_SENT','player',P.player,'failed',20217)
+            Fire('UNIT_SPELLCAST_FAILED','player','failed',20217)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','failed',20217)
+            assert(P:BuffRemaining(row,3)==nil)
+            Fire('UNIT_SPELLCAST_SENT','player',P.player,'cast1',20217)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','cast2',20217)
+            assert(P:BuffRemaining(row,3)==nil)
+            Fire('UNIT_SPELLCAST_SENT','player',secret,secret,secret)
+            Fire('UNIT_SPELLCAST_SUCCEEDED',secret,secret,secret)
+            assert(not next(P.castMemory))
+        ''')
+
+    def test_battleground_button_target_handles_hidden_sent_target_without_protected_changes(self):
+        self.battleground()
+        self.lua.execute('''
+            local button=P.bar.classes[1].players[1]
+            local row=button.member
+            combat=true
+            button.hooks.PreClick(button,'RightButton')
+            Fire('UNIT_SPELLCAST_SENT','player',secret,'cast1',19740)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','cast1',19740)
+            assert(P:BuffRemaining(row,2)==3600)
+            assert(P:BuffRemaining(P.byName[P.player],3)==nil)
+        ''')
+
+    def test_battleground_seal_replacement_fury_death_and_live_correction(self):
+        self.battleground()
+        self.lua.execute('''
+            local row=P.byName[P.player]
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','seal1',20165)
+            assert(P:Remaining(row,'Spell20165')==30)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','seal2',20166)
+            assert(P:Remaining(row,'Spell20165')==nil and P:Remaining(row,'Spell20166')==30)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','fury',25780)
+            assert(P:Remaining(row,'Spell25780')==1800)
+            Fire('UNIT_SPELLCAST_SENT','player',P.player,'bless',20217)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','bless',20217)
+            units.player.dead=true; Fire('PLAYER_DEAD')
+            units.player.dead=false
+            assert(P:Remaining(row,'Spell25780')==nil and P:BuffRemaining(row,3)==nil)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','fury2',25780)
+            IsInInstance=function() return false,'none' end
+            now=2; auras.player={}
+            assert(P:Remaining(row,'Spell25780')==0)
+            assert(not next(P.castMemory))
+        ''')
+
+    def test_restricted_empty_list_preserves_confirmed_cast_and_never_invents_group_recipients(self):
+        self.battleground()
+        self.lua.execute('''
+            local row=P.byName[P.player]
+            Fire('UNIT_SPELLCAST_SENT','player',P.player,'greater',25898)
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','greater',25898)
+            now=2; auras.player={}
+            assert(P:BuffRemaining(row,3)==3598)
+            assert(P:BuffRemaining(P.byName['Dora Forever'],3)==nil)
+            auras.player={{name='Spell25898',expirationTime=500}}
+            assert(P:BuffRemaining(row,3)==498 and not P:IsEstimated(row,3))
+        ''')
+
+    def test_cast_target_first_name_must_be_unique_and_unit_slot_must_match(self):
+        self.battleground()
+        self.lua.execute('''
+            assert(P:CastTarget('Anna')==P.byName[P.player])
+            units.raid4.name='Anna Other'; P:Roster()
+            assert(P:CastTarget('Anna')==nil)
+            Fire('UNIT_SPELLCAST_SENT','player','Ben Forever','cast1',19740)
+            units.raid2.guid='replacement'
+            Fire('UNIT_SPELLCAST_SUCCEEDED','player','cast1',19740)
+            assert(not next(P.castMemory))
+        ''')
+
+    def raid(self):
+        self.lua.execute('''
+            for i,u in ipairs({'player','party1','party2','party3'}) do units['raid'..i]=units[u] end
+            IsInRaid=function() return true end
+            Fire('GROUP_ROSTER_UPDATE')
+        ''')
+
+    def test_raid_uses_player_alias_for_own_aura_and_raid_channel(self):
+        self.raid()
+        self.lua.execute('''
+            local ownRow=P.byName[P.player]
+            assert(#P.roster==4 and #P.paladins==2)
+            assert(ownRow.unit=='player' and P.byUnit.raid1==ownRow and P.byUnit.player==ownRow)
+            auras.raid1='error'; auras.player={{name='Spell20217',expirationTime=600}}
+            assert(P:BuffRemaining(ownRow,3)==600)
+            P.outbox={}; P:Send('REQ'); Advance(1)
+            assert(sent[#sent].channel=='RAID')
+        ''')
+
+    def test_raid_targeted_blessing_query_when_aura_list_is_restricted(self):
+        self.raid()
+        self.lua.execute('''
+            auras.raid3='error'
+            C_UnitAuras.GetAuraDataBySpellName=function(unit,name,filter)
+                assert(filter=='HELPFUL')
+                if unit=='raid3' and name=='Spell19742' then return {expirationTime=900} end
+            end
+            local row=P.byName['Cara Forever']
+            assert(P:BuffRemaining(row,1)==900)
+            P:UpdateTimers(); assert(P.bar.classes[7].state=='good')
+            C_UnitAuras.GetAuraDataBySpellName=function() return secret end
+            now=100; assert(P:BuffRemaining(row,1)==800)
+            P.auraCache={}; assert(P:BuffRemaining(row,1)==nil)
+        ''')
+
+    def test_raid_hidden_slot_does_not_hide_later_readable_blessing(self):
+        self.raid()
+        self.lua.execute('''
+            auras.raid3={secret,{name='Spell19742',expirationTime=700}}
+            assert(P:BuffRemaining(P.byName['Cara Forever'],1)==700)
+        ''')
+
+    def test_raid_legacy_adapter_can_supply_readable_buff(self):
+        self.raid()
+        self.lua.execute('''
+            auras.raid3='error'
+            UnitBuff=function(unit,index)
+                if unit=='raid3' and index==1 then return 'Spell19742',nil,nil,nil,3600,800 end
+            end
+            local row=P.byName['Cara Forever']
+            assert(P:BuffRemaining(row,1)==800)
+            UnitBuff=function() return secret,nil,nil,nil,3600,secret end
+            P.auraCache={}; assert(P:BuffRemaining(row,1)==nil)
+        ''')
+
+    def test_full_raid_keeps_all_forty_members_and_combat_bindings(self):
+        self.lua.execute('''
+            units.raid1=units.player
+            for i=2,40 do
+                units['raid'..i]={name='Raider '..i,class='WARRIOR',guid='r'..i,role='DAMAGER'}
+            end
+            IsInRaid=function() return true end
+            GetNumGroupMembers=function() return 40 end
+            Fire('GROUP_ROSTER_UPDATE')
+            assert(#P.roster==40 and #P.bar.classes[1].players==39)
+            local member=P.bar.classes[1].players[39]
+            assert(member.member and member:GetAttribute('macrotext1'))
+            local target=member:GetAttribute('unit')
+            combat=true; Fire('GROUP_ROSTER_UPDATE'); P:UpdateTimers()
+            assert(member:GetAttribute('unit')==target)
+            combat=false; Fire('PLAYER_REGEN_ENABLED')
+            assert(#P.roster==40)
+        ''')
+
+    def test_legacy_only_aura_scan_recognizes_readable_absence(self):
+        self.lua.execute('''
+            C_UnitAuras=nil
+            UnitBuff=function() return nil end
+            assert(P:BuffRemaining(P.byName['Cara Forever'],1)==0)
+        ''')
+
     def test_first_combat_click_opens_prepared_windows_and_keeps_cast_attributes(self):
         self.lua.execute('''
             Fire('PLAYER_LOGIN')
@@ -334,6 +599,43 @@ class PaladinTest(unittest.TestCase):
             Receive('ASSIGN Anna Forever 1 1','outsider'); assert(own.classes[1]==3)
             Receive('ASSIGN Anna Forever 1 1','Dora Forever-Realm'); assert(own.classes[1]==1)
             P.settings.sync=false; Receive('ASSIGN Anna Forever 1 3'); assert(own.classes[1]==1)
+        ''')
+
+    def test_forever_chat_sender_uses_first_name_and_assignments_keep_full_names(self):
+        self.lua.execute('''
+            UnitName=function(u) return units[u] and units[u].name:match('^(%S+)') end
+            local function Receive(m,s) Fire('CHAT_MSG_ADDON','PLPWR',m,'PARTY',s or 'Dora-Realm') end
+            Receive('SELF 101010nnnnnn@123nnnnnn')
+            local remote=P:Profile('Dora Forever')
+            assert(P.capabilities['Dora Forever'][1] and remote.classes[1]==1 and remote.classes[3]==3)
+            Receive('ASELF 1010nnnnnnnnnnnn@2')
+            assert(remote.aura==2 and P.auraCapabilities['Dora Forever'][2])
+            Receive('FREEASSIGN YES | SYMCOUNT 0 | COOLDOWNS n n n n')
+            assert(P.freeassign['Dora Forever'])
+            Receive('ASSIGN Dora 1 2'); assert(remote.classes[1]==2)
+            Receive('PASSIGN Dora_Forever@321nnnnnn'); assert(remote.classes[1]==3)
+            Receive('MASSIGN Dora-Realm 1'); assert(remote.classes[9]==1)
+            Receive('NASSIGN Dora_Forever 7 Cara_Forever 2')
+            assert(remote.players['Cara Forever']==2)
+            Receive('AASSIGN Dora 1'); assert(remote.aura==1)
+            Receive('FREEASSIGN NO | SYMCOUNT 0 | COOLDOWNS n n n n')
+            assert(not P.freeassign['Dora Forever'])
+            Receive('ASSIGN Anna 1 3'); assert(own.classes[1]~=3)
+            Receive('SELF 101010nnnnnn@333nnnnnn','outsider')
+            assert(remote.classes[1]==1)
+            P:ToggleWindow(); P:Refresh()
+            assert(P.gridRows[2].ready.text=='|cff55ee88Bereit|r')
+        ''')
+
+    def test_ambiguous_first_name_is_rejected(self):
+        self.lua.execute('''
+            units.party2.name='Dora Other'
+            UnitName=function(u) return units[u] and units[u].name:match('^(%S+)') end
+            P:Roster()
+            P:Receive('PLPWR','SELF 101010nnnnnn@123nnnnnn','PARTY','Dora-Realm')
+            assert(not P.capabilities['Dora Forever'])
+            P:Receive('PLPWR','SELF 101010nnnnnn@123nnnnnn','PARTY','Dora Forever-Realm')
+            assert(P.capabilities['Dora Forever'][1])
         ''')
 
     def test_sync_throttling_broadcast_and_disabling_queue(self):

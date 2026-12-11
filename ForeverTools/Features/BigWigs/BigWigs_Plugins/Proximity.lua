@@ -1,6 +1,3 @@
--- Local adaptation; see ../NOTICE.txt.
-local _, FT = ...
-local function Component(...)
 -------------------------------------------------------------------------------
 -- Module Declaration
 --
@@ -813,7 +810,7 @@ end
 --			reset = {
 --				type = "execute",
 --				name = L.resetAll,
---				desc = L.resetProximityDesc,
+--				desc = L.resetAllDesc:format(L.proximity_name),
 --				func = function()
 --					plugin.db:ResetProfile()
 --				end,
@@ -986,6 +983,3 @@ end
 
 BigWigsAPI.RegisterSlashCommand("/proximity", slash)
 BigWigsAPI.RegisterSlashCommand("/range", slash)
-
-end
-FT.embedded.BigWigs:Add("BigWigs_Plugins", Component, "BigWigs_Plugins/Proximity.lua")

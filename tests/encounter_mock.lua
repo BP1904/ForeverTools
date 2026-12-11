@@ -33,7 +33,8 @@ function GetInstanceInfo() return 'Test', 'none', 1, '', 5, 0, false, 0 end
 function Ambiguate(name) return name end
 function strsplit(sep, str)
     local result={}
-    for item in (str..sep):gmatch('(.-)'..sep) do result[#result+1]=item end
+    local pattern=sep:gsub('(%W)','%%%1')
+    for item in (str..sep:sub(1,1)):gmatch('(.-)['..pattern..']') do result[#result+1]=item end
     return unpack(result)
 end
 function string:trim() return self:match('^%s*(.-)%s*$') end
@@ -57,6 +58,8 @@ C_NamePlate=API()
 C_RestrictedActions=API()
 C_StringUtil=API()
 C_StringUtil.CreateSecondsFormatter=API
+C_StringUtil.CreateNumericRuleFormatter=API
+C_CurveUtil={CreateColorCurve=API}
 C_DurationUtil={CreateDurationTextBinding=API,CreateDuration=API}
 C_UIWidgetManager=API(); C_QuestLog=API(); C_ChallengeMode=API(); C_EncounterJournal=API()
 C_TooltipInfo=API(); C_Container=API(); C_TradeSkillUI=API(); C_UnitAuras=API()
@@ -101,6 +104,7 @@ function CreateFrame(kind,name,...)
     return f
 end
 TimerTracker=CreateFrame('Frame')
+RolePollPopup=CreateFrame('Frame')
 UIParent=CreateFrame('Frame','UIParent')
 ItemRefTooltip=CreateFrame('GameTooltip')
 RaidWarningFrame=CreateFrame('Frame')
@@ -129,3 +133,4 @@ setmetatable(libs,{__index=function(t,k)
     rawset(t,k,lib); return lib
 end})
 LibStub=setmetatable({GetLibrary=function(_,name) return libs[name] end},{__call=function(_,name) return libs[name] end})
+C_Reputation = {GetFactionDataByID=function() return nil end}

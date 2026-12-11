@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -19,8 +19,7 @@ function Stats.Prepare(item)
     local getInfo = C_Item and C_Item.GetItemInfo or GetItemInfo
     local vendor = item and select(11, getInfo(item.link))
     local quality = item and select(3, getInfo(item.link))
-    local id = item and tonumber(item.link:match("item:(%d+)"))
-    local ah = id and ns.Prices.GetAuctionatorValue(id)
+    local ah = item and ns.Prices.GetValue(item.link)
     target = item and {vendor = vendor, ah = ah, link = item.link, quality = quality, expires = GetTime() + 10} or nil
     if target and ns.ForecastPolicy then
         local _,_,q,level,_,_,_,_,_,_,_,class=getInfo(item.link)
@@ -40,7 +39,7 @@ function Stats.Refresh()
     local getInfo = C_Item and C_Item.GetItemInfo or GetItemInfo
     for id, count in pairs(data.materials) do
         local name, link, quality = getInfo(id)
-        local price = ns.Prices.GetAuctionatorValue(id)
+        local price = ns.Prices.GetValue(id)
         if price then value = value + price * count else missing = true end
         rows[#rows + 1] = {id = id, name = name or ("#" .. id), link = link or ("item:" .. id), quality = quality, count = count, price = price}
     end
@@ -57,7 +56,8 @@ function Stats.Refresh()
     end
     window.summary:SetText(string.format(L.STATS_OVERVIEW, data.count, money(data.vendor), data.maxLink or L.UNKNOWN or "—")
         .. "\n" .. L.STATS_QUALITY .. " " .. table.concat(qualities, "   "))
-    window.itemValue:SetText(money(itemValue))
+    local pricedCount = math.max(0, data.count - (data.unknownAH or 0))
+    window.itemValue:SetText(string.format("%s  (%d/%d)", money(itemValue), pricedCount, data.count))
     window.materialValue:SetText(money(value))
     local profit = value - (db.useVendor and data.vendor or itemValue)
     local incomplete = missing
@@ -234,6 +234,7 @@ function Stats.OnEvent(event, ...)
             pending.forecastItem=item.forecastItem
             pending.boosted=item.boosted
         end
+        pending.addonCast = item and true or false
         local vendor = item and item.vendor
         for _, data in ipairs({session, db.total}) do
             data.count = data.count + 1
@@ -257,23 +258,38 @@ function Stats.OnEvent(event, ...)
         if pending.closed then pending = nil; return end
         -- LOOT_READY and LOOT_OPENED both fire: read the window once, and sum
         -- quantities so a material split across several slots counts fully.
-        if pending.open then return end
-        local slots = GetNumLootItems()
-        if slots == 0 then return end
-        local candidates = {}
-        for slot = 1, slots do
-            local link = GetLootSlotLink(slot)
-            local id = link and tonumber(link:match("item:(%d+)"))
-            local quantity = select(3, GetLootSlotInfo(slot))
-            -- A partial loot snapshot must never become an observed distribution.
-            -- Leave it retryable when LOOT_OPENED follows LOOT_READY.
-            if not id or not quantity or quantity <= 0 then return end
-            candidates[id] = (candidates[id] or 0) + quantity
+        if not pending.open then
+            local slots = GetNumLootItems()
+            if slots == 0 then return end
+            local candidates = {}
+            for slot = 1, slots do
+                local link = GetLootSlotLink(slot)
+                local id = link and tonumber(link:match("item:(%d+)"))
+                local quantity = select(3, GetLootSlotInfo(slot))
+                -- A partial loot snapshot must never become an observed distribution.
+                -- Leave it retryable when LOOT_OPENED follows LOOT_READY.
+                if not id or not quantity or quantity <= 0 then return end
+                candidates[id] = (candidates[id] or 0) + quantity
+            end
+            pending.open = true
+            pending.candidates = candidates
+            if pending.forecastItem and ns.ForecastPolicy then
+                ns.ForecastPolicy.Record(pending.forecastItem,pending.candidates,pending.boosted)
+            end
         end
-        pending.open = true
-        pending.candidates = candidates
-        if pending.forecastItem and ns.ForecastPolicy then
-            ns.ForecastPolicy.Record(pending.forecastItem,pending.candidates,pending.boosted)
+        if event == "LOOT_OPENED" and pending.addonCast and ns.App.db.autoLootDisenchant and not pending.lootAttempted then
+            pending.lootAttempted = true
+            local autoLoot = ...
+            if autoLoot == nil and GetCVarBool then autoLoot = GetCVarBool("autoLootDefault") end
+            if not autoLoot and type(LootSlot) == "function" then
+                local materials = {}
+                for _, id in ipairs(ns.ForecastPolicy.MaterialIDs()) do materials[id] = true end
+                for slot = GetNumLootItems(), 1, -1 do
+                    local link = GetLootSlotLink(slot)
+                    local id = link and tonumber(link:match("item:(%d+)"))
+                    if materials[id] and pending and pending.candidates[id] then LootSlot(slot) end
+                end
+            end
         end
     elseif event == "LOOT_CLOSED" then
         if pending then pending.closed = true; pending.expires = GetTime() + 2 end

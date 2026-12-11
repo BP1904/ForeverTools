@@ -120,6 +120,78 @@ end
 
 
 class DisenchantryTest(unittest.TestCase):
+    def test_native_auction_template_registering_its_tab_does_not_self_anchor(self):
+        lua=self.runtime();self.start(lua)
+        lua.execute('''
+            C_AuctionHouse={}
+            local create=CreateFrame
+            function CreateFrame(kind,name,parent,template)
+                local f=create(kind,name,parent,template)
+                function f:EnableMouseWheel() end
+                function f:SetOrientation() end
+                function f:SetMinMaxValues() end
+                function f:SetValueStep() end
+                function f:SetThumbTexture() end
+                function f:SetObeyStepOnDrag() end
+                function f:SetValue(value) self.value=value end
+                if template=='AuctionHouseFrameDisplayModeTabTemplate' then
+                    parent.Tabs[#parent.Tabs+1]=f
+                    local anchor=f.SetPoint
+                    f.SetPoint=function(self,point,relative,...)
+                        assert(relative~=self,'Cannot anchor to itself')
+                        anchor(self,point,relative,...)
+                    end
+                end
+                return f
+            end
+            AuctionHouseFrame=CreateFrame('Frame')
+            AuctionHouseFrame.Tabs={CreateFrame('Button')}
+            local previous=AuctionHouseFrame.Tabs[1]
+            function AuctionHouseFrame:SetDisplayMode() end
+            function PanelTemplates_TabResize() end
+            function PanelTemplates_DeselectTab() end
+            Fire('AUCTION_HOUSE_SHOW');RunTimers()
+            assert(ns.ftAuctionTab and ns.ftAuctionTab.point[2]==previous)
+        ''')
+
+    def test_auction_repeated_partial_pages_stop_without_discarding_results(self):
+        self.runtime().execute('''
+            C_AuctionHouse={}
+            for _,name in ipairs({'SendBrowseQuery','RequestMoreBrowseResults','SendSearchQuery',
+                'GetNumItemSearchResults','GetItemSearchResultInfo','RequestMoreItemSearchResults'}) do
+                C_AuctionHouse[name]=function() end
+            end
+            function C_AuctionHouse.GetBrowseResults() return {} end
+            function C_AuctionHouse.HasFullBrowseResults() return false end
+            function C_AuctionHouse.HasFullItemSearchResults() return true end
+            local scan=ns.AuctionScan
+            scan.open=true; scan.Start(); scan.Tick()
+            scan.rows={{auctionID=17,profit=100}}
+            for _,t in ipairs({10,20,30}) do
+                now=t; scan.OnEvent('AUCTION_HOUSE_BROWSE_RESULTS_UPDATED'); scan.Tick()
+                assert(scan.running and scan.state=='browse')
+            end
+            now=31; scan.Tick()
+            assert(not scan.running and scan.state=='stalled')
+            assert(#scan.rows==1 and scan.rows[1].auctionID==17)
+            assert(scan.Diagnostic():find('state=stalled',1,true) and #scan.trace<=12)
+        ''')
+
+    def test_auction_failed_request_records_diagnostic_and_releases_scan(self):
+        self.runtime().execute('''
+            C_AuctionHouse={SendBrowseQuery=function() error('server rejected query') end}
+            for _,name in ipairs({'RequestMoreBrowseResults','SendSearchQuery','GetBrowseResults',
+                'HasFullBrowseResults','GetNumItemSearchResults','GetItemSearchResultInfo',
+                'HasFullItemSearchResults','RequestMoreItemSearchResults'}) do
+                C_AuctionHouse[name]=function() end
+            end
+            local scan=ns.AuctionScan
+            scan.open=true; scan.Start(); scan.Tick()
+            assert(not scan.running and not scan.waiting and not scan.pending and not scan.ownQuery)
+            assert(scan.state=='failed' and scan.lastRequest=='SendBrowseQuery')
+            assert(scan.Diagnostic():find('server rejected query',1,true))
+        ''')
+
     def test_updated_forever_wands_and_forecasts(self):
         lua=self.runtime(); self.start(lua)
         lua.execute('''

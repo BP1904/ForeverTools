@@ -3,7 +3,7 @@ local _, FT = ...
 local M = {
     title="GTFO: Gefahrenwarnungen",
     description="Vier Warntöne, Erschöpfung/Atem und eigene Gefahrenzauber. Befehle: /ftgtfo.",
-    defaults={high=true,low=true,fail=true,friendly=true,environment=true,visual=true,classic=true},
+    defaults={high=true,low=true,fail=true,friendly=true,environment=true,visual=true,classic=true,forever=true},
     options={
         {key="high",title="Hoher Schaden: lauter Alarm"},
         {key="low",title="Niedriger Schaden: kurzer Alarm"},
@@ -12,6 +12,7 @@ local M = {
         {key="environment",title="Erschöpfung, Atemnot und lesbare Umweltschäden"},
         {key="visual",title="Zusätzliche Warnmeldung auf dem Bildschirm"},
         {key="classic",title="Classic-Warnliste nutzen (für Forever unbestätigt)"},
+        {key="forever",title="Forever-Warnliste aus GTFO 6.12.4 nutzen"},
     },
 }
 FT:RegisterModule("gtfo",M)
@@ -68,6 +69,10 @@ function M:BuildRules()
     if self.settings.classic then
         for id,rule in pairs(FT.gtfoClassicRules) do if not rule.test then rules[id]=rule end end
     end
+    local ok,_,_,_,buildInterface=pcall(function() return GetBuildInfo() end)
+    if self.settings.forever and ok and not Secret(buildInterface) and buildInterface==16001 then
+        for id,rule in pairs(FT.gtfoForeverRules or {}) do if not rule.test then rules[id]=rule end end
+    end
     for id,level in pairs(self.settings.spells) do
         id=tonumber(id); level=tonumber(level)
         if id and id>0 and id==math.floor(id) and KEYS[level] then rules[id]={sound=level} end
@@ -76,6 +81,14 @@ function M:BuildRules()
 end
 
 function M:Level(rule)
+    if rule.instance or rule.instances then
+        local ok,_,_,_,_,_,_,_,instance=pcall(function() return GetInstanceInfo() end)
+        if not ok or Secret(instance) then return end
+        local matches=rule.instance==instance
+        for _,id in ipairs(rule.instances or {}) do if id==instance then matches=true end end
+        if not matches then return end
+    end
+    if rule.encounter and self.encounter~=rule.encounter then return end
     local level=rule.sound
     if Safe(UnitGroupRolesAssigned,"","player")=="TANK" and rule.tankSound~=nil then level=rule.tankSound end
     if not KEYS[level] or not self.settings[KEYS[level]] then return end
@@ -248,7 +261,7 @@ function M:Initialize()
     local frame=CreateFrame("Frame"); self.frame=frame
     for _,event in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","UNIT_AURA","MIRROR_TIMER_START",
         "MIRROR_TIMER_STOP","PLAYER_REGEN_ENABLED","GROUP_ROSTER_UPDATE","PLAYER_ROLES_ASSIGNED",
-        "ADDON_RESTRICTION_STATE_CHANGED"}) do
+        "ADDON_RESTRICTION_STATE_CHANGED","ENCOUNTER_START","ENCOUNTER_END"}) do
         if event=="UNIT_AURA" and frame.RegisterUnitEvent then
             local ok=pcall(frame.RegisterUnitEvent,frame,event,"player")
             if not ok then pcall(frame.RegisterEvent,frame,event) end
@@ -256,6 +269,13 @@ function M:Initialize()
     end
     if self.combatLogSupported then frame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED") end
     frame:SetScript("OnEvent",function(_,event,...)
+        if event=="PLAYER_ENTERING_WORLD" then self.encounter=nil end
+        if event=="ENCOUNTER_START" or event=="ENCOUNTER_END" then
+            local id=...
+            if Secret(id) then return end
+            self.encounter=event=="ENCOUNTER_START" and id or nil
+            self:RefreshNative(); return
+        end
         if event=="PLAYER_LOGIN" or event=="PLAYER_ENTERING_WORLD" or event=="PLAYER_REGEN_ENABLED"
             or event=="GROUP_ROSTER_UPDATE" or event=="PLAYER_ROLES_ASSIGNED" or event=="ADDON_RESTRICTION_STATE_CHANGED" then
             self:RefreshNative(); return

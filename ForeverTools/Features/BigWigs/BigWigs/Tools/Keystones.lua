@@ -17,8 +17,14 @@ do
 	local fontName = "Noto Sans Medium"
 	do
 		local locale = GetLocale()
-		if locale ~= "enUS" then
-			defaultVoice = ("%s: Default (Female)"):format(locale)
+		if locale ~= "enUS" and locale ~= "enGB" then
+			local voice = ("%s: Default (Female)"):format(locale)
+			if BigWigsAPI:HasCountdown(voice) then
+				defaultVoice = voice
+			else
+				local msg = ("BigWigs: Failed to find default countdown %q for locale %q."):format(voice, locale)
+				geterrorhandler()(msg)
+			end
 			if locale == "koKR" or locale == "zhCN" or locale == "zhTW" then
 				fontName = LibSharedMedia:GetDefault("font")
 			end
@@ -77,6 +83,17 @@ do
 	}
 	db = BigWigsLoader.db:RegisterNamespace("MythicPlus", {profile = defaults, global = globalDefaults})
 
+	local function CopyTable(settingsTable)
+		local copy = {}
+		for key, value in next, settingsTable do
+			if type(value) == "table" then
+				copy[key] = CopyTable(value)
+			else
+				copy[key] = value
+			end
+		end
+		return copy
+	end
 	local function ValidateColor(current, default, alphaLimit)
 		for i = 1, 3 do
 			local n = current[i]
@@ -103,7 +120,11 @@ do
 			if defaultType == "nil" then
 				db.profile[k] = nil
 			elseif type(v) ~= defaultType then
-				db.profile[k] = defaults[k]
+				if defaultType == "table" then
+					db.profile[k] = CopyTable(defaults[k])
+				else
+					db.profile[k] = defaults[k]
+				end
 			end
 		end
 		for k, v in next, db.global do
@@ -121,44 +142,44 @@ do
 		if checkCount ~= db.profile.countBegin then
 			db.profile.countBegin = checkCount
 		end
-		if db.profile.windowHeight < 320 or db.profile.windowHeight > 620 then
+		if db.profile.windowHeight < 320 or db.profile.windowHeight > 620 or math.floor(db.profile.windowHeight+0.5) ~= db.profile.windowHeight then
 			db.profile.windowHeight = defaults.windowHeight
 		end
-		if type(db.profile.viewerPosition[1]) ~= "string" or type(db.profile.viewerPosition[2]) ~= "string"
-		or type(db.profile.viewerPosition[3]) ~= "number" or type(db.profile.viewerPosition[4]) ~= "number"
-		or not BigWigsAPI.IsValidFramePoint(db.profile.viewerPosition[1]) or not BigWigsAPI.IsValidFramePoint(db.profile.viewerPosition[2]) then
-			db.profile.viewerPosition[1] = defaults.viewerPosition[1]
-			db.profile.viewerPosition[2] = defaults.viewerPosition[2]
-			db.profile.viewerPosition[3] = defaults.viewerPosition[3]
-			db.profile.viewerPosition[4] = defaults.viewerPosition[4]
+		local viewerPos = db.profile.viewerPosition
+		if type(viewerPos[1]) ~= "string" or type(viewerPos[2]) ~= "string"
+		or type(viewerPos[3]) ~= "number" or type(viewerPos[4]) ~= "number"
+		or viewerPos[3] < -10000 or viewerPos[3] > 10000
+		or viewerPos[4] < -10000 or viewerPos[4] > 10000
+		or not BigWigsAPI.IsValidFramePoint(viewerPos[1]) or not BigWigsAPI.IsValidFramePoint(viewerPos[2]) then
+			db.profile.viewerPosition = CopyTable(defaults.viewerPosition)
 		else
-			local x = math.floor(db.profile.viewerPosition[3]+0.5)
-			if x ~= db.profile.viewerPosition[3] then
-				db.profile.viewerPosition[3] = x
+			local x = math.floor(viewerPos[3]+0.5)
+			if x ~= viewerPos[3] then
+				viewerPos[3] = x
 			end
-			local y = math.floor(db.profile.viewerPosition[4]+0.5)
-			if y ~= db.profile.viewerPosition[4] then
-				db.profile.viewerPosition[4] = y
+			local y = math.floor(viewerPos[4]+0.5)
+			if y ~= viewerPos[4] then
+				viewerPos[4] = y
 			end
 		end
-		if type(db.profile.instanceKeysPosition[1]) ~= "string" or type(db.profile.instanceKeysPosition[2]) ~= "string"
-		or type(db.profile.instanceKeysPosition[3]) ~= "number" or type(db.profile.instanceKeysPosition[4]) ~= "number"
-		or not BigWigsAPI.IsValidFramePoint(db.profile.instanceKeysPosition[1]) or not BigWigsAPI.IsValidFramePoint(db.profile.instanceKeysPosition[2]) then
-			db.profile.instanceKeysPosition[1] = defaults.instanceKeysPosition[1]
-			db.profile.instanceKeysPosition[2] = defaults.instanceKeysPosition[2]
-			db.profile.instanceKeysPosition[3] = defaults.instanceKeysPosition[3]
-			db.profile.instanceKeysPosition[4] = defaults.instanceKeysPosition[4]
+		local instanceKeysPos = db.profile.instanceKeysPosition
+		if type(instanceKeysPos[1]) ~= "string" or type(instanceKeysPos[2]) ~= "string"
+		or type(instanceKeysPos[3]) ~= "number" or type(instanceKeysPos[4]) ~= "number"
+		or instanceKeysPos[3] < -10000 or instanceKeysPos[3] > 10000
+		or instanceKeysPos[4] < -10000 or instanceKeysPos[4] > 10000
+		or not BigWigsAPI.IsValidFramePoint(instanceKeysPos[1]) or not BigWigsAPI.IsValidFramePoint(instanceKeysPos[2]) then
+			db.profile.instanceKeysPosition = CopyTable(defaults.instanceKeysPosition)
 		else
-			local x = math.floor(db.profile.instanceKeysPosition[3]+0.5)
-			if x ~= db.profile.instanceKeysPosition[3] then
-				db.profile.instanceKeysPosition[3] = x
+			local x = math.floor(instanceKeysPos[3]+0.5)
+			if x ~= instanceKeysPos[3] then
+				instanceKeysPos[3] = x
 			end
-			local y = math.floor(db.profile.instanceKeysPosition[4]+0.5)
-			if y ~= db.profile.instanceKeysPosition[4] then
-				db.profile.instanceKeysPosition[4] = y
+			local y = math.floor(instanceKeysPos[4]+0.5)
+			if y ~= instanceKeysPos[4] then
+				instanceKeysPos[4] = y
 			end
 		end
-		if db.profile.instanceKeysFontSize < 14 or db.profile.instanceKeysFontSize > 200 then
+		if db.profile.instanceKeysFontSize < 14 or db.profile.instanceKeysFontSize > 200 or math.floor(db.profile.instanceKeysFontSize+0.5) ~= db.profile.instanceKeysFontSize then
 			db.profile.instanceKeysFontSize = defaults.instanceKeysFontSize
 		end
 		if db.profile.instanceKeysOutline ~= "NONE" and db.profile.instanceKeysOutline ~= "OUTLINE" and db.profile.instanceKeysOutline ~= "THICKOUTLINE" then
@@ -213,25 +234,16 @@ do
 		if not LibSharedMedia:IsValid("sound", db.profile.countEndSound) then
 			db.profile.countEndSound = defaults.countEndSound
 		end
-		if not LibSharedMedia:IsValid("font", db.profile.instanceKeysFontName) or not BigWigsAPI.IsValidMediaPath(LibSharedMedia:Fetch("font", db.profile.instanceKeysFontName)) then
+		local instanceKeysFontPath = LibSharedMedia:IsValid("font", db.profile.instanceKeysFontName) and LibSharedMedia:Fetch("font", db.profile.instanceKeysFontName)
+		if not instanceKeysFontPath or not BigWigsAPI.IsValidMediaPath(instanceKeysFontPath) then
 			db.profile.instanceKeysFontName = defaults.instanceKeysFontName
 		end
-		if not LibSharedMedia:IsValid("font", db.profile.progressNameplateFontName) or not BigWigsAPI.IsValidMediaPath(LibSharedMedia:Fetch("font", db.profile.progressNameplateFontName)) then
+		local progressNameplateFontPath = LibSharedMedia:IsValid("font", db.profile.progressNameplateFontName) and LibSharedMedia:Fetch("font", db.profile.progressNameplateFontName)
+		if not progressNameplateFontPath or not BigWigsAPI.IsValidMediaPath(progressNameplateFontPath) then
 			db.profile.progressNameplateFontName = defaults.progressNameplateFontName
 		end
 	end
 
-	local function CopyTable(settingsTable)
-		local copy = {}
-		for key, value in next, settingsTable do
-			if type(value) == "table" then
-				copy[key] = CopyTable(value)
-			else
-				copy[key] = value
-			end
-		end
-		return copy
-	end
 	ProfileUtils.ResetInstanceKeys = function()
 		db.profile.instanceKeysPosition = CopyTable(defaults.instanceKeysPosition)
 		db.profile.instanceKeysFontName = defaults.instanceKeysFontName
@@ -244,8 +256,10 @@ do
 		db.profile.instanceKeysOtherDungeonColor = CopyTable(defaults.instanceKeysOtherDungeonColor)
 		db.profile.instanceKeysShowAllPlayers = defaults.instanceKeysShowAllPlayers
 		db.profile.instanceKeysShowDungeonEnd = defaults.instanceKeysShowDungeonEnd
+		db.profile.instanceKeysHideTitle = defaults.instanceKeysHideTitle
 	end
 	ProfileUtils.ResetNameplates = function()
+		db.profile.progressNameplateFormat = defaults.progressNameplateFormat
 		db.profile.progressNameplateTargetOffsetX = defaults.progressNameplateTargetOffsetX
 		db.profile.progressNameplateTargetOffsetY = defaults.progressNameplateTargetOffsetY
 		db.profile.progressNameplateOtherOffsetX = defaults.progressNameplateOtherOffsetX
@@ -260,6 +274,8 @@ do
 		db.profile.progressNameplateTargetAlign = defaults.progressNameplateTargetAlign
 		db.profile.progressNameplateOtherAlign = defaults.progressNameplateOtherAlign
 	end
+
+	ProfileUtils.ValidateMainSettings()
 end
 
 --------------------------------------------------------------------------------
@@ -542,15 +558,12 @@ local WIDTH_NAME, WIDTH_LEVEL, WIDTH_MAP, WIDTH_RATING = 150, 24, 74, 42
 
 local GetMapUIInfo = C_ChallengeMode.GetMapUIInfo
 
-if db.profile.hideFromGuild then
-	LibKeystone.SetGuildHidden(true)
-end
-
 --------------------------------------------------------------------------------
 -- GUI Widgets
 --
 
 local cellsCurrentlyShowing = {}
+local guildCellsCurrentlyShowing = {}
 local cellsAvailable = {}
 local tab1, tab2
 
@@ -586,20 +599,50 @@ mainPanel:SetScript("OnDragStop", function(self)
 	db.profile.viewerPosition[3] = x
 	db.profile.viewerPosition[4] = y
 end)
+mainPanel:SetScript("OnShow", function()
+	C_MythicPlus.RequestMapInfo() -- Force update the run history in case we decide to click the history tab
+end)
+mainPanel:SetScript("OnHide", function(self)
+	if self:IsDragging() or self.isResizing then
+		self.isResizing = false
+		self:StopMovingOrSizing()
+		local point, relPoint = db.profile.viewerPosition[1], db.profile.viewerPosition[2]
+		local x, y = db.profile.viewerPosition[3], db.profile.viewerPosition[4]
+		self:ClearAllPoints()
+		self:SetPoint(point, UIParent, relPoint, x, y)
+		self:SetSize(350, db.profile.windowHeight)
+	end
+end)
 mainPanel:SetResizable(true)
 mainPanel:SetResizeBounds(350, 320, 350, 620)
 do
-	local function OnMouseDown(self)
-		self:GetParent():StartSizing("BOTTOMRIGHT")
-		bwTooltip:Hide()
+	local function OnMouseDown(self, button)
+		if button == "LeftButton" then
+			local parent = self:GetParent()
+			parent.isResizing = true
+			parent:StartSizing("BOTTOMRIGHT")
+			bwTooltip:Hide()
+		end
 	end
-	local function OnMouseUp(self)
-		local parent = self:GetParent()
-		parent:StopMovingOrSizing()
-		local height = parent:GetHeight()
-		height = math.floor(height+0.5)
-		db.profile.windowHeight = height
-		parent:SetHeight(height)
+	local function OnMouseUp(self, button)
+		if button == "LeftButton" then
+			local parent = self:GetParent()
+			if parent.isResizing then
+				parent.isResizing = false
+				parent:StopMovingOrSizing()
+				local height = parent:GetHeight()
+				height = math.floor(height+0.5)
+				db.profile.windowHeight = height
+				parent:SetHeight(height)
+				local point, _, relPoint, x, y = parent:GetPoint()
+				x = math.floor(x+0.5)
+				y = math.floor(y+0.5)
+				db.profile.viewerPosition[1] = point
+				db.profile.viewerPosition[2] = relPoint
+				db.profile.viewerPosition[3] = x
+				db.profile.viewerPosition[4] = y
+			end
+		end
 	end
 
 	local drag = CreateFrame("Frame", nil, mainPanel)
@@ -658,7 +701,6 @@ do
 	local GetPlayerMythicPlusRatingSummary = C_PlayerInfo.GetPlayerMythicPlusRatingSummary
 	local GetRealmName = GetRealmName
 
-	local myKeyLevel, myKeyMap, myRating = 0, 0, 0
 	UpdateMyKeystone = function(self, event, id, isReloadingUi)
 		if event == "PLAYER_ENTERING_WORLD" then
 			if id or isReloadingUi then
@@ -676,9 +718,6 @@ do
 					end
 				end
 			end
-			if BigWigsLoader.UnitLevel("player") ~= GetMaxPlayerLevel() then
-				return
-			end
 		elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and id ~= 3 and id ~= 49 then -- 3 = Gossip (key downgrade NPC), 49 = WeeklyRewards (vault)
 			return
 		end
@@ -692,6 +731,11 @@ do
 			BigWigs3DB.myKeystones = {}
 		end
 
+		if BigWigsLoader.UnitLevel("player") ~= GetMaxPlayerLevel() then
+			return
+		end
+
+		local myKeyLevel, myKeyMap, myRating = 0, 0, 0
 		local keyLevel = GetOwnedKeystoneLevel()
 		if type(keyLevel) == "number" then
 			myKeyLevel = keyLevel
@@ -765,6 +809,7 @@ local function WipeCells()
 	mainPanel.teleportBar:SetParent(mainPanel)
 	mainPanel.teleportBar:Hide()
 	cellsCurrentlyShowing = {}
+	guildCellsCurrentlyShowing = {}
 end
 local headersAvailable = {}
 local headersCurrentlyShowing = {}
@@ -782,6 +827,7 @@ local teleportButtons = {}
 mainPanel.CloseButton:SetScript("OnClick", function(self)
 	self:UnregisterAllEvents()
 	tab2:SetScript("OnUpdate", nil)
+	mainPanel.teleportBar.name = nil
 	WipeCells()
 	WipeHeaders()
 	mainPanel:Hide()
@@ -894,13 +940,13 @@ do
 		if InCombatLockdown() then
 			bwTooltip:AddLine(L.keystoneTeleportInCombat)
 		else
-			local spellName = BigWigsLoader.GetSpellName(self.spellID)
+			local spellName = BigWigsLoader.GetSpellName(self.spellID) or "?"
 			if not BigWigsLoader.IsSpellKnownOrInSpellBook(self.spellID) then
 				bwTooltip:AddLine(L.keystoneTeleportNotLearned:format(spellName))
 			else
 				local cd = BigWigsLoader.GetSpellCooldown(self.spellID)
-				if cd.startTime > 0 and cd.duration > 0 then
-					local remainingSeconds = (cd.startTime + cd.duration) - GetTime()
+				local remainingSeconds = cd and cd.startTime > 0 and cd.duration > 2 and ((cd.startTime + cd.duration) - GetTime())
+				if remainingSeconds and remainingSeconds > 0 then
 					local hours = math.floor(remainingSeconds / 3600)
 					remainingSeconds = remainingSeconds % 3600
 					local minutes = math.floor(remainingSeconds / 60)
@@ -940,9 +986,7 @@ do
 			text:SetSize(86, 44) -- Button size minus 4
 			text:SetJustifyH("CENTER")
 			text:SetText(button.text)
-			while text:IsTruncated() do -- For really long single words like "MOTHERLODE!!"
-				text:SetTextScale(text:GetTextScale() - 0.01)
-			end
+			button.textObj = text
 
 			local icon = button:CreateTexture()
 			icon:SetSize(48, 48)
@@ -984,8 +1028,11 @@ end
 do
 	local function SelectTab(tab)
 		tab2:SetScript("OnUpdate", nil)
+		mainPanel.teleportBar.name = nil
 		WipeCells()
 		WipeHeaders()
+		scrollArea:SetVerticalScroll(0)
+		scrollChild:SetHeight(1)
 		for expansionIndex = 1, #teleportButtons do
 			local list = teleportButtons[expansionIndex]
 			for i = 1, #list do
@@ -1042,6 +1089,7 @@ do
 		local HasSlottedKeystone, SlotKeystone = C_ChallengeMode.HasSlottedKeystone, C_ChallengeMode.SlotKeystone
 		local GetOwnedKeystoneMapID = C_MythicPlus.GetOwnedKeystoneMapID
 		local GetContainerNumSlots, GetContainerItemLink, PickupContainerItem = C_Container.GetContainerNumSlots, C_Container.GetContainerItemLink, C_Container.PickupContainerItem
+		local ClearCursor = ClearCursor
 		local text
 		tab1:SetScript("OnEvent", function()
 			if not text then
@@ -1062,9 +1110,11 @@ do
 								text:SetText(L.keystoneAutoSlotFrame)
 								BigWigsLoader.Print(L.keystoneAutoSlotMessage:format(itemLink))
 								if not HasSlottedKeystone() then
+									ClearCursor()
 									PickupContainerItem(currentBag, currentSlot)
 									SlotKeystone()
 								end
+								return
 							end
 						end
 					end
@@ -1073,22 +1123,22 @@ do
 		end)
 	end
 	-- Tab 1 Click Handler
-	local PlayerIsTimerunning = PlayerIsTimerunning -- XXX temp Lemix
+	--local PlayerIsTimerunning = PlayerIsTimerunning -- XXX temp Lemix
 	tab1:SetScript("OnClick", function(self)
 		SelectTab(self)
 		DeselectTab(tab2)
 		DeselectTab(tab3)
 		DeselectTab(tab4)
 
-		if PlayerIsTimerunning and PlayerIsTimerunning() then -- XXX temp Lemix
-			PlayerIsTimerunning = nil
-			teleportList[1] = teleportList[0]
-			teleportButtons[1] = teleportButtons[0]
-			local newTotal = #teleportButtons[1]
-			local num = newTotal % 2 == 0 and newTotal - 1 or newTotal
-			teleportButtons[2][1]:ClearAllPoints()
-			teleportButtons[2][1]:SetPoint("TOP", teleportButtons[1][num], "BOTTOM", 0, -36)
-		end
+		--if PlayerIsTimerunning and PlayerIsTimerunning() then -- XXX temp Lemix
+		--	PlayerIsTimerunning = nil
+		--	teleportList[1] = teleportList[0]
+		--	teleportButtons[1] = teleportButtons[0]
+		--	local newTotal = #teleportButtons[1]
+		--	local num = newTotal % 2 == 0 and newTotal - 1 or newTotal
+		--	teleportButtons[2][1]:ClearAllPoints()
+		--	teleportButtons[2][1]:SetPoint("TOP", teleportButtons[1][num], "BOTTOM", 0, -36)
+		--end
 
 		if db.global.showViewerTeleportTip then
 			for _, teleportSpellID in next, teleportList[1] do
@@ -1130,23 +1180,39 @@ do
 	-- Tab 2 Event Handler (Used for handling the initial countdown)
 	do
 		local GetActiveKeystoneInfo, GetActiveChallengeMapID = C_ChallengeMode.GetActiveKeystoneInfo, C_ChallengeMode.GetActiveChallengeMapID
+		local countdownTimer = nil
 		tab2:SetScript("OnEvent", function(self, event)
 			if event == "CHALLENGE_MODE_START" then
 				local keyLevel = GetActiveKeystoneInfo()
 				local challengeMapID = GetActiveChallengeMapID()
-				local challengeMapName, _, _, icon = GetMapUIInfo(challengeMapID)
+				local challengeMapName, _, _, icon
+				if challengeMapID then
+					challengeMapName, _, _, icon = GetMapUIInfo(challengeMapID)
+				end
 				BigWigsLoader:SendMessage("BigWigs_StartCountdown", self, nil, "mythicplus", 9, nil, db.profile.countVoice, 9, nil, db.profile.countBegin)
-				if keyLevel and keyLevel > 0 then
+				if keyLevel and keyLevel > 0 and challengeMapID then
 					local msg = L.keystoneStartBar:format(dungeonNamesTrimmed[challengeMapID] or challengeMapID, keyLevel)
 					BigWigsLoader:SendMessage("BigWigs_StartBar", nil, nil, msg, 9, icon)
 					BigWigsLoader:SendMessage("BigWigs_Timer", nil, nil, 9, 9, msg, 0, icon, false, true)
+					BigWigsLoader:SendMessage("BigWigs_Message", self, nil, BigWigsAPI:GetLocale("BigWigs: Common").custom_sec:format(msg, 9), "cyan", icon)
 				else
 					BigWigsLoader:SendMessage("BigWigs_StartBar", nil, nil, L.keystoneModuleName, 9, icon)
 					BigWigsLoader:SendMessage("BigWigs_Timer", nil, nil, 9, 9, L.keystoneModuleName, 0, icon, false, true)
+					BigWigsLoader:SendMessage("BigWigs_Message", self, nil, BigWigsAPI:GetLocale("BigWigs: Common").custom_sec:format(L.keystoneModuleName, 9), "cyan", icon)
 				end
-				BigWigsLoader.CTimerAfter(9, function()
-					BigWigsLoader:SendMessage("BigWigs_Message", self, nil, L.keystoneStartBar:format(challengeMapName, keyLevel), "cyan", icon)
-					BigWigsLoader.Print(L.keystoneStartMessage:format(challengeMapName, keyLevel))
+				if countdownTimer then
+					countdownTimer:Cancel()
+				end
+				self:RegisterEvent("PLAYER_LEAVING_WORLD")
+				countdownTimer = BigWigsLoader.CTimerNewTimer(9, function()
+					countdownTimer = nil
+					self:UnregisterEvent("PLAYER_LEAVING_WORLD")
+					if keyLevel and keyLevel > 0 and challengeMapName then
+						BigWigsLoader:SendMessage("BigWigs_Message", self, nil, L.keystoneStartBar:format(challengeMapName, keyLevel), "cyan", icon)
+						BigWigsLoader.Print(L.keystoneStartMessage:format(challengeMapName, keyLevel))
+					else
+						BigWigsLoader:SendMessage("BigWigs_Message", self, nil, L.keystoneModuleName, "cyan", icon)
+					end
 					local soundName = db.profile.countEndSound
 					if soundName ~= "None" then
 						local sound = LibSharedMedia:Fetch("sound", soundName, true)
@@ -1155,13 +1221,18 @@ do
 						end
 					end
 				end)
-				BigWigsLoader:SendMessage("BigWigs_Message", self, nil, BigWigsAPI:GetLocale("BigWigs: Common").custom_sec:format(L.keystoneStartBar:format(dungeonNamesTrimmed[challengeMapID] or challengeMapID, keyLevel), 9), "cyan", icon)
 				local soundName = db.profile.countStartSound
 				if soundName ~= "None" then
 					local sound = LibSharedMedia:Fetch("sound", soundName, true)
 					if sound then
 						BigWigsLoader.PlaySoundFile(sound, "Master")
 					end
+				end
+			elseif event == "PLAYER_LEAVING_WORLD" then
+				self:UnregisterEvent(event)
+				if countdownTimer then
+					countdownTimer:Cancel()
+					countdownTimer = nil
 				end
 			else -- CHALLENGE_MODE_RESET
 				local _, _, diffID = BigWigsLoader.GetInstanceInfo()
@@ -1181,36 +1252,29 @@ do
 		local UnitCastingInfo = UnitCastingInfo
 		local function OnUpdate()
 			local _, _, _, startTimeMs, endTimeMs, _, _, _, spellId = UnitCastingInfo("player")
-			if spellId then
-				for expansionIndex = 1, #teleportButtons do
-					local list = teleportButtons[expansionIndex]
-					for i = 1, #list do
-						local button = list[i]
-						if spellId == button.spellID then
-							local startTimeSec = startTimeMs / 1000
-							local endTimeSec = endTimeMs / 1000
-							local castDuration = endTimeSec - startTimeSec
-							if castDuration > 0 then
-								local percentage = (GetTime() - startTimeSec) / castDuration
-								if percentage > 1 then percentage = 1 elseif percentage < 0 then percentage = 0 end
-								button.cdbar:SetColorTexture(0, 0, 1, 0.6)
-								button.cdbar:Show()
-								button.cdbar:SetWidth(percentage * button:GetWidth())
-							else
-								button.cdbar:Hide()
-							end
+			for expansionIndex = 1, #teleportButtons do
+				local list = teleportButtons[expansionIndex]
+				for i = 1, #list do
+					local button = list[i]
+					if spellId == button.spellID then
+						local startTimeSec = startTimeMs / 1000
+						local endTimeSec = endTimeMs / 1000
+						local castDuration = endTimeSec - startTimeSec
+						if castDuration > 0 then
+							local percentage = (GetTime() - startTimeSec) / castDuration
+							if percentage > 1 then percentage = 1 elseif percentage < 0 then percentage = 0 end
+							button.cdbar:SetColorTexture(0, 0, 1, 0.6)
+							button.cdbar:Show()
+							button.cdbar:SetWidth(percentage * button:GetWidth())
+						else
+							button.cdbar:Hide()
 						end
-					end
-				end
-			else
-				for expansionIndex = 1, #teleportButtons do
-					local list = teleportButtons[expansionIndex]
-					for i = 1, #list do
-						local button = list[i]
+					else
 						local cd = BigWigsLoader.GetSpellCooldown(button.spellID)
-						if cd and cd.startTime > 0 and cd.duration > 2 and BigWigsLoader.IsSpellKnownOrInSpellBook(button.spellID) then
-							local remaining = (cd.startTime + cd.duration) - GetTime()
+						local remaining = cd and cd.startTime > 0 and cd.duration > 2 and BigWigsLoader.IsSpellKnownOrInSpellBook(button.spellID) and ((cd.startTime + cd.duration) - GetTime())
+						if remaining and remaining > 0 then
 							local percentage = remaining / cd.duration
+							if percentage > 1 then percentage = 1 end
 							button.cdbar:SetColorTexture(1, 0, 0, 0.6)
 							button.cdbar:Show()
 							button.cdbar:SetWidth(percentage * button:GetWidth())
@@ -1248,6 +1312,11 @@ do
 					local button = list[i]
 					button:Show()
 					button.cdbar:Hide()
+					local scale = button.textObj:GetTextScale()
+					while button.textObj:IsTruncated() and scale > 0.5 do -- For really long single words like "MOTHERLODE!!"
+						scale = scale - 0.01
+						button.textObj:SetTextScale(scale)
+					end
 					if not BigWigsLoader.IsSpellKnownOrInSpellBook(button.spellID) then
 						button.icon:SetTexture(136813)
 					else
@@ -1274,11 +1343,7 @@ do
 	tab3:RegisterEvent("CHALLENGE_MODE_COMPLETED")
 	-- Tab 3 Event Handler (Used for automatically showing the window when the dungeon ends)
 	do
-		local RequestMapInfo = C_MythicPlus.RequestMapInfo
 		local function Open()
-			-- Force update the run history in case we decide to click the history tab
-			RequestMapInfo()
-
 			if not db.profile.showViewerDungeonEnd or BigWigsLoader.isTestBuild then return end
 
 			if InCombatLockdown() then
@@ -1521,7 +1586,12 @@ do
 			cellGainedScore.text:SetFormattedText("+%d", runs[i].gained)
 			cellGainedScore.tooltip = L.keystoneScoreGainedTooltip:format(runs[i].gained, runs[i].runScore)
 			cellInTime:SetWidth(WIDTH_RATING+15)
-			if runs[i].completed then
+			local minutesTotal = math.floor(runs[i].durationSec / 60)
+			local secondsTotal = math.floor(runs[i].durationSec - (minutesTotal*60))
+			if not timeLimit then
+				cellInTime.text:SetText("-")
+				cellInTime.tooltip = (runs[i].completed and L.keystoneCompletedTooltip or L.keystoneFailedTooltip):format(minutesTotal, secondsTotal, 0, 0)
+			elseif runs[i].completed then
 				if runs[i].durationSec > timeLimit then -- Was the time limit changed in a hotfix?
 					cellInTime.text:SetFormattedText(L.keystoneTimeUnder, 0, 0)
 				else
@@ -1530,8 +1600,6 @@ do
 					local secondsUnder = math.floor(diff - (minutesUnder*60))
 					cellInTime.text:SetFormattedText(L.keystoneTimeUnder, minutesUnder, secondsUnder)
 				end
-				local minutesTotal = math.floor(runs[i].durationSec / 60)
-				local secondsTotal = math.floor(runs[i].durationSec - (minutesTotal*60))
 				local minutesTimeLimit = math.floor(timeLimit / 60)
 				local secondsTimeLimit = math.floor(timeLimit - (minutesTimeLimit*60))
 				cellInTime.tooltip = (L.keystoneCompletedTooltip):format(minutesTotal, secondsTotal, minutesTimeLimit, secondsTimeLimit)
@@ -1544,21 +1612,18 @@ do
 					local secondsOver = math.floor(diff - (minutesOver*60))
 					cellInTime.text:SetFormattedText(L.keystoneTimeOver, minutesOver, secondsOver)
 				end
-				local minutesTotal = math.floor(runs[i].durationSec / 60)
-				local secondsTotal = math.floor(runs[i].durationSec - (minutesTotal*60))
 				local minutesTimeLimit = math.floor(timeLimit / 60)
 				local secondsTimeLimit = math.floor(timeLimit - (minutesTimeLimit*60))
 				cellInTime.tooltip = (L.keystoneFailedTooltip):format(minutesTotal, secondsTotal, minutesTimeLimit, secondsTimeLimit)
 			end
 			prevDate, prevMapName, prevLevel, prevGainedScore, prevInTime = cellDate, cellMapName, cellLevel, cellGainedScore, cellInTime
-
-			if i == 1 then
-				-- Calculate scroll height
-				local contentsHeight = thisWeekHeader:GetTop() - prevMapName:GetBottom()
-				local newHeight = 10 + contentsHeight + 10 -- 10 top padding + content + 10 bottom padding
-				scrollChild:SetHeight(newHeight)
-			end
 		end
+
+		-- Calculate scroll height
+		local bottomElement = firstOldRun and prevMapName or cellRunsOlder
+		local contentsHeight = thisWeekHeader:GetTop() - bottomElement:GetBottom()
+		local newHeight = 10 + contentsHeight + 10 -- 10 top padding + content + 10 bottom padding
+		scrollChild:SetHeight(newHeight)
 	end)
 end
 
@@ -1571,7 +1636,7 @@ do
 				return L.keystoneClickToTeleportNotLearned
 			else
 				local cd = BigWigsLoader.GetSpellCooldown(spellID)
-				if cd.startTime > 0 and cd.duration > 0 then
+				if cd and cd.startTime > 0 and cd.duration > 2 and ((cd.startTime + cd.duration) - GetTime()) > 0 then
 					return L.keystoneClickToTeleportCooldown
 				else
 					return L.keystoneClickToTeleportNow
@@ -1613,8 +1678,10 @@ do
 						mainPanel.teleportBar:SetWidth(percentage * self:GetWidth())
 					end
 				end
-			elseif mainPanel.teleportBar:GetParent() == self then
+			elseif mainPanel.teleportBar:GetParent() == self and mainPanel.teleportBar:IsShown() then
 				mainPanel.teleportBar:Hide()
+				mainPanel.teleportBar.name = nil
+				self:SetScript("OnUpdate", nil)
 			end
 		end
 
@@ -1635,7 +1702,6 @@ do
 		end
 	end
 
-	local guildCellsCurrentlyShowing = {}
 	local tempLemixDungeonsDeleteMe = { -- XXX temp Lemix
 		[199] = true,
 		[210] = true,
@@ -1684,7 +1750,14 @@ do
 				}
 			end
 		end
-		if #sortedplayerList == 0 then return end -- The guild list can be empty
+		if #sortedplayerList == 0 then -- The guild list can be empty
+			if isGuildList then
+				local contentsHeight = headersCurrentlyShowing[1]:GetTop() - headersCurrentlyShowing[2]:GetBottom()
+				local newHeight = 10 + contentsHeight + 10 -- 10 top padding + content + 10 bottom padding
+				scrollChild:SetHeight(newHeight)
+			end
+			return
+		end
 
 		-- Sort list by level descending, or by name if equal level
 		table.sort(sortedplayerList, SortTableByLevelThenRatingThenName)
@@ -1763,6 +1836,7 @@ do
 			cellsCurrentlyShowing[cell] = nil
 			cellsAvailable[#cellsAvailable+1] = cell
 		end
+		guildCellsCurrentlyShowing = {}
 	end
 
 	local RequestGuildSpecializationThrottled
@@ -1920,8 +1994,8 @@ do
 						else
 							challengesTeleportButton:SetAttribute("spell", spellID)
 							local cd = BigWigsLoader.GetSpellCooldown(spellID)
-							if cd.startTime > 0 and cd.duration > 0 then
-								local remainingSeconds = (cd.startTime + cd.duration) - GetTime()
+							local remainingSeconds = cd and cd.startTime > 0 and cd.duration > 2 and ((cd.startTime + cd.duration) - GetTime())
+							if remainingSeconds and remainingSeconds > 0 then
 								local hours = math.floor(remainingSeconds / 3600)
 								remainingSeconds = remainingSeconds % 3600
 								local minutes = math.floor(remainingSeconds / 60)
@@ -1984,8 +2058,10 @@ do
 				-- Dungeon names as header text
 				hookedIcons[icon][2]:SetText(dungeonNamesTiny[icon.mapID] or icon.mapID)
 				hookedIcons[icon][2]:SetTextScale(1)
-				while hookedIcons[icon][2]:IsTruncated() do -- For really long single words like "MOTHERLODE!!"
-					hookedIcons[icon][2]:SetTextScale(hookedIcons[icon][2]:GetTextScale() - 0.01)
+				local scale = 1
+				while hookedIcons[icon][2]:IsTruncated() and scale > 0.5 do -- For really long single words like "MOTHERLODE!!"
+					scale = scale - 0.01
+					hookedIcons[icon][2]:SetTextScale(scale)
 				end
 				-- Highest score text, mimic Blizz code for the highest level text
 				local _, overAllScore = C_MythicPlus.GetSeasonBestAffixScoreInfoForMap(icon.mapID)
@@ -2034,11 +2110,6 @@ local instanceKeysWidgets = {testing = false, nameList = {}, playerListText = {}
 do
 	local main = CreateFrame("Frame", nil, UIParent)
 	main:SetSize(200, 40)
-	do
-		local point, relPoint = db.profile.instanceKeysPosition[1], db.profile.instanceKeysPosition[2]
-		local x, y = db.profile.instanceKeysPosition[3], db.profile.instanceKeysPosition[4]
-		main:SetPoint(point, UIParent, relPoint, x, y)
-	end
 	main:SetFrameStrata("MEDIUM")
 	main:SetFixedFrameStrata(true)
 	main:SetFrameLevel(9400)
@@ -2062,6 +2133,15 @@ do
 		db.profile.instanceKeysPosition[3] = x
 		db.profile.instanceKeysPosition[4] = y
 	end)
+	main:SetScript("OnHide", function(self)
+		if self:IsDragging() then
+			self:StopMovingOrSizing()
+			local point, relPoint = db.profile.instanceKeysPosition[1], db.profile.instanceKeysPosition[2]
+			local x, y = db.profile.instanceKeysPosition[3], db.profile.instanceKeysPosition[4]
+			self:ClearAllPoints()
+			self:SetPoint(point, UIParent, relPoint, x, y)
+		end
+	end)
 	instanceKeysWidgets.main = main
 
 	local bg = main:CreateTexture()
@@ -2071,46 +2151,10 @@ do
 	instanceKeysWidgets.bg = bg
 
 	local header = main:CreateFontString()
-	header:SetPoint(db.profile.instanceKeysAlign, 0, 0)
-	header:SetJustifyH(db.profile.instanceKeysAlign)
-
-	local flags = nil
-	if db.profile.instanceKeysMonochrome and db.profile.instanceKeysOutline ~= "NONE" then
-		flags = "MONOCHROME," .. db.profile.instanceKeysOutline
-	elseif db.profile.instanceKeysMonochrome then
-		flags = "MONOCHROME"
-	elseif db.profile.instanceKeysOutline ~= "NONE" then
-		flags = db.profile.instanceKeysOutline
-	end
-	header:SetFont(LibSharedMedia:Fetch("font", db.profile.instanceKeysFontName), db.profile.instanceKeysFontSize, flags)
-	header:SetFormattedText("|TInterface\\AddOns\\ForeverTools\\Features\\BigWigs\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t%s", L.instanceKeysTitle)
-	header:SetTextColor(db.profile.instanceKeysColor[1], db.profile.instanceKeysColor[2], db.profile.instanceKeysColor[3], db.profile.instanceKeysColor[4])
-	if db.profile.instanceKeysHideTitle then
-		header:Hide()
-	else
-		header:Show()
-	end
 	instanceKeysWidgets.header = header
 
 	for i = 1, 5 do
 		local playerListText = main:CreateFontString()
-		if db.profile.instanceKeysGrowUpwards then
-			playerListText:SetJustifyV("BOTTOM")
-			playerListText:SetPoint(
-				db.profile.instanceKeysAlign == "LEFT" and "BOTTOMLEFT" or db.profile.instanceKeysAlign == "RIGHT" and "BOTTOMRIGHT" or "BOTTOM", i == 1 and header or instanceKeysWidgets.playerListText[i-1],
-				db.profile.instanceKeysAlign == "LEFT" and "TOPLEFT" or db.profile.instanceKeysAlign == "RIGHT" and "TOPRIGHT" or "TOP", 0, 6
-			)
-		else
-			playerListText:SetJustifyV("TOP")
-			playerListText:SetPoint(
-				db.profile.instanceKeysAlign == "LEFT" and "TOPLEFT" or db.profile.instanceKeysAlign == "RIGHT" and "TOPRIGHT" or "TOP", i == 1 and header or instanceKeysWidgets.playerListText[i-1],
-				db.profile.instanceKeysAlign == "LEFT" and "BOTTOMLEFT" or db.profile.instanceKeysAlign == "RIGHT" and "BOTTOMRIGHT" or "BOTTOM", 0, -6
-			)
-		end
-		playerListText:SetJustifyH(db.profile.instanceKeysAlign)
-		playerListText:SetTextColor(db.profile.instanceKeysColor[1], db.profile.instanceKeysColor[2], db.profile.instanceKeysColor[3], db.profile.instanceKeysColor[4])
-		playerListText:SetFont(LibSharedMedia:Fetch("font", db.profile.instanceKeysFontName), db.profile.instanceKeysFontSize, flags)
-		playerListText:SetText(" ")
 		instanceKeysWidgets.playerListText[i] = playerListText
 	end
 
@@ -2126,6 +2170,51 @@ do
 		end
 	end
 	local currentInstanceID = nil
+	local function UpdatePartyList()
+		local sortedPlayerList = {}
+		for pName, pData in next, instanceKeysWidgets.nameList do
+			if UnitInParty(pName) then -- Safety check, in case we're forming a group inside a dungeon and people keep leaving
+				local _, _, _, _, _, playerMapInstanceID = GetMapUIInfo(pData[2])
+				local inCurrentDungeon = playerMapInstanceID == currentInstanceID
+				if inCurrentDungeon or db.profile.instanceKeysShowAllPlayers then
+					main:RegisterEvent("PLAYER_REGEN_DISABLED") -- Temporarily hide when you enter combat
+					main:Show()
+					sortedPlayerList[#sortedPlayerList+1] = {name = pName, decoratedName = pData[3], level = pData[1], inCurrentDungeon = inCurrentDungeon}
+				end
+			end
+		end
+
+		table.sort(sortedPlayerList, SortTableByLevelThenName)
+		local namesToShow, otherDungeons = {}, {false, false, false, false, false}
+		for i = 1, 5 do
+			local name = sortedPlayerList[i] and sortedPlayerList[i].decoratedName
+			if name then
+				namesToShow[#namesToShow+1] = name
+				if not sortedPlayerList[i].inCurrentDungeon then
+					otherDungeons[i] = true
+					if not instanceKeysWidgets.testing then
+						instanceKeysWidgets.playerListText[i]:SetTextColor(db.profile.instanceKeysOtherDungeonColor[1], db.profile.instanceKeysOtherDungeonColor[2], db.profile.instanceKeysOtherDungeonColor[3], db.profile.instanceKeysOtherDungeonColor[4])
+						instanceKeysWidgets.playerListText[i]:SetText(name)
+					end
+				elseif not instanceKeysWidgets.testing then
+					instanceKeysWidgets.playerListText[i]:SetTextColor(db.profile.instanceKeysColor[1], db.profile.instanceKeysColor[2], db.profile.instanceKeysColor[3], db.profile.instanceKeysColor[4])
+					instanceKeysWidgets.playerListText[i]:SetText(name)
+				end
+			elseif not instanceKeysWidgets.testing then
+				instanceKeysWidgets.playerListText[i]:SetText(" ")
+			end
+		end
+		if namesToShow[1] then
+			instanceKeysWidgets.namesToShow = namesToShow
+			instanceKeysWidgets.otherDungeons = otherDungeons
+		else
+			instanceKeysWidgets.namesToShow = nil
+			instanceKeysWidgets.otherDungeons = nil
+			if not instanceKeysWidgets.testing then
+				instanceKeysWidgets.main:Hide()
+			end
+		end
+	end
 	local function ReceivePartyData(keyLevel, keyMap, _, playerName, channel)
 		if channel == "PARTY" and (not instanceKeysWidgets.nameList[playerName] or instanceKeysWidgets.nameList[playerName][1] ~= keyLevel or instanceKeysWidgets.nameList[playerName][2] ~= keyMap) then
 			local _, classFile = UnitClass(playerName)
@@ -2138,53 +2227,7 @@ do
 				decoratedName = L.instanceKeysDisplay:format(color, playerName:gsub("%-.+", ""), keyLevel)
 			end
 			instanceKeysWidgets.nameList[playerName] = {keyLevel, keyMap, decoratedName}
-
-			local sortedPlayerList = {}
-			for pName, pData in next, instanceKeysWidgets.nameList do
-				if UnitInParty(pName) then -- Safety check, in case we're forming a group inside a dungeon and people keep leaving
-					local _, _, _, _, _, playerMapInstanceID = GetMapUIInfo(pData[2])
-					local inCurrentDungeon = playerMapInstanceID == currentInstanceID
-					if inCurrentDungeon or db.profile.instanceKeysShowAllPlayers then
-						main:RegisterEvent("PLAYER_LEAVING_WORLD") -- Hide when changing zone
-						main:RegisterEvent("CHALLENGE_MODE_START") -- Hide when starting Mythic+
-						main:RegisterEvent("ENCOUNTER_START") -- Hide when you enter combat with a boss
-						main:RegisterEvent("PLAYER_REGEN_DISABLED") -- Temporarily hide when you enter combat
-						main:Show()
-						sortedPlayerList[#sortedPlayerList+1] = {name = pName, decoratedName = pData[3], level = pData[1], inCurrentDungeon = inCurrentDungeon}
-					end
-				end
-			end
-
-			table.sort(sortedPlayerList, SortTableByLevelThenName)
-			local namesToShow, otherDungeons = {}, {false, false, false, false, false}
-			for i = 1, 5 do
-				local name = sortedPlayerList[i] and sortedPlayerList[i].decoratedName
-				if name then
-					namesToShow[#namesToShow+1] = name
-					if not sortedPlayerList[i].inCurrentDungeon then
-						otherDungeons[i] = true
-						if not instanceKeysWidgets.testing then
-							instanceKeysWidgets.playerListText[i]:SetTextColor(db.profile.instanceKeysOtherDungeonColor[1], db.profile.instanceKeysOtherDungeonColor[2], db.profile.instanceKeysOtherDungeonColor[3], db.profile.instanceKeysOtherDungeonColor[4])
-							instanceKeysWidgets.playerListText[i]:SetText(name)
-						end
-					elseif not instanceKeysWidgets.testing then
-						instanceKeysWidgets.playerListText[i]:SetTextColor(db.profile.instanceKeysColor[1], db.profile.instanceKeysColor[2], db.profile.instanceKeysColor[3], db.profile.instanceKeysColor[4])
-						instanceKeysWidgets.playerListText[i]:SetText(name)
-					end
-				elseif not instanceKeysWidgets.testing then
-					instanceKeysWidgets.playerListText[i]:SetText(" ")
-				end
-			end
-			if namesToShow[1] then
-				instanceKeysWidgets.namesToShow = namesToShow
-				instanceKeysWidgets.otherDungeons = otherDungeons
-			else
-				instanceKeysWidgets.namesToShow = nil
-				instanceKeysWidgets.otherDungeons = nil
-				if not instanceKeysWidgets.testing then
-					instanceKeysWidgets.main:Hide()
-				end
-			end
+			UpdatePartyList()
 		end
 	end
 	local whosKeyTable = {}
@@ -2207,7 +2250,11 @@ do
 		end
 		LibKeystoneRegister(whosKeyTable, ReceivePartyData)
 		LibKeystoneRequest("PARTY")
+		main:RegisterEvent("PLAYER_LEAVING_WORLD") -- Hide when changing zone
+		main:RegisterEvent("CHALLENGE_MODE_START") -- Hide when starting Mythic+
+		main:RegisterEvent("ENCOUNTER_START") -- Hide when you enter combat with a boss
 		main:RegisterEvent("UNIT_CONNECTION")
+		main:RegisterEvent("GROUP_ROSTER_UPDATE")
 	end
 	local function DelayStartOfDungeon() -- Difficulty info isn't accurate until 1 frame after PEW
 		local _, _, diffID, _, _, _, _, instanceID = BigWigsLoader.GetInstanceInfo()
@@ -2224,7 +2271,7 @@ do
 	end
 	local combatHideCount, combatDelayTimer = 1, nil
 	main:SetScript("OnEvent", function(self, event, _, isConnected)
-		if instanceKeysWidgets.testing and event ~= "UNIT_CONNECTION" then
+		if instanceKeysWidgets.testing and event ~= "UNIT_CONNECTION" and event ~= "GROUP_ROSTER_UPDATE" then
 			instanceKeysWidgets.testing = false
 			instanceKeysWidgets.main:Hide()
 			instanceKeysWidgets.main:EnableMouse(false)
@@ -2242,6 +2289,8 @@ do
 			if isConnected then
 				BigWigsLoader.CTimerAfter(1, function() LibKeystoneRequest("PARTY") end)
 			end
+		elseif event == "GROUP_ROSTER_UPDATE" then
+			UpdatePartyList()
 		elseif event == "PLAYER_REGEN_DISABLED" and combatHideCount < 4 then -- You can enter combat thrice and it will re-show, kill it after that
 			combatHideCount = combatHideCount + 1
 			self:Hide()
@@ -2270,9 +2319,11 @@ do
 			instanceKeysWidgets.otherDungeons = nil
 			self:UnregisterEvent("PLAYER_LEAVING_WORLD")
 			self:UnregisterEvent("CHALLENGE_MODE_START")
+			self:UnregisterEvent("ENCOUNTER_START")
 			self:UnregisterEvent("PLAYER_REGEN_DISABLED")
 			self:UnregisterEvent("PLAYER_REGEN_ENABLED")
 			self:UnregisterEvent("UNIT_CONNECTION")
+			self:UnregisterEvent("GROUP_ROSTER_UPDATE")
 		end
 	end)
 	main:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -2296,7 +2347,7 @@ do
 	local GetUnitCriteriaProgressValues = C_ScenarioInfo.GetUnitCriteriaProgressValues
 	do -- Tooltip: Add BigWigs progress
 		local function AddPercentLine(tooltip)
-			if db.profile.progressTooltip and NamePlatePercentUtils.isActive then
+			if db.profile.progressTooltip and NamePlatePercentUtils.isActive and tooltip == GameTooltip then
 				local value, _, percentString = GetUnitCriteriaProgressValues("mouseover")
 				if value then
 					tooltip:AddLine(L.progressPercentTooltipText[db.profile.progressTooltipFormat]:format(percentString, value, totalEnemyForcesRaw))
@@ -2310,6 +2361,22 @@ do
 		local activeTexts, storedTexts = {}, {}
 		local GetTextObject
 		local GetNamePlateForUnit = C_NamePlate.GetNamePlateForUnit
+		local eventFrame = CreateFrame("Frame")
+		eventFrame:RegisterEvent("PLAYER_LEAVING_WORLD")
+		eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+		eventFrame:RegisterEvent("CHALLENGE_MODE_START")
+		local prevUnit = nil
+		local function RegisterNameplateEvents()
+			eventFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+			eventFrame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
+			eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
+		end
+		local function UnregisterNameplateEvents()
+			prevUnit = nil
+			eventFrame:UnregisterEvent("NAME_PLATE_UNIT_ADDED")
+			eventFrame:UnregisterEvent("NAME_PLATE_UNIT_REMOVED")
+			eventFrame:UnregisterEvent("PLAYER_TARGET_CHANGED")
+		end
 		do
 			local SetText, SetPoint
 			do
@@ -2358,7 +2425,8 @@ do
 				else
 					local fontString = frame:CreateFontString()
 					fontString:SetFont(LibSharedMedia:Fetch("font", db.profile.progressNameplateFontName), db.profile.progressNameplateFontSize, NamePlatePercentUtils.fontFlags)
-					fontString:SetSize(300, 20)
+					fontString:SetWidth(300)
+					fontString:SetWordWrap(false)
 					fontString:SetText(" ")
 					fontString:SetSmoothScaling(true)
 
@@ -2370,6 +2438,7 @@ do
 
 		do
 			NamePlatePercentUtils.RemoveAll = function()
+				prevUnit = nil
 				for unit, text in next, activeTexts do
 					text:Hide(unit)
 				end
@@ -2392,8 +2461,14 @@ do
 				end
 				NamePlatePercentUtils.fontFlags = progressNameplateFontFlags
 
+				local font = LibSharedMedia:Fetch("font", db.profile.progressNameplateFontName)
+				local fontSize = db.profile.progressNameplateFontSize
+				for i = 1, #storedTexts do
+					storedTexts[i].fontString:SetFont(font, fontSize, progressNameplateFontFlags)
+				end
+
 				for unit, text in next, activeTexts do
-					text.fontString:SetFont(LibSharedMedia:Fetch("font", db.profile.progressNameplateFontName), db.profile.progressNameplateFontSize, NamePlatePercentUtils.fontFlags)
+					text.fontString:SetFont(font, fontSize, progressNameplateFontFlags)
 					local value, _, percentString = GetUnitCriteriaProgressValues(unit)
 					if not percentString and NamePlatePercentUtils.testing then
 						local numString = unit:match("%d+")
@@ -2414,7 +2489,7 @@ do
 							if db.profile.progressNameplateFormat == 1 then
 								text:SetText(unit, "%s%%", percentString)
 							elseif db.profile.progressNameplateFormat == 3 then
-								text:SetText(unit, "%d/%d", value, 500)
+								text:SetText(unit, "%d/%d", value, NamePlatePercentUtils.testing and 500 or totalEnemyForcesRaw)
 							else
 								text:SetText(unit, "%d", value)
 							end
@@ -2428,43 +2503,59 @@ do
 			end
 
 			local UnitCanAttack = BigWigsLoader.UnitCanAttack
-			NamePlatePercentUtils.Test = function()
+			local testTicker = nil
+			local function UpdateTestNameplates()
+				if not NamePlatePercentUtils.testing then return end
 				NamePlatePercentUtils.RemoveAll()
-				if NamePlatePercentUtils.testing then
-					BigWigsLoader.CTimerAfter(0.5, NamePlatePercentUtils.Test)
-					for i = 1, 20 do
-						local unit = "nameplate" .. i
-						if UnitCanAttack("player", unit) then
-							local nameplateFrame = GetNamePlateForUnit(unit)
-							if nameplateFrame then
-								local value, _, percentString = GetUnitCriteriaProgressValues(unit)
-								if not percentString then
-									local decimal = i > 9 and (i / 100) or (i / 10)
-									local percent = 1 + decimal
-									percentString = tostring(percent)
-									value = i % 2 == 0 and 2 or 1
-								end
-								local text = GetTextObject()
-								if text:SetPoint(unit) then
-									if db.profile.progressNameplateFormat == 1 then
-										text:SetText(unit, "%s%%", percentString)
-									elseif db.profile.progressNameplateFormat == 3 then
-										text:SetText(unit, "%d/%d", value, 500)
-									else
-										text:SetText(unit, "%d", value)
-									end
+				for i = 1, 40 do
+					local unit = "nameplate" .. i
+					if UnitCanAttack("player", unit) then
+						local nameplateFrame = GetNamePlateForUnit(unit)
+						if nameplateFrame then
+							local value, _, percentString = GetUnitCriteriaProgressValues(unit)
+							if not percentString then
+								local decimal = i > 9 and (i / 100) or (i / 10)
+								local percent = 1 + decimal
+								percentString = tostring(percent)
+								value = i % 2 == 0 and 2 or 1
+							end
+							local text = GetTextObject()
+							if text:SetPoint(unit) then
+								if db.profile.progressNameplateFormat == 1 then
+									text:SetText(unit, "%s%%", percentString)
+								elseif db.profile.progressNameplateFormat == 3 then
+									text:SetText(unit, "%d/%d", value, 500)
 								else
-									text:Hide(unit)
+									text:SetText(unit, "%d", value)
 								end
+							else
+								text:Hide(unit)
 							end
 						end
 					end
 				end
 			end
+			NamePlatePercentUtils.StopTest = function()
+				NamePlatePercentUtils.testing = false
+				if testTicker then
+					testTicker:Cancel()
+					testTicker = nil
+				end
+				NamePlatePercentUtils.RemoveAll()
+			end
+			NamePlatePercentUtils.Test = function()
+				if testTicker then
+					testTicker:Cancel()
+					testTicker = nil
+				end
+				if not NamePlatePercentUtils.testing then return end
+				UpdateTestNameplates()
+				testTicker = BigWigsLoader.CTimerNewTicker(0.5, UpdateTestNameplates)
+			end
 			NamePlatePercentUtils.RestoreAll = function()
 				NamePlatePercentUtils.RemoveAll()
 				if db.profile.progressNameplate and NamePlatePercentUtils.isActive then
-					for i = 1, 20 do
+					for i = 1, 40 do
 						local unit = "nameplate" .. i
 						if UnitCanAttack("player", unit) then
 							local nameplateFrame = GetNamePlateForUnit(unit)
@@ -2489,28 +2580,43 @@ do
 					end
 				end
 			end
+			NamePlatePercentUtils.UpdateProfile = function()
+				if db.profile.progressNameplate then
+					NamePlatePercentUtils.UpdateAll()
+					if NamePlatePercentUtils.isActive then
+						local wasRegistered = eventFrame:IsEventRegistered("NAME_PLATE_UNIT_ADDED")
+						RegisterNameplateEvents()
+						if not wasRegistered then
+							NamePlatePercentUtils.RestoreAll()
+						end
+					else
+						UnregisterNameplateEvents()
+					end
+				else
+					UnregisterNameplateEvents()
+					NamePlatePercentUtils.StopTest()
+					NamePlatePercentUtils.UpdateAll()
+				end
+			end
 		end
 
-		local nameplateFrame = CreateFrame("Frame")
-		nameplateFrame:RegisterEvent("PLAYER_LEAVING_WORLD")
-		nameplateFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-		nameplateFrame:RegisterEvent("CHALLENGE_MODE_START")
 		local UpdateTotal
 		do
 			local GetStepInfo = C_Scenario.GetStepInfo
 			local GetCriteriaInfo = C_ScenarioInfo.GetCriteriaInfo
 			function UpdateTotal()
 				local _, _, stepCount = GetStepInfo()
-				for i = stepCount, 1, -1 do
-					local infoTable = GetCriteriaInfo(i)
-					if infoTable.totalQuantity and infoTable.isWeightedProgress then
-						totalEnemyForcesRaw = infoTable.totalQuantity
-						return
+				if stepCount then
+					for i = stepCount, 1, -1 do
+						local infoTable = GetCriteriaInfo(i)
+						if infoTable and infoTable.totalQuantity and infoTable.isWeightedProgress then
+							totalEnemyForcesRaw = infoTable.totalQuantity
+							return
+						end
 					end
 				end
 			end
 		end
-		local prevUnit = nil
 		local function OnEvent(self, event, unit)
 			if event == "NAME_PLATE_UNIT_ADDED" then
 				local value, _, percentString = GetUnitCriteriaProgressValues(unit)
@@ -2559,37 +2665,35 @@ do
 					end
 				end
 			elseif event == "PLAYER_LEAVING_WORLD" then
-				prevUnit = nil
 				NamePlatePercentUtils.isActive = false
-				self:UnregisterEvent("NAME_PLATE_UNIT_ADDED")
-				self:UnregisterEvent("NAME_PLATE_UNIT_REMOVED")
-				self:UnregisterEvent("PLAYER_TARGET_CHANGED")
+				UnregisterNameplateEvents()
 				NamePlatePercentUtils.RemoveAll()
-			elseif event == "PLAYER_ENTERING_WORLD" then -- Only the first time it fires, to compensate for reloading UI in the middle of a M+
-				self:UnregisterEvent(event)
+			elseif event == "PLAYER_ENTERING_WORLD" then
 				local _, _, diffID = BigWigsLoader.GetInstanceInfo()
-				if diffID == 8 and db.profile.progressNameplate then -- Active M+
+				if diffID == 8 then -- Active M+
+					totalEnemyForcesRaw = 0
 					NamePlatePercentUtils.isActive = true
-					self:RegisterEvent("NAME_PLATE_UNIT_ADDED")
-					self:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
-					self:RegisterEvent("PLAYER_TARGET_CHANGED")
+					if NamePlatePercentUtils.testing then
+						NamePlatePercentUtils.StopTest()
+					end
+					if db.profile.progressNameplate then
+						RegisterNameplateEvents()
+					end
+					UpdateTotal()
 				end
 			elseif event == "CHALLENGE_MODE_START" then
 				totalEnemyForcesRaw = 0
 				NamePlatePercentUtils.isActive = true
 				if NamePlatePercentUtils.testing then
-					NamePlatePercentUtils.testing = false
-					NamePlatePercentUtils.RemoveAll()
+					NamePlatePercentUtils.StopTest()
 				end
 				if db.profile.progressNameplate then
-					self:RegisterEvent("NAME_PLATE_UNIT_ADDED")
-					self:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
-					self:RegisterEvent("PLAYER_TARGET_CHANGED")
+					RegisterNameplateEvents()
 				end
 				BigWigsLoader.CTimerAfter(7, UpdateTotal)
 			end
 		end
-		nameplateFrame:SetScript("OnEvent", OnEvent)
+		eventFrame:SetScript("OnEvent", OnEvent)
 	end
 end
 
@@ -2605,6 +2709,10 @@ do
 
 	function UpdateWidgets()
 		LibKeystone.SetGuildHidden(db.profile.hideFromGuild)
+		if mainPanel:IsDragging() or mainPanel.isResizing then
+			mainPanel.isResizing = false
+			mainPanel:StopMovingOrSizing()
+		end
 		mainPanel:ClearAllPoints()
 		do
 			local point, relPoint = db.profile.viewerPosition[1], db.profile.viewerPosition[2]
@@ -2626,6 +2734,7 @@ do
 		instanceKeysWidgets.header:ClearAllPoints()
 		instanceKeysWidgets.header:SetPoint(db.profile.instanceKeysAlign, 0, 0)
 		instanceKeysWidgets.header:SetFont(LibSharedMedia:Fetch("font", db.profile.instanceKeysFontName), db.profile.instanceKeysFontSize, fontFlags)
+		instanceKeysWidgets.header:SetFormattedText("|TInterface\\AddOns\\ForeverTools\\Features\\BigWigs\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t%s", L.instanceKeysTitle)
 		instanceKeysWidgets.header:SetTextColor(db.profile.instanceKeysColor[1], db.profile.instanceKeysColor[2], db.profile.instanceKeysColor[3], db.profile.instanceKeysColor[4])
 		for i = 1, 5 do
 			instanceKeysWidgets.playerListText[i]:SetJustifyH(db.profile.instanceKeysAlign)
@@ -2655,6 +2764,9 @@ do
 			instanceKeysWidgets.header:Show()
 		end
 
+		if instanceKeysWidgets.main:IsDragging() then
+			instanceKeysWidgets.main:StopMovingOrSizing()
+		end
 		instanceKeysWidgets.main:ClearAllPoints()
 		do
 			local point, relPoint = db.profile.instanceKeysPosition[1], db.profile.instanceKeysPosition[2]
@@ -2678,23 +2790,6 @@ do
 		else
 			viewerKeybindFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 		end
-
-		local progressNameplateFontFlags = nil
-		if db.profile.progressNameplateMonochrome and db.profile.progressNameplateOutline ~= "NONE" then
-			progressNameplateFontFlags = "MONOCHROME," .. db.profile.progressNameplateOutline
-		elseif db.profile.progressNameplateMonochrome then
-			progressNameplateFontFlags = "MONOCHROME"
-		elseif db.profile.progressNameplateOutline ~= "NONE" then
-			progressNameplateFontFlags = db.profile.progressNameplateOutline .. ""
-		end
-		if db.profile.progressNameplateSlugRendering then
-			if not progressNameplateFontFlags then
-				progressNameplateFontFlags = "SLUG"
-			else
-				progressNameplateFontFlags = progressNameplateFontFlags .. ",SLUG"
-			end
-		end
-		NamePlatePercentUtils.fontFlags = progressNameplateFontFlags
 	end
 
 	local function voiceSorting()
@@ -2741,9 +2836,6 @@ do
 	end
 
 	viewerKeybindFrame:SetScript("OnClick", ShowViewer)
-	if db.profile.viewerKeybind ~= "" then
-		SetOverrideBindingClick(viewerKeybindFrame, true, db.profile.viewerKeybind, "BWViewerKeybindFrame")
-	end
 	viewerKeybindFrame:SetScript("OnEvent", function(self, event)
 		self:UnregisterEvent(event)
 		ClearOverrideBindings(self)
@@ -2826,16 +2918,16 @@ do
 										return L.toggleAnchorsBtnShow
 									end
 								end,
-								desc = function()
-									if instanceKeysWidgets.testing then
-										return L.toggleAnchorsBtnHide_desc
-									else
-										return L.toggleMessagesAnchorsBtnShow_desc
-									end
-								end,
 								func = function()
 									if instanceKeysWidgets.testing then
 										instanceKeysWidgets.testing = false
+										if instanceKeysWidgets.main:IsDragging() then
+											instanceKeysWidgets.main:StopMovingOrSizing()
+											local point, relPoint = db.profile.instanceKeysPosition[1], db.profile.instanceKeysPosition[2]
+											local x, y = db.profile.instanceKeysPosition[3], db.profile.instanceKeysPosition[4]
+											instanceKeysWidgets.main:ClearAllPoints()
+											instanceKeysWidgets.main:SetPoint(point, UIParent, relPoint, x, y)
+										end
 										instanceKeysWidgets.main:EnableMouse(false)
 										instanceKeysWidgets.main:SetMovable(false)
 										instanceKeysWidgets.bg:Hide()
@@ -3164,12 +3256,7 @@ do
 								width = "full",
 								set = function(_, value)
 									db.profile.progressNameplate = value
-									if value then
-										NamePlatePercentUtils.RestoreAll()
-									else
-										NamePlatePercentUtils.RemoveAll()
-										NamePlatePercentUtils.testing = false
-									end
+									NamePlatePercentUtils.UpdateProfile()
 								end,
 							},
 							test = {
@@ -3183,8 +3270,7 @@ do
 								end,
 								func = function()
 									if NamePlatePercentUtils.testing then
-										NamePlatePercentUtils.testing = false
-										NamePlatePercentUtils.RestoreAll()
+										NamePlatePercentUtils.StopTest()
 									else
 										NamePlatePercentUtils.testing = true
 										NamePlatePercentUtils.Test()
@@ -3204,6 +3290,7 @@ do
 								},
 								order = 3,
 								width = 1.5,
+								set = UpdateSettingsAndNameplates,
 								disabled = DisabledWhenNameplatePercentDisabled,
 							},
 							fontHeader = {
@@ -3499,13 +3586,14 @@ do
 		ProfileUtils.ValidateMainSettings()
 		ProfileUtils.ValidateMediaSettings()
 		UpdateWidgets()
+		NamePlatePercentUtils.UpdateProfile()
 	end
 	local loginFrame = CreateFrame("Frame")
 	loginFrame:SetScript("OnEvent", function(self, event)
 		self:UnregisterEvent(event)
 		self:SetScript("OnEvent", nil)
 		UpdateProfile()
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_ProfileUpdate", UpdateProfile)
+		BigWigsLoader.RegisterMessage({}, "BigWigs_ProfileUpdate", UpdateProfile)
 	end)
-	loginFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+	loginFrame:RegisterEvent("PLAYER_LOGIN")
 end

@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -82,7 +82,7 @@ end
 function Rules.LevelProtected(item)
     local settings = App.db or {}
     local limit = settings.ilvlCapEnabled and tonumber(settings.ilvlCap)
-    return limit ~= nil and limit ~= false and (item.itemLevel or 0) >= limit
+    return limit ~= nil and limit ~= false and (not item.itemLevel or item.itemLevel <= 0 or item.itemLevel >= limit)
 end
 function Rules.ValueProtected(item)
     local settings = App.db or {}

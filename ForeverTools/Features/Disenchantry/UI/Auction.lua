@@ -1,32 +1,37 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
 local _, ns = ...
 local Scan, App, Buy = ns.AuctionScan, ns.App, ns.AuctionPurchase
-local ru = GetLocale() == "ruRU"
-local text = ru and {
-    scan="Сканировать", stop="Остановить", item="Предмет / количество", buyout="Выкуп лота", value="Среднее распыление",
-    profit="Прибыль / %", hint="Среднее с учётом шансов, без комиссии. Цены — из настроенного источника. Колесо мыши: прокрутка. Нажмите предмет, чтобы раскрыть лоты. Цены указаны за один лот.",
-    idle="Нажмите «Сканировать». Нужны цены всех материалов в Auctionator для Forever.", browse="Загрузка списка предметов…",
-    search="Проверка выгодных кандидатов · список обновляется", filtering="Быстрый отбор по сводным ценам", monitoring="Наблюдение: следующий проход через 5 сек.", loading="Загрузка данных предметов", complete="Сканирование завершено", stopped="Остановлено — неполный список",
-    closed="Аукцион закрыт — результаты устарели", unsupported="Этот интерфейс аукциона не поддерживается.",
-    timeout="Нет ответа сервера — список неполный. Повторите сканирование.", failed="Ошибка запроса — повторите сканирование.",
-    interrupted="Поиск прерван другим поиском аукциона — список неполный.",
-    counts="Кандидаты: %d/%d · Лоты: %d · Выгодные: %d · Нет цен/данных: %d", empty="Выгодных лотов пока нет.",
-    round="Проход %d · В сводке: %d · Отсеяно: %d · Ждут данных: %d · Без изменений: %d",
-    minimum="Минимальная прибыль за лот:", range="Показано: %d–%d из %d", noMatch="Нет лотов с указанной минимальной прибылью.",
-} or {
-    scan="Scan", stop="Stop", item="Item / quantity", buyout="Lot buyout", value="Expected disenchant",
-    profit="Profit / %", hint="Probability-weighted estimate, no fee. Uses your price source. Mouse wheel: scroll. Click an item to expand lots. Prices are per lot.",
-    idle="Click Scan. Forever requires Auctionator prices for every material.", browse="Loading item list…",
-    search="Checking candidates · refreshing results", filtering="Filtering browse prices", monitoring="Monitoring: next pass in 5 sec.", loading="Loading item data", complete="Scan complete", stopped="Stopped — partial results",
-    closed="Auction house closed — results are stale", unsupported="This auction interface is not supported.",
-    timeout="Server timed out — partial results. Scan again.", failed="Query failed — scan again.",
-    interrupted="Interrupted by another auction search — partial results.",
-    counts="Candidates: %d/%d · Lots: %d · Profitable: %d · Missing prices/data: %d", empty="No profitable auctions yet.",
-    round="Pass %d · Summary keys: %d · Filtered: %d · Awaiting data: %d · Unchanged: %d",
-    minimum="Minimum profit per lot:", range="Showing: %d–%d of %d", noMatch="No auctions meet the minimum profit.",
+local text = {
+    scan=ns.L.AH_SCAN,
+    stop=ns.L.AH_STOP,
+    buyout=ns.L.AH_BUYOUT,
+    hint=ns.L.AH_HINT,
+    idle=ns.L.AH_IDLE,
+    browse=ns.L.AH_BROWSE,
+    search=ns.L.AH_SEARCH,
+    filtering=ns.L.AH_FILTERING,
+    monitoring=ns.L.AH_MONITORING,
+    loading=ns.L.AH_LOADING,
+    complete=ns.L.AH_COMPLETE,
+    stopped=ns.L.AH_STOPPED,
+    closed=ns.L.AH_CLOSED,
+    unsupported=ns.L.AH_UNSUPPORTED,
+    timeout=ns.L.AH_TIMEOUT,
+    failed=ns.L.AH_FAILED,
+    interrupted=ns.L.AH_INTERRUPTED,
+    stalled=ns.L.AH_STALLED,
+    incomplete=ns.L.AH_INCOMPLETE,
+    lossLimit=ns.L.AH_LOSSLIMIT,
+    materialEmpty=ns.L.AH_MATERIALEMPTY,
+    counts=ns.L.AH_COUNTS,
+    empty=ns.L.AH_EMPTY,
+    round=ns.L.AH_ROUND,
+    minimum=ns.L.AH_MINIMUM,
+    range=ns.L.AH_RANGE,
+    noMatch=ns.L.AH_NOMATCH,
 }
 local panel, tabLibrary, offset = nil, nil, 0
 local sortKey, descending = "profit", true
@@ -39,29 +44,37 @@ local function label(parent, value, x, y, width)
     return font
 end
 local expanded = {}
-local buyText = ru and {
-    buy="Купить", checking="Проверка…", ready="Купить", sent="Покупка…", cancel="Отмена",
-    checkingNote="Проверяем выбранный лот…", readyNote="Цена проверена. Нажмите «Купить» ещё раз для выкупа одного лота.",
-    sentNote="Ожидаем результат покупки…", bought="Лот куплен.", stale="Лот изменился, исчез или проверка устарела. Повторите поиск.",
-    failed="Покупка не выполнена. Проверьте сообщение игры.", money="Недостаточно денег.",
-    unknown="Нет подтверждения покупки. Проверьте почту и обновите список.",
-    unavailable="Лот больше не доступен. Проверьте почту; можно продолжать покупки.", release="Снять ожидание",
-} or {
-    buy="Buy", checking="Checking…", ready="Buy", sent="Buying…", cancel="Cancel",
-    checkingNote="Checking the selected lot…", readyNote="Price verified. Click Buy again to purchase this one lot.",
-    sentNote="Waiting for purchase result…", bought="Lot purchased.", stale="Lot changed, disappeared or expired. Refresh the search.",
-    failed="Purchase failed. Check the game message.", money="Not enough money.",
-    unknown="Purchase not confirmed. Check your mail and refresh the list.",
-    unavailable="Lot is no longer available. Check your mail; you can continue buying.", release="Stop waiting",
+local buyText = {
+    buy=ns.L.BUY_BUY,
+    checking=ns.L.BUY_CHECKING,
+    ready=ns.L.BUY_READY,
+    sent=ns.L.BUY_SENT,
+    cancel=ns.L.BUY_CANCEL,
+    checkingNote=ns.L.BUY_CHECKINGNOTE,
+    readyNote=ns.L.BUY_READYNOTE,
+    sentNote=ns.L.BUY_SENTNOTE,
+    bought=ns.L.BUY_BOUGHT,
+    stale=ns.L.BUY_STALE,
+    failed=ns.L.BUY_FAILED,
+    money=ns.L.BUY_MONEY,
+    unknown=ns.L.BUY_UNKNOWN,
+    unavailable=ns.L.BUY_UNAVAILABLE,
+    release=ns.L.BUY_RELEASE,
 }
 local function refresh()
     if not panel then return end
     local visible = {}
     local positions = {}
     local minimum = App.db and App.db.auctionMinProfitCopper or 0
+    local allowLoss = App.db and App.db.auctionAllowLoss
+    local hasMaterialMatch = false
+    if allowLoss then minimum = -(App.db.auctionMaxLossCopper or 0) end
     for index, row in ipairs(Scan.rows) do
         positions[row] = index
-        if row.profit >= minimum and (not ns.ForecastPolicy or ns.ForecastPolicy.MatchesMaterial(row.item, App.db and App.db.auctionMaterialID)) then visible[#visible+1] = row end
+        if not ns.ForecastPolicy or ns.ForecastPolicy.MatchesMaterial(row.item, App.db and App.db.auctionMaterialID) then
+            hasMaterialMatch = true
+            if row.profit >= minimum and (allowLoss or row.profit > 0) then visible[#visible+1] = row end
+        end
     end
     table.sort(visible, function(a, b)
         local left, right
@@ -103,7 +116,7 @@ local function refresh()
         header.label:SetTextColor(1, key == sortKey and 1 or 0.82, key == sortKey and 1 or 0)
     end
     panel.scan:SetText(Scan.running and text.stop or text.scan)
-    local phase = (Scan.round or 0) > 1 and (ru and "Снайпер: " or "Sniper: ") or (ru and "Первичный проход: " or "Initial scan: ")
+    local phase = (Scan.round or 0) > 1 and (ns.L.AH_SNIPER) or (ns.L.AH_INITIAL_SCAN)
     panel.status:SetText(phase .. (text[Scan.state] or Scan.state) .. "\n" .. string.format(text.counts,
         math.min(Scan.index or 0, #(Scan.keys or {})), #(Scan.keys or {}), Scan.checked, #Scan.rows, Scan.skipped)
         .. "\n" .. string.format(text.round, Scan.round or 0, Scan.total or 0, Scan.filtered or 0, Scan.missingData or 0, Scan.unchanged or 0))
@@ -115,7 +128,17 @@ local function refresh()
     panel.scrollbar:SetShown(maximum > 0)
     panel.syncScroll = false
     panel.range:SetText(string.format(text.range, #visible > 0 and offset+1 or 0, math.min(offset+#panel.rows, #visible), #visible))
-    panel.empty:SetText(minimum > 0 and text.noMatch or text.empty)
+    local emptyMessage = text.empty
+    if #visible == 0 then
+        if hasMaterialMatch then
+            emptyMessage = allowLoss and text.lossLimit or text.noMatch
+        elseif #Scan.rows > 0 then
+            emptyMessage = text.materialEmpty
+        elseif (Scan.skipped or 0) > 0 then
+            emptyMessage = text.incomplete
+        end
+    end
+    panel.empty:SetText(emptyMessage)
     panel.empty:SetShown(#visible == 0)
     for index, button in ipairs(panel.rows) do
         local row = visible[index + offset]
@@ -127,7 +150,10 @@ local function refresh()
             button.quantity:SetText(tostring(row.quantity))
             button.buyout:SetText(ns.Prices.FormatMoney(row.buyout))
             button.value:SetText(ns.Prices.FormatMoney(row.value))
-            button.profit:SetText("|cff40ff80" .. ns.Prices.FormatMoney(row.profit) .. "|r")
+            local amount = row.profit == 0 and "0" or ns.Prices.FormatMoney(math.abs(row.profit))
+            local prefix = row.profit < 0 and "|cffff6060-" or row.rareDependent and "|cffffbf40! " or "|cff40ff80"
+            button.profit:SetText(prefix .. amount .. "|r")
+            button.percent:SetText(string.format("%.1f%%", row.percent or (row.buyout > 0 and row.profit / row.buyout * 100 or 0)))
             local selected = Buy.active and Buy.row and Buy.row.auctionID == row.auctionID
             button.purchase:SetText(selected and (buyText[Buy.state] or buyText.buy) or buyText.buy)
             button.purchase:SetEnabled(Scan.open and (not Buy.active or selected and Buy.state=="ready"))
@@ -143,6 +169,7 @@ Scan.OnChanged = refresh
 local function create()
     if not ns.IsEnabled() then return end
     if ns.ftAuctionTab then ns.ftAuctionTab:Show() end
+    if App.db and App.db.hideAuctionTab then return end
     if panel or not AuctionHouseFrame or not AuctionHouseFrame.Tabs or not AuctionHouseFrame.SetDisplayMode then return end
     Scan.InstallHooks()
     Buy.InstallHooks()
@@ -169,11 +196,14 @@ local function create()
     panel.cancelBuy:SetPoint("TOPRIGHT",-18,-58)
     panel.cancelBuy:SetText(buyText.cancel)
     panel.cancelBuy:SetScript("OnClick",function() Buy.Cancel(Buy.state=="sent" and "unknown" or nil) end)
-    label(panel, text.minimum, 15, -94, 245)
+    local function amountKey()
+        return App.db.auctionAllowLoss and "auctionMaxLossCopper" or "auctionMinProfitCopper"
+    end
+    local amountLabel = label(panel, text.minimum, 15, -94, 245)
     panel.moneyFields = {}
     local units = {{"Gold",10000,999999999,78}, {"Silver",100,99,36}, {"Copper",1,99,36}}
     local function savedPart(index)
-        local amount = App.db and App.db.auctionMinProfitCopper or 0
+        local amount = App.db and App.db[amountKey()] or 0
         local value = math.floor(amount/units[index][2])
         return index == 1 and value or value%100
     end
@@ -201,7 +231,7 @@ local function create()
                 if value > units[i][3] then return end
                 total = total + value*units[i][2]
             end
-            if App.db then App.db.auctionMinProfitCopper = total end
+            if App.db then App.db[amountKey()] = total end
             offset=0
             refresh()
         end)
@@ -215,9 +245,25 @@ local function create()
         end)
         x = x + unit[4] + 30
     end
-    label(panel, ru and "Материал распыления:" or "Disenchant material:", 15, -124, 200)
+    label(panel, ns.L.AH_DISENCHANT_MATERIAL, 15, -124, 200)
     panel.material=CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
     panel.material:SetSize(300,24); panel.material:SetPoint("TOPLEFT",220,-118)
+    local loss = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+    loss:SetSize(24,24)
+    loss:SetPoint("TOPLEFT",530,-118)
+    label(loss, ns.L.AH_INCLUDE_LOSSES, 26,-6,155)
+    local function syncBudget()
+        loss:SetChecked(App.db.auctionAllowLoss == true)
+        amountLabel:SetText(App.db.auctionAllowLoss and (ns.L.AH_MAXIMUM_LOSS_PER_LOT) or text.minimum)
+        for i, field in ipairs(panel.moneyFields) do field:SetText(tostring(savedPart(i))) end
+    end
+    loss:SetScript("OnClick",function()
+        App.db.auctionAllowLoss = not not loss:GetChecked()
+        syncBudget()
+        offset=0
+        if Scan.running then Scan.Stop(); Scan.Start() else refresh() end
+    end)
+    syncBudget()
     local menu=CreateFrame("Frame",nil,panel,"BackdropTemplate")
     menu:SetSize(340,252); menu:SetPoint("TOPLEFT",panel.material,"BOTTOMLEFT",0,-2)
     menu:SetFrameLevel(panel:GetFrameLevel()+30)
@@ -228,7 +274,7 @@ local function create()
     for _,id in ipairs(ns.ForecastPolicy and ns.ForecastPolicy.MaterialIDs() or {}) do materialIDs[#materialIDs+1]=id end
     local menuOffset=0
     local function materialName(id)
-        if not id or id==0 then return ru and "Все материалы" or "All materials" end
+        if not id or id==0 then return ns.L.AH_ALL_MATERIALS end
         local getInfo=C_Item and C_Item.GetItemInfo or GetItemInfo
         local name=getInfo and getInfo(id)
         return name or ("#"..id)
@@ -272,11 +318,12 @@ local function create()
     end)
     syncMaterial()
     local columns = {
-        {ru and "Предмет" or "Item", 15, 210, "name"},
-        {ru and "Кол-во" or "Qty", 230, 70, "quantity"},
-        {text.buyout, 310, 130, "buyout"}, {text.value, 445, 140, "value"},
-        {ru and "Прибыль" or "Profit", 590, 95, "profit"},
+        {ns.L.AH_ITEM, 15, 190, "name"},
+        {ns.L.AH_QTY, 210, 45, "quantity"},
+        {text.buyout, 260, 110, "buyout"}, {ns.L.AH_DE_VALUE_LOT, 375, 115, "value"},
+        {ns.L.AH_PROFIT, 495, 105, "profit"},
     }
+    columns[#columns+1]={ns.L.AH_PROFIT_PERCENT,605,80,"percent"}
     panel.headers = {}
     for _, col in ipairs(columns) do
         local key = col[4]
@@ -330,11 +377,12 @@ local function create()
         button.icon = button:CreateTexture(nil, "ARTWORK")
         button.icon:SetSize(24,24)
         button.icon:SetPoint("LEFT", 3, 0)
-        button.name = label(button, "", 31, -7, 180)
-        button.quantity = label(button, "", 218, -7, 68)
-        button.buyout = label(button, "", 298, -7, 130)
-        button.value = label(button, "", 433, -7, 140)
-        button.profit = label(button, "", 578, -7, 95)
+        button.name = label(button, "", 31, -7, 160)
+        button.quantity = label(button, "", 198, -7, 45)
+        button.buyout = label(button, "", 248, -7, 110)
+        button.value = label(button, "", 363, -7, 115)
+        button.profit = label(button, "", 483, -7, 105)
+        button.percent = label(button, "", 593, -7, 80)
         button.purchase=CreateFrame("Button",nil,button,"UIPanelButtonTemplate")
         button.purchase:SetSize(75,24)
         button.purchase:SetPoint("LEFT",675,0)
@@ -346,9 +394,19 @@ local function create()
         end)
         button.purchase:EnableMouseWheel(true)
         button.purchase:SetScript("OnMouseWheel",scroll)
-        for _, font in ipairs({button.name, button.buyout, button.value, button.profit}) do font:SetWordWrap(false) end
+        for _, font in ipairs({button.name, button.buyout, button.value, button.profit, button.percent}) do font:SetWordWrap(false) end
         ns.UI.BindTooltip(button, function(self)
-            if self.row then GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink(self.row.link); GameTooltip:Show() end
+            local row = self.row
+            if not row then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetHyperlink(row.link)
+            GameTooltip:AddDoubleLine(ns.L.AH_DE_VALUE_PER_ITEM, ns.Prices.FormatMoney(row.value / row.quantity))
+            if row.rareDependent then
+                local loss = math.abs(row.commonProfit)
+                local amount = loss < 1 and "0" or "-" .. ns.Prices.FormatMoney(loss)
+                GameTooltip:AddLine((ns.L.AH_PROFIT_EXCLUDING_DROPS_WITH_CHANCE) .. amount, 1,0.75,0.25,true)
+            end
+            GameTooltip:Show()
         end)
         button:SetScript("OnClick", function(self)
             if self.row and self.row.groupKey then expanded[self.row.groupKey]=not expanded[self.row.groupKey]; refresh() end
@@ -366,11 +424,15 @@ local function create()
         tabLibrary:CreateTab("Disenchantry", panel, "Disenchantry", "Disenchantry")
     else
         -- No Auctionator: Retail can still obtain material prices through TSM.
+        -- The native template can append its new button to ah.Tabs immediately.
+        local previousTab = ah.Tabs and ah.Tabs[#ah.Tabs]
         local tab = CreateFrame("Button", "ForeverToolsDisenchantryAuctionTab", ah, "AuctionHouseFrameDisplayModeTabTemplate")
         ns.ftAuctionTab = tab
         tab:SetText("Disenchantry")
         PanelTemplates_TabResize(tab, 10)
-        tab:SetPoint("TOPLEFT", ah.Tabs[#ah.Tabs], "TOPRIGHT", 3, 0)
+        tab:ClearAllPoints()
+        if previousTab then tab:SetPoint("TOPLEFT", previousTab, "TOPRIGHT", 3, 0)
+        else tab:SetPoint("TOPLEFT", ah, "BOTTOMLEFT", 3, 0) end
         PanelTemplates_DeselectTab(tab)
         tab:SetScript("OnClick", function()
             ah:SetDisplayMode({})

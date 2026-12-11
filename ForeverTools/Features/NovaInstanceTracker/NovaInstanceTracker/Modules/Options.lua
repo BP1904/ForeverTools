@@ -696,7 +696,7 @@ function NIT:loadSpecificOptions()
 			set = "setAutoWrathDailies",
 		};
 	end
-	if (NIT.isSOD) then
+	if (NIT.isSOD or NIT.isForever) then
 		NIT.options.args["lootReminder"] = {
 			type = "header",
 			name = L["lootReminderDesc"],
@@ -867,9 +867,9 @@ NIT.optionDefaults = {
 		trimDataBelowLevel = 1,
 		instanceStatsOutputRunsPerLevel = true,
 		instanceStatsOutputRunsNextLevel = false,
-		instanceWindowWidth = 620,
+		instanceWindowWidth = 680,
 		instanceWindowHeight = 501,
-		charsWindowWidth = 600,
+		charsWindowWidth = 630,
 		charsWindowHeight = 350,
 		tradeWindowWidth = 580,
 		tradeWindowHeight = 320,
@@ -1045,13 +1045,14 @@ end
 
 function NIT:checkNewVersion()
 	--NIT.db.global.versions = {}; --To test.
-	local newVersionNotes = 2.31;
+	local newVersionNotes = 2.38;
 	if (NIT.version and NIT.version == newVersionNotes) then
 		if (not NIT.db.global.versions[NIT.version]) then
 			if (NIT.isForever) then
 				local notes = {
-					"Adjusted instances per hour limit to 10 in Forever.",
-					"Added support for the addon compartment button above the minimap, this means you can turn off the normal minimap icon and access it there instead if you like.",
+					"Added dungeon weekly completetion status to your characters sheet tooltip when you right click minimap icon (and a small icon of the purple satchel |T348521:0|t to the main display next to chars that have done it this week).",
+					"Fixed profession cooldowns (transmutes/mooncloth etc) not being recorded in Forever, they should now how in your characters sheet tooltip.",
+					"Fixed issues with some reals bosses not being properly recorded as looted for the day.",
 				};
 				loadNewVersionFrame(NIT.version, notes, "Nova Instance Tracker", "Interface\\AddOns\\ForeverTools\\Features\\NovaInstanceTracker\\NovaInstanceTracker\\Media\\portal", 30, 200);
 			end

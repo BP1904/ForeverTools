@@ -15,20 +15,21 @@ local strfind = string.find
 -- Generate our version variables
 --
 
-local BIGWIGS_VERSION = 427
+local BIGWIGS_VERSION = 430
 local CONTENT_PACK_VERSIONS = {
-	["LittleWigs"] = {12, 1, 21},
-	["BigWigs_Classic"] = {12, 1, 2},
-	["BigWigs_BurningCrusade"] = {12, 1, 11},
-	["BigWigs_WrathOfTheLichKing"] = {12, 1, 0},
-	["BigWigs_Cataclysm"] = {12, 1, 0},
-	["BigWigs_MistsOfPandaria"] = {12, 1, 0},
-	["BigWigs_WarlordsOfDraenor"] = {12, 1, 0},
-	["BigWigs_Legion"] = {12, 1, 0},
-	["BigWigs_BattleForAzeroth"] = {12, 1, 0},
-	["BigWigs_Shadowlands"] = {12, 1, 0},
-	["BigWigs_Dragonflight"] = {12, 1, 0},
-	["BigWigs_TheWarWithin"] = {12, 1, 0},
+	["LittleWigs"] = {12, 1, 30},
+	["BigWigs_Forever"] = {12, 1, 1},
+	["BigWigs_Classic"] = {12, 1, 3},
+	["BigWigs_BurningCrusade"] = {12, 1, 12},
+	["BigWigs_WrathOfTheLichKing"] = {12, 1, 1},
+	["BigWigs_Cataclysm"] = {12, 1, 1},
+	["BigWigs_MistsOfPandaria"] = {12, 1, 1},
+	["BigWigs_WarlordsOfDraenor"] = {12, 1, 1},
+	["BigWigs_Legion"] = {12, 1, 1},
+	["BigWigs_BattleForAzeroth"] = {12, 1, 1},
+	["BigWigs_Shadowlands"] = {12, 1, 1},
+	["BigWigs_Dragonflight"] = {12, 1, 1},
+	["BigWigs_TheWarWithin"] = {12, 1, 1},
 }
 local BIGWIGS_RELEASE_STRING
 local versionQueryString, versionResponseString = "Q^%d^%s^%d^%s", "V^%d^%s^%d^%s"
@@ -62,7 +63,7 @@ do
 	local ALPHA = "ALPHA"
 
 	local releaseType
-	local myGitHash = "c2a8e46" -- The ZIP packager will replace this with the Git hash.
+	local myGitHash = "6ba8253" -- The ZIP packager will replace this with the Git hash.
 	local releaseString
 	--[=[@alpha@
 	-- The following code will only be present in alpha ZIPs.
@@ -186,7 +187,7 @@ public.isTestBuild = IsPublicTestClient() -- PTR/beta
 do
 	local _, _, _, build = GetBuildInfo()
 	public.isBeta = public.isTestBuild and build >= 130000
-	public.isNext = build >= 120105
+	public.isNext = build >= 120200
 end
 
 -- Version
@@ -220,6 +221,7 @@ local fakeZones = { -- Fake zones used as GUI menus
 }
 
 do
+	local forever = "BigWigs_Forever"
 	local c = "BigWigs_Classic"
 	local bc = "BigWigs_BurningCrusade"
 	local wotlk = "BigWigs_WrathOfTheLichKing"
@@ -232,6 +234,7 @@ do
 	local df = "BigWigs_Dragonflight"
 	local tww = "BigWigs_TheWarWithin"
 	local mn = "BigWigs_Midnight"
+	local lw_forever = "LittleWigs_Forever"
 	local lw_c = "LittleWigs_Classic"
 	local lw_bc = "LittleWigs_BurningCrusade"
 	local lw_wotlk = "LittleWigs_WrathOfTheLichKing"
@@ -249,10 +252,10 @@ do
 
 	if public.isForever then
 		public.currentExpansion = {
-			name = c,
+			name = forever,
 			bigWigsBundled = {},
-			littleWigsName = lw_c,
-			littleWigsDefault = lw_c,
+			littleWigsName = lw_forever,
+			littleWigsDefault = lw_forever,
 			littleWigsBundled = {},
 			currentSeason = {},
 			zones = {},
@@ -341,7 +344,9 @@ do
 				[1592] = "BigWigs_Sporefall",
 				[2987] = "BigWigs_MidnightLairs",
 				[3004] = "BigWigs_TheVenomousAbyss",
-				[3095] = public.isNext and "BigWigs_TheUnbindingOfKithix" or nil,
+				[3095] = "BigWigs_TheUnbindingOfKithix",
+				[3051] = public.isNext and "BigWigs_TheWorldcore" or nil,
+				[3086] = public.isNext and "BigWigs_MidnightLairs" or nil,
 			}
 		}
 	else -- Retail
@@ -362,14 +367,22 @@ do
 				lw_cs,
 			},
 			currentSeason = {
-				[2813] = lw_cs, -- Murder Row
-				[2825] = lw_cs, -- Den of Nalorakk
-				[2859] = lw_cs, -- The Blinding Vale
-				[2923] = lw_cs, -- Voidscar Arena
-				[2993] = lw_cs, -- Altar of Fangs
-				[2521] = lw_cs, -- Ruby Life Pools
-				[1877] = lw_cs, -- Temple of Sethraliss
-				[1762] = lw_cs, -- Kings' Rest
+				[2813] = not public.isNext and lw_cs or nil, -- Murder Row
+				[2825] = not public.isNext and lw_cs or nil, -- Den of Nalorakk
+				[2859] = not public.isNext and lw_cs or nil, -- The Blinding Vale
+				[2923] = not public.isNext and lw_cs or nil, -- Voidscar Arena
+				[2993] = not public.isNext and lw_cs or nil, -- Altar of Fangs
+				[2521] = not public.isNext and lw_cs or nil, -- Ruby Life Pools
+				[1877] = not public.isNext and lw_cs or nil, -- Temple of Sethraliss
+				[1762] = not public.isNext and lw_cs or nil, -- Kings' Rest
+				[1195] = public.isNext and lw_cs or nil, -- Iron Docks
+				[2811] = public.isNext and lw_cs or nil, -- Magisters' Terrace
+				[2874] = public.isNext and lw_cs or nil, -- Maisara Caverns
+				[2284] = public.isNext and lw_cs or nil, -- Sanguine Depths
+				[725] = public.isNext and lw_cs or nil, -- The Stonecore
+				[1841] = public.isNext and lw_cs or nil, -- The Underrot
+				[3062] = public.isNext and lw_cs or nil, -- Thraegar's Stand
+				[2451] = public.isNext and lw_cs or nil, -- Uldaman: Legacy of Tyr
 			},
 			zones = {
 				[2939] = "BigWigs_TheDreamrift",
@@ -378,17 +391,22 @@ do
 				[1592] = "BigWigs_Sporefall",
 				[2987] = "BigWigs_MidnightLairs",
 				[3004] = "BigWigs_TheVenomousAbyss",
-				[3095] = public.isNext and "BigWigs_TheUnbindingOfKithix" or nil,
+				[3095] = "BigWigs_TheUnbindingOfKithix",
+				[3051] = public.isNext and "BigWigs_TheWorldcore" or nil,
+				[3086] = public.isNext and "BigWigs_MidnightLairs" or nil,
 			}
 		}
 	end
 
 	public.zoneTbl = {
 		[533] = (public.isVanilla or public.isTBC) and c or wotlk, -- Naxxramas
-		[249] = (public.isVanilla or public.isTBC) and c or wotlk, -- Onyxia's Lair
+		[249] = (public.isVanilla or public.isTBC) and c or public.isForever and forever or wotlk, -- Onyxia's Lair
 		[568] = (public.isTBC or public.isWrath) and bc or lw_cata, -- Zul'Aman
 		[-947] = public.isRetail and bfa or (public.isVanilla and not public.isSeasonOfDiscovery and c) or nil, -- Azeroth (Fake Menu)
 
+		--[[ BigWigs: Forever ]]--
+		[2981] = public.isForever and forever or nil, -- Hyjal Summit
+		[3052] = public.isForever and forever or nil, -- The Barrow Deeps
 		--[[ BigWigs: Classic ]]--
 		[48] = public.isSeasonOfDiscovery and c or nil, -- Blackfathom Deeps [Classic Season of Discovery Only]
 		[90] = public.isSeasonOfDiscovery and c or nil, -- Gnomeregan [Classic Season of Discovery Only]
@@ -478,29 +496,31 @@ do
 		[1592] = mn, -- Sporefall
 		[2987] = mn, -- The Tidebound Grotto
 		[3004] = mn, -- The Venomous Abyss
-		[3095] = public.isNext and mn or nil, -- The Unbinding of Kith'ix
+		[3095] = mn, -- The Unbinding of Kith'ix
+		[3051] = public.isNext and mn or nil, -- The Worldcore
+		[3086] = public.isNext and mn or nil, -- The Gearhold
 
 
 		--[[ LittleWigs: Classic ]]--
-		[33] = not (public.isVanilla or public.isTBC or public.isWrath) and lw_cata or nil, -- Shadowfang Keep
-		--[34] = lw_c, -- The Stockade
-		[36] = (public.isVanilla or public.isTBC or public.isWrath) and lw_c or lw_cata, -- Deadmines
-		--[43] = lw_c, -- Wailing Caverns
-		--[47] = lw_c, -- Razorfen Kraul
-		--[48] = lw_c, -- Blackfathom Deeps
-		--[70] = lw_c, -- Uldaman
-		--[90] = lw_c, -- Gnomeregan
-		--[109] = lw_c, -- Sunken Temple
-		--[129] = lw_c, -- Razorfen Downs
-		--[189] = lw_c, -- Scarlet Monastery
-		[209] = lw_c, -- Zul'Farrak
-		[229] = lw_c, -- Blackrock Spire
-		--[230] = lw_c, -- Blackrock Depths
-		--[289] = lw_c, -- Scholomance
-		[329] = lw_c, -- Stratholme
-		--[349] = lw_c, -- Maraudon
-		--[389] = lw_c, -- Ragefire Chasm
-		[429] = lw_c, -- Dire Maul
+		[33] = not (public.isForever or public.isVanilla or public.isTBC or public.isWrath) and lw_cata or nil, -- Shadowfang Keep
+		--[34] = public.isForever and lw_forever or lw_c, -- The Stockade
+		[36] = (public.isVanilla or public.isTBC or public.isWrath) and lw_c or public.isForever and lw_forever or lw_cata, -- Deadmines
+		--[43] = public.isForever and lw_forever or lw_c, -- Wailing Caverns
+		--[47] = public.isForever and lw_forever or lw_c, -- Razorfen Kraul
+		--[48] = public.isForever and lw_forever or lw_c, -- Blackfathom Deeps
+		--[70] = public.isForever and lw_forever or lw_c, -- Uldaman
+		--[90] = public.isForever and lw_forever or lw_c, -- Gnomeregan
+		--[109] = public.isForever and lw_forever or lw_c, -- Sunken Temple
+		--[129] = public.isForever and lw_forever or lw_c, -- Razorfen Downs
+		--[189] = public.isForever and lw_forever or lw_c, -- Scarlet Monastery
+		[209] = public.isForever and lw_forever or lw_c, -- Zul'Farrak
+		[229] = public.isForever and lw_forever or lw_c, -- Blackrock Spire
+		--[230] = public.isForever and lw_forever or lw_c, -- Blackrock Depths
+		--[289] = public.isForever and lw_forever or lw_c, -- Scholomance
+		[329] = public.isForever and lw_forever or lw_c, -- Stratholme
+		--[349] = public.isForever and lw_forever or lw_c, -- Maraudon
+		--[389] = public.isForever and lw_forever or lw_c, -- Ragefire Chasm
+		[429] = public.isForever and lw_forever or lw_c, -- Dire Maul
 		[2784] = public.isSeasonOfDiscovery and lw_c or nil, -- Demon Fall Canyon [Classic Season of Discovery Only]
 		[2875] = public.isSeasonOfDiscovery and lw_c or nil, -- Karazhan Crypts [Classic Season of Discovery Only]
 		--[[ LittleWigs: The Burning Crusade ]]--
@@ -664,6 +684,7 @@ do
 		[2915] = lw_mn, -- Nexus-Point Xenas
 		[2923] = lw_mn, -- Voidscar Arena
 		[2993] = lw_mn, -- Altar of Fangs
+		[3062] = public.isNext and lw_mn or nil, -- Thraegar's Stand
 		--[[ LittleWigs: Midnight Delves ]]--
 		[2933] = lw_delves, -- Collegiate Calamity
 		[2952] = lw_delves, -- The Shadow Enclave
@@ -677,9 +698,11 @@ do
 		[2979] = lw_delves, -- Shadowguard Point
 		[3003] = lw_delves, -- The Darkway
 		[3038] = lw_delves, -- Gnarldor Isle
-		[3043] = public.isNext and lw_delves or nil, -- The Labyrinth of Kindo'jan
+		[3043] = lw_delves, -- The Labyrinth of Kindo'jan
 		[3077] = lw_delves, -- The Ring of Glory
 		[3079] = lw_delves, -- Venomfall Deeps
+		[3097] = public.isNext and lw_delves or nil, -- Coreway Descent
+		[3153] = public.isNext and lw_delves or nil, -- The Letting Chamber
 	}
 	public.remappedZones = {
 		[2827] = 2213, -- Horrific Vision of Stormwind (Revisited) -> Horrific Vision of Stormwind
@@ -744,7 +767,7 @@ local Popup
 do
 	local popupDelay = {}
 	local isShowingPopup = false
-	Popup = public.isRetail and function(msg, focus, height)
+	Popup = public.isModern and function(msg, focus, height)
 		local frame = CreateFrame("Frame", nil, UIParent, focus and "PortraitFrameTexturedBaseTemplate" or "PortraitFrameFlatBaseTemplate")
 		frame:SetFrameStrata("DIALOG")
 		frame:SetFrameLevel(300)
@@ -1430,6 +1453,7 @@ do
 		BigWigs_Core = true,
 		BigWigs_Plugins = true,
 		BigWigs_Options = true,
+		BigWigs_Forever = true,
 		BigWigs_Classic = true,
 		BigWigs_BurningCrusade = true,
 		BigWigs_WrathOfTheLichKing = true,
@@ -1442,6 +1466,7 @@ do
 		BigWigs_Dragonflight = true,
 		BigWigs_TheWarWithin = true,
 		LittleWigs = true,
+		LittleWigs_Forever = true,
 		LittleWigs_Classic = true,
 		LittleWigs_BurningCrusade = true,
 		LittleWigs_WrathOfTheLichKing = true,
@@ -1459,6 +1484,8 @@ do
 		BigWigs_MarchOnQuelDanas = true,
 		BigWigs_Sporefall = true,
 		BigWigs_TheVenomousAbyss = true,
+		BigWigs_TheUnbindingOfKithix = true,
+		BigWigs_TheWorldcore = true,
 	}
 	-- Try to teach people not to force load our modules.
 	for i = 1, GetNumAddOns() do
@@ -1538,7 +1565,7 @@ do
 		end
 	end
 
-	if printMissingExpansionAddon and public.isClassic then
+	if printMissingExpansionAddon and not public.isRetail then
 		delayedMessages[#delayedMessages+1] = L.missingAddOnRaidWarning:format(public.currentExpansion.name)
 		Popup(L.missingAddOnPopup:format(public.currentExpansion.name), true)
 	else
@@ -1681,28 +1708,18 @@ end
 -- DBM version collection & faking
 --
 
-local myNameForDBMSync -- Why does DBM still complicate its comms with useless data? Who knows.
-if public.isForever then
-	myNameForDBMSync = public.UnitName("player")
-else
-	local name = public.UnitName("player")
-	local realm = GetRealmName()
-	local normalizedPlayerRealm = realm:gsub("[%s-]+", "") -- Has to mimic DBM code
-	myNameForDBMSync = name .."-".. normalizedPlayerRealm
-end
-
 do
-	local DBMdotRevision = "20261107040814" -- The changing version of the local client, changes with every new zip using the project-date-integer packager replacement.
-	local DBMdotDisplayVersion = "12.1.20" -- "N.N.N" for a release and "N.N.N alpha" for the alpha duration.
-	local DBMdotReleaseRevision = "20261106000000" -- Hardcoded time, manually changed every release, they use it to track the highest release version, a new DBM release is the only time it will change.
+	local DBMdotRevision = "20261209044810" -- The changing version of the local client, changes with every new zip using the project-date-integer packager replacement.
+	local DBMdotDisplayVersion = "12.1.27" -- "N.N.N" for a release and "N.N.N alpha" for the alpha duration.
+	local DBMdotReleaseRevision = "20261208000000" -- Hardcoded time, manually changed every release, they use it to track the highest release version, a new DBM release is the only time it will change.
 	local protocol = 3
 	local versionPrefix = "V"
-	local PForceDisable = 27
+	local PForceDisable = 28
 
 	local timer = nil
 	local function sendDBMMsg()
 		if IsInGroup() then
-			local msg = myNameForDBMSync.."\t"..protocol.."\t".. versionPrefix .."\t".. DBMdotRevision.."\t"..DBMdotReleaseRevision.."\t"..DBMdotDisplayVersion.."\t"..myLocale.."\ttrue\t"..PForceDisable.."\t0\t0"
+			local msg = "\t"..protocol.."\t".. versionPrefix .."\t".. DBMdotRevision.."\t"..DBMdotReleaseRevision.."\t"..DBMdotDisplayVersion.."\t"..myLocale.."\ttrue\t"..PForceDisable.."\t0\t0"
 			local result = SendAddonMessage(dbmPrefix, msg, IsInGroup(2) and "INSTANCE_CHAT" or "RAID") -- LE_PARTY_CATEGORY_INSTANCE = 2
 			if type(result) == "number" and result ~= 0 then
 				if result == 3 or result == 8 or result == 9 then -- AddonMessageThrottle, ChannelThrottle, GeneralError
@@ -1755,7 +1772,7 @@ function mod:CHAT_MSG_ADDON(prefix, msg, channel, sender)
 		sender = Ambiguate(sender, "none")
 		if subPrefix == "V" or subPrefix == "H" then
 			self:DBM_VersionCheck(subPrefix, sender, arg1, arg2, arg3)
-		elseif subPrefix == "U" or subPrefix == "PT" or subPrefix == "M" or subPrefix == "BT" then
+		elseif subPrefix == "U" or subPrefix == "M" or subPrefix == "BT" then
 			if subPrefix == "BT" then
 				loadAndEnableCore() -- Force enable the core when receiving a break timer.
 			end
@@ -1971,11 +1988,16 @@ do
 		[2177] = cap, -- Arathi Basin (Players vs AI Brawl)
 		[529] = cap, -- Arathi Basin (Classic)
 		[1191] = cap, -- Ashran
+		[2997] = cap, -- Darkspear Islands
+		[2656] = cap, -- Deephaul Ravine
 		[2245] = cap, -- Deepwind Gorge
+		[1105] = cap, -- Deepwind Gorge (Classic / Deepwind Dunk Brawl)
 		[566] = cap, -- Eye of the Storm
 		[968] = cap, -- Eye of the Storm (Rated BG)
 		[761] = cap, -- Gilneas
 		[628] = cap, -- Isle of Conquest
+		[2799] = cap, -- Slayer's Rise
+		[998] = cap, -- Temple of Kotmogu
 		[726] = cap, -- Twin Peaks
 		[2106] = cap, -- Warsong Gulch
 		[489] = cap, -- Warsong Gulch (Classic)
@@ -1998,7 +2020,7 @@ do
 				loadAndEnableCore()
 			end
 			loadZone(instanceID)
-			if not public.isRetail then -- Not retail, register target events in instances
+			if public.isClassic then -- Not retail/forever, register target events in instances
 				RegisterUnitTargetEvents()
 			elseif areEventsRegistered then -- Retail, make sure events weren't left registered as we enter the instance
 				UnregisterUnitTargetEvents()
@@ -2092,7 +2114,7 @@ do
 				sysprint("Failed to ask for versions. Error code: ".. result)
 				geterrorhandler()("BigWigs: Failed to ask for versions. Error code: ".. result)
 			end
-			local dbmResult = SendAddonMessage(dbmPrefix, myNameForDBMSync.."\t1\tH\t", groupType == 3 and "INSTANCE_CHAT" or "RAID") -- Also request DBM versions
+			local dbmResult = SendAddonMessage(dbmPrefix, "\t1\tH\t", groupType == 3 and "INSTANCE_CHAT" or "RAID") -- Also request DBM versions
 			if type(dbmResult) == "number" and dbmResult ~= 0 and dbmResult ~= 11 then -- 0=Success, 11=AddOnMessageLockdown
 				sysprint("Failed to ask for _ versions. Error code: ".. dbmResult)
 				geterrorhandler()("BigWigs: Failed to ask for _ versions. Error code: ".. dbmResult)

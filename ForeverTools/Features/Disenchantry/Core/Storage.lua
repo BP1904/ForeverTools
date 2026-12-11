@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -54,6 +54,7 @@ function Storage.Normalize(input)
     if data.minimapAngle ~= nil and data.minimap.minimapPos == nil then data.minimap.minimapPos = data.minimapAngle end
     if data.hidden ~= nil and data.minimap.hide == nil then data.minimap.hide = data.hidden and true or false end
     data.minimapAngle, data.hidden = nil, nil
+    data.showSalvagerValue = data.showSalvagerValue == true
     data.profitProtection = data.profitProtection==true
     local margin=tonumber(data.minDEProfitPercent)
     data.minDEProfitPercent=margin and margin==margin and margin>=0 and margin<=1000 and margin or 0

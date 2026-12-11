@@ -1,0 +1,13 @@
+SkillUp Forever v1.22.2 and bundled ForeverCore v1.18.9, cjber / Cillian Berragan.
+Original source: https://github.com/cjber/skillup-forever/releases/tag/v1.22.2
+Core: https://github.com/cjber/forever-core/releases/tag/v1.18.9
+GPL-3.0-or-later. LICENSE.txt and THIRD_PARTY.md accompany both components.
+Original release archive and checksums retained in .tools/skillup in the workspace.
+Changes made for ForeverTools: embedded package loader, private global environment,
+own saved variables, prefixed frame/template names, adapted asset paths and Escape
+registration, module menu and slash command, migration and reload-based lifecycle.
+Added ForeverTools as an auction price provider with scan age and invalidation.
+Original mathematics, recipe data, secure craft buttons and UI behavior retained.
+Reproducible importer: tools/import_skillup.py in the development workspace.
+
+Updated packaging: upstream core/host wrappers are unwrapped for the existing private ForeverTools loader; standalone core 1.18.9 is isolated from external copies.

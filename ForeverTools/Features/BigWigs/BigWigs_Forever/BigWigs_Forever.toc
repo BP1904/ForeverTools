@@ -1,0 +1,66 @@
+## Interface: 16001
+## AllowLoadGameType: camelot
+## ExcludeLoadGameType: standard, classic
+
+## Title: BigWigs [|cffeda55fForever|r]
+## Title-zhCN: BigWigs [|cffeda55fForever|r]
+## Title-zhTW: BigWigs [|cffeda55fForever|r]
+## Title-deDE: BigWigs [|cffeda55fForever|r]
+## Title-frFR: BigWigs [|cffeda55fForever|r]
+## Title-itIT: BigWigs [|cffeda55fForever|r]
+## Title-koKR: BigWigs [|cffeda55fForever|r]
+## Title-ruRU: BigWigs [|cffeda55fForever|r]
+## Title-ptBR: BigWigs [|cffeda55fForever|r]
+## Title-esES: BigWigs [|cffeda55fForever|r]
+## Title-esMX: BigWigs [|cffeda55fForever|r]
+## Notes: A collection of BigWigs modules For WoW Forever.
+## Notes-zhCN: A collection of BigWigs modules For WoW Forever.
+## Notes-zhTW: A collection of BigWigs modules For WoW Forever.
+## Notes-deDE: A collection of BigWigs modules For WoW Forever.
+## Notes-frFR: A collection of BigWigs modules For WoW Forever.
+## Notes-itIT: A collection of BigWigs modules For WoW Forever.
+## Notes-koKR: A collection of BigWigs modules For WoW Forever.
+## Notes-ruRU: A collection of BigWigs modules For WoW Forever.
+## Notes-ptBR: A collection of BigWigs modules For WoW Forever.
+## Notes-esES: A collection of BigWigs modules For WoW Forever.
+## Notes-esMX: A collection of BigWigs modules For WoW Forever.
+
+## LoadOnDemand: 1
+## Dependencies: BigWigs
+## Version: v12.1.1
+## IconTexture: Interface\AddOns\BigWigs\Media\Icons\minimap_legacy.tga
+
+## X-Category: Raid
+## X-License: All Rights Reserved: You are free to fork and modify on GitHub, please ask us about anything else.
+## X-Website: https://github.com/BigWigsMods/BigWigs_Forever
+## X-Curse-Project-ID: 1863778
+## X-Wago-ID: 56nbJa69
+## X-BigWigs-LoadOn-InstanceId: 249, 2981, 3052
+## X-BigWigs-Minimum: 425
+
+!Locales\[TextLocale].lua [AllowLoadTextLocale deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW]
+
+HyjalSummit\Bandalar.lua
+HyjalSummit\OldGloomlurker.lua
+HyjalSummit\Gharalis.lua
+HyjalSummit\Kathris.lua
+HyjalSummit\PriestessOfTheEclipse.lua
+HyjalSummit\Alaro.lua
+HyjalSummit\TrackerStillwind.lua
+HyjalSummit\AncientOfDecay.lua
+HyjalSummit\TimeLostBattalion.lua
+HyjalSummit\SylvestrisAndStormwraith.lua
+HyjalSummit\CouncilOfThorns.lua
+HyjalSummit\NythusTheDreambound.lua
+HyjalSummit\TheWildKing.lua
+OnyxiasLair\Onyxia.lua
+TheBarrowDeeps\Chillhowl.lua
+TheBarrowDeeps\KhalithTheDreadspinner.lua
+TheBarrowDeeps\Amethrax.lua
+TheBarrowDeeps\ElderTangleclaw.lua
+TheBarrowDeeps\WellOfSorrow.lua
+TheBarrowDeeps\RavusAndDarlissa.lua
+TheBarrowDeeps\DellynarSongwood.lua
+TheBarrowDeeps\SonyaDarkhollow.lua
+
+!Options.lua

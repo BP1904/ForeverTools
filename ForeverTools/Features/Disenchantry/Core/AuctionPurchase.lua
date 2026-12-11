@@ -1,4 +1,4 @@
--- Embedded from Disenchantry 1.2.6 (MIT); see LICENSE.txt and NOTICE.txt.
+-- Embedded from Disenchantry 1.3.7 (MIT); see LICENSE.txt and NOTICE.txt.
 local _, FT = ...
 local GetLocale = GetLocale or function() return "deDE" end
 local function LoadComponent(...)
@@ -17,7 +17,6 @@ function Buy.Cancel(state)
 end
 local function request(name)
     Buy.pending, Buy.waiting = name, nil
-    Buy.deadline = GetTime()+15
 end
 function Buy.Prepare(row)
     if not ns.IsEnabled() then return end
@@ -27,6 +26,7 @@ function Buy.Prepare(row)
     Buy.row = {}
     for k,v in pairs(row) do Buy.row[k]=v end -- freeze the exact displayed lot
     Buy.active, Buy.state = true, "checking"
+    Buy.deadline = GetTime()+15
     request("SendSearchQuery")
     changed()
 end
@@ -68,7 +68,14 @@ end
 function Buy.OnEvent(event, key, message)
     if not Buy.active then return end
     if event=="AUCTION_HOUSE_CLOSED" then Buy.Cancel(); return end
-    if event=="UI_ERROR_MESSAGE" then Buy.Cancel("failed"); return end
+    if event=="UI_ERROR_MESSAGE" then
+        if Buy.state=="sent" and type(message)=="string" and not (issecretvalue and issecretvalue(message)) then
+            if message==ERR_NOT_ENOUGH_MONEY then Buy.Cancel("money")
+            elseif message==ERR_AUCTION_DATABASE_ERROR or message==ERR_AUCTION_BID_OWN
+                or message==ERR_AUCTION_HIGHER_BID or message==ERR_AUCTION_ITEM_NOT_FOUND then Buy.Cancel("failed") end
+        end
+        return
+    end
     if event=="UI_INFO_MESSAGE" and Buy.state=="sent" and ERR_AUCTION_BID_PLACED
         and message==ERR_AUCTION_BID_PLACED then
         finish("bought"); return
@@ -89,6 +96,7 @@ function Buy.OnEvent(event, key, message)
     end
     if event~="ITEM_SEARCH_RESULTS_UPDATED" or not same(key,Buy.row.itemKey)
         or Buy.state~="checking" or not Buy.waiting then return end
+    if GetTime()>Buy.deadline then Buy.Cancel("stale"); return end
     Buy.waiting=nil
     local result=currentLot()
     if result then

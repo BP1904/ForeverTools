@@ -1,15 +1,19 @@
 local _, FT = ...
 local M = {
     title = "Händler & Taschen",
-    description = "Reparieren, Graues verkaufen, Jägermunition auffüllen und Taschen aufräumen. Umschalt beim Öffnen: kein Munitionskauf.",
-    defaults = {repair = true, sell = true, sort = true, ammo = true},
+    description = "Reparieren, Graues und Questreste verkaufen, Munition auffüllen und Taschen aufräumen. Questreste nur aus abgegebenen Quests (Questie). Umschalt: kein Munitionskauf.",
+    defaults = {repair = true, sell = true, sellQuest = true, sort = true, ammo = true},
     options = {
         {key = "repair", title = "Alle mitgeführten Gegenstände reparieren"},
         {key = "sell", title = "Graue Gegenstände automatisch verkaufen"},
+        {key = "sellQuest", title = "Questreste abgegebener Quests verkaufen (Questie benötigt)"},
         {key = "ammo", title = "Jäger: Köcher / Munitionsbeutel auffüllen"},
         {key = "sort", title = "Danach WoWs „Taschen aufräumen“ starten"},
     },
 }
+M.actions = {{title = "Verkaufbare Questreste anzeigen", run = function()
+    if FT.questItems then FT.questItems:Preview() end
+end}}
 FT:RegisterModule("merchant", M)
 local C = C_Container
 local INTERVAL = 0.20
@@ -38,7 +42,7 @@ end
 function M:OnSettingsChanged()
     if not FT:IsEnabled("merchant") then
         self.run = nil
-    elseif self.run and self.run.phase == "sell" and not self.settings.sell then
+    elseif self.run and self.run.phase == "sell" and not self.settings.sell and not self.settings.sellQuest then
         -- Wait for an already-issued sale before starting any bag moves.
         self.run.stopSelling = true
     end
@@ -131,7 +135,8 @@ function M:Finish(reason)
     local run = self.run
     if not run then return end
     if run.sold > 0 then
-        FT:Print(run.sold .. " graue Gegenstände verkauft (" .. GetMoneyString(run.revenue) .. ").")
+        FT:Print(run.sold .. " Gegenstände verkauft, davon " .. (run.questSold or 0)
+            .. " Questreste (" .. GetMoneyString(run.revenue) .. ").")
     end
     if run.ammoBought and run.ammoBought > 0 then
         FT:Print(run.ammoBought .. " × " .. run.ammoName .. " nachgekauft.")
@@ -291,6 +296,10 @@ function M:SellTick()
                 removed = removed - current.stackCount
             end
             run.sold = run.sold + removed
+            if run.pending.quest then
+                run.questSold = (run.questSold or 0) + removed
+                FT:Print("Questrest verkauft: " .. run.pending.link .. " × " .. removed)
+            end
             run.revenue = run.revenue + removed * run.pending.price
             run.pending = nil
             run.lastChange = GetTime()
@@ -302,17 +311,20 @@ function M:SellTick()
             return
         end
     end
-    if not self.merchantOpen or not self.settings.sell or run.stopSelling then
+    if not self.merchantOpen or not (self.settings.sell or self.settings.sellQuest) or run.stopSelling then
         run.phase = "repairAfterSales"
         return
     end
     local waiting = false
+    local context = self.settings.sellQuest and FT.questItems and FT.questItems:Context()
     for _, position in ipairs(Bags()) do
         local item = Info(position)
         if item and not run.skipped[Key(position)] then
+            local kind = FT.questItems and FT.questItems:Classify(position.bag, position.slot, item, context) or "ordinary"
             if item.quality == nil then
                 waiting = true
-            elseif item.quality == 0 and not item.hasNoValue then
+            elseif (self.settings.sell and item.quality == 0 and kind == "ordinary"
+                or self.settings.sellQuest and kind == "sell") and not item.hasNoValue then
                 local _, _, _, _, _, _, _, _, _, _, price = C_Item.GetItemInfo(item.hyperlink or item.itemID)
                 if item.isLocked or price == nil then
                     waiting = true
@@ -325,7 +337,7 @@ function M:SellTick()
                         return
                     end
                     run.pending = {position = position, link = item.hyperlink, count = item.stackCount,
-                        price = price, time = GetTime()}
+                        price = price, time = GetTime(), quest = kind == "sell"}
                     C.UseContainerItem(position.bag, position.slot)
                     return
                 end
@@ -388,7 +400,7 @@ function M:Tick()
         run.settleAt = GetTime()
     elseif run.phase == "settle" then
         if GetTime() - run.settleAt >= 0.5 then
-            if run.saleFailed then FT:Print("Einige graue Gegenstände konnten nicht verkauft werden.") end
+            if run.saleFailed then FT:Print("Einige Gegenstände konnten nicht verkauft werden.") end
             run.phase = "repairBags"
             run.bagRepairStarted = GetTime()
             run.bagRepairSkipped = {}

@@ -26,6 +26,11 @@ local function Read(fn, fallback, ...)
     return value
 end
 local function Combat() return InCombatLockdown() end
+local function PvP()
+    if not IsInInstance then return false end
+    local ok, _, kind=pcall(IsInInstance)
+    return ok and not Secret(kind) and (kind=="pvp" or kind=="arena")
+end
 local function Name(unit)
     return Read(GetUnitName, nil, unit, true) or Read(UnitName, nil, unit)
 end
@@ -67,6 +72,7 @@ function M:Profile(name)
 end
 
 function M:ScanSpells()
+    self.castCatalog=nil
     self.spells, self.greater = {}, {}
     for id, entry in pairs(D.blessings) do
         if ValidBlessing(id) then
@@ -84,13 +90,16 @@ end
 
 function M:ScanAuras()
     self.auraSpells={}
+    self.auraIndexBySpell,self.auraIndexByName={},{}
     for index,baseID in ipairs(D.auras) do
+        for _,id in ipairs(D.auraRanks[index]) do self.auraIndexBySpell[id]=index end
         for _,id in ipairs(D.auraRanks[index]) do
             if Known(id) then self.auraSpells[index]=id; break end
         end
         -- The spellbook resolves the currently usable rank/override by localized aura name.
         -- This also handles client-specific IDs that are absent from the static rank families.
         local name=Spell(baseID)
+        if name then self.auraIndexByName[name]=index end
         if C_SpellBook and C_SpellBook.FindSpellBookSlotForSpell and C_SpellBook.GetSpellBookItemInfo then
             local ok,slot,bank=pcall(C_SpellBook.FindSpellBookSlotForSpell,name or baseID)
             if ok and not Secret(slot) and slot then
@@ -106,6 +115,12 @@ function M:ScanAuras()
                 if type(id)=="number" and id>0 and name and Spell(id)==name then self.auraSpells[index]=id end
             end
         end
+        local id=self.auraSpells[index]
+        if id then
+            self.auraIndexBySpell[id]=index
+            local resolved=Spell(id)
+            if resolved then self.auraIndexByName[resolved]=index end
+        end
     end
     self.auraCapabilities[self.player]={}
     for index in pairs(self.auraSpells) do self.auraCapabilities[self.player][index]=true end
@@ -113,6 +128,61 @@ end
 
 function M:AuraSpell(index)
     return self.auraSpells and self.auraSpells[index]
+end
+
+function M:AuraIndex(id)
+    if Secret(id) or type(id)~="number" then return end
+    return self.auraIndexBySpell[id] or self.auraIndexByName[Spell(id)]
+end
+
+-- Aura assignment and the currently active personal aura are independent.
+-- The native stance bar reports our own toggle even when buff scans are hidden.
+function M:ActiveAura()
+    if Read(UnitIsDeadOrGhost,false,"player") then return nil,true end
+    local count=Read(GetNumShapeshiftForms,0)
+    local recognized,uncertain=false,false
+    if GetShapeshiftFormInfo and type(count)=="number" then
+        for index=1,math.min(count,20) do
+            local ok,_,active,_,id=pcall(GetShapeshiftFormInfo,index)
+            local aura=ok and self:AuraIndex(id)
+            if aura then
+                recognized=true
+                if Secret(active) then uncertain=true
+                elseif active==true or active==1 then return id,true end
+            elseif not ok or Secret(id) then uncertain=true end
+        end
+        if recognized and not uncertain then return nil,true end
+    end
+    -- Some clients do not expose paladin forms. Keep normal aura scans as fallback.
+    local player=self.byName[self.player]
+    if not player then return nil,false end
+    uncertain=false
+    for index,id in ipairs(D.auras) do
+        local spell=self:AuraSpell(index) or id
+        local left=self:Remaining(player,Spell(spell))
+        if left and left>0 then return spell,true end
+        if left==nil then uncertain=true end
+    end
+    return nil,not uncertain
+end
+
+function M:DisplayAuraSpell()
+    local assigned=self:AuraSpell(self:Profile(self.player).aura)
+    if assigned then return assigned end
+    local active=self:ActiveAura()
+    return active
+end
+
+function M:AuraStatus()
+    local id=self:AuraSpell(self:Profile(self.player).aura) or self.currentAuraID
+    if not id then return end
+    local name=Spell(id)
+    if self.currentAuraKnown then
+        local active=self.currentAuraID and self:AuraIndex(self.currentAuraID)==self:AuraIndex(id)
+        return name,active and math.huge or 0,id
+    end
+    local player=self.byName[self.player]
+    return name,player and self:Remaining(player,name) or nil,id
 end
 
 function M:Roster()
@@ -128,6 +198,8 @@ function M:Roster()
                     guid=Read(UnitGUID, name, unit), tank=Read(UnitGroupRolesAssigned, "", unit)=="TANK"
                         or Read(GetPartyAssignment, false, "MAINTANK", unit)}
                 list[#list+1] = row; byName[name] = row; byUnit[unit] = row
+                -- The player's raid alias may be restricted even when player is readable.
+                if name==self.player then row.unit="player"; byUnit.player=row end
             end
         end
     end
@@ -155,6 +227,125 @@ function M:Assignment(row, owner)
     return ValidBlessing(p.players[row.name]) or ValidBlessing(p.classes[row.class]) or 0
 end
 
+-- Successful casts are evidence, clicks alone are not. This memory is used
+-- only while aura queries are blocked (Forever battlegrounds in particular).
+function M:CastInfo(id)
+    if Secret(id) or type(id)~="number" then return end
+    local name=Spell(id)
+    if not name then return end
+    if self.castCatalog then
+        local entry=self.castCatalog[id] or self.castCatalog[name]
+        if entry then return name,entry[1],entry[2] end
+        return
+    end
+    self.castCatalog={}
+    local function Add(rank,kind,duration)
+        local spell=Spell(rank)
+        self.castCatalog[rank]={kind,duration}
+        if spell then self.castCatalog[spell]={kind,duration} end
+    end
+    for blessing,entry in pairs(D.blessings) do
+        if blessing<=6 then
+            for _,ranks in ipairs({entry.normal,entry.greater}) do
+                for _,rank in ipairs(ranks) do
+                    Add(rank,"blessing",3600)
+                end
+            end
+        end
+    end
+    for _,rank in ipairs({1022,5599,10278,1044,6940,20729,27147,27148}) do
+        Add(rank,"short")
+    end
+    for _,rank in ipairs(D.seals) do
+        Add(rank,"seal",30)
+    end
+    Add(D.fury,"fury",1800)
+    local entry=self.castCatalog[id] or self.castCatalog[name]
+    if entry then return name,entry[1],entry[2] end
+end
+
+function M:CastTarget(name)
+    if Secret(name) or type(name)~="string" then return end
+    if self.byName[name] then return self.byName[name] end
+    if self.byUnit[name] then return self.byUnit[name] end
+    local match
+    for _,row in ipairs(self.roster) do
+        if row.name:match("^[^-]+") == name or row.name:match("^%S+")==name then
+            if match then return end -- A first name shared by two players is ambiguous.
+            match=row
+        end
+    end
+    return match
+end
+
+function M:NoteButtonCast(button,mouse)
+    local spell=button:GetAttribute(mouse=="RightButton" and "spell2" or "spell1")
+    local row=button.castRow or (button:GetAttribute("unit")=="player" and self.byName[self.player])
+    if spell and row then self.clickCast={name=spell,row=row,at=GetTime()} end
+end
+
+function M:CastSent(unit,target,guid,id)
+    if Secret(unit) or unit~="player" then return end
+    self.pendingCast=nil
+    if Secret(guid) or type(guid)~="string" then return end
+    local name,kind=self:CastInfo(id)
+    if not kind then return end
+    local row=self:CastTarget(target)
+    local click=self.clickCast
+    if not row and click and GetTime()-click.at<1 and click.name==name then row=click.row end
+    if kind=="seal" or kind=="fury" then row=self.byName[self.player] end
+    self.clickCast=nil
+    if row then self.pendingCast={guid=guid,id=id,row=row,at=GetTime()} end
+end
+
+function M:CastSucceeded(unit,guid,id)
+    if Secret(unit) or unit~="player" or Secret(guid) then return end
+    local name,kind,duration=self:CastInfo(id)
+    if not kind then return end
+    local pending=self.pendingCast
+    self.pendingCast=nil
+    local row
+    if pending and pending.guid==guid and pending.id==id and GetTime()-pending.at<8 then row=pending.row end
+    if kind=="seal" or kind=="fury" then row=self.byName[self.player] end
+    if not row or Read(UnitGUID,nil,row.unit)~=row.guid or Read(UnitIsDeadOrGhost,true,row.unit) then return end
+    -- A new seal or blessing replaces our previous cast on this recipient.
+    for key,entry in pairs(self.castMemory) do
+        if entry.guid==row.guid and (entry.kind==kind or (kind=="short" and entry.kind=="blessing")) then
+            self.castMemory[key]=nil; self.auraCache[key]=nil
+        end
+    end
+    if duration then
+        local key=row.guid.."|"..name
+        self.auraCache[key]=nil
+        self.castMemory[key]={guid=row.guid,name=name,kind=kind,expires=GetTime()+duration,at=GetTime()}
+    end
+    self:UpdateTimers()
+end
+
+function M:ForgetDead(row)
+    if not Read(UnitIsDeadOrGhost,false,row.unit) then return false end
+    local prefix=row.guid.."|"
+    for key in pairs(self.auraCache) do if key:sub(1,#prefix)==prefix then self.auraCache[key]=nil end end
+    for key,entry in pairs(self.castMemory) do if entry.guid==row.guid then self.castMemory[key]=nil end end
+    return true
+end
+
+function M:IsEstimated(row,id)
+    return self.estimatedBlessings[row.guid..":"..id] or false
+end
+
+-- Buffcheck can reuse confirmed personal blessings while its own scan is blocked.
+function M:RememberedPlayerBlessing()
+    if not self.byName or not self.castMemory then return end
+    local row=self.byName[self.player]
+    if not row or self:ForgetDead(row) or Read(UnitGUID,nil,"player")~=row.guid then return end
+    for _,entry in pairs(self.castMemory) do
+        if entry.kind=="blessing" and entry.guid==row.guid and entry.expires>GetTime() then
+            return {name=entry.name,expirationTime=entry.expires,estimated=true}
+        end
+    end
+end
+
 -- Reuse aura slots only within one display update; never across casts or events.
 function M:ReadHelpfulAura(unit, index)
     local snapshot = self.timerAuras
@@ -163,12 +354,22 @@ function M:ReadHelpfulAura(unit, index)
     local ok, aura
     if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
         ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, unit, index, "HELPFUL")
-    elseif UnitBuff then
-        ok, aura = pcall(function()
+    end
+    -- Forever's legacy adapter can expose a readable long-term buff even when
+    -- the modern slot is restricted. Never use hidden fields from either API.
+    local readable = ok and not Secret(aura) and (not aura or
+        (not Secret(aura.name) and type(aura.name)=="string" and
+        not Secret(aura.expirationTime) and type(aura.expirationTime)=="number"))
+    if not readable and UnitBuff then
+        local legacyOK, legacyAura, empty = pcall(function()
             local name, _, _, _, duration, expires = UnitBuff(unit, index)
-            if not name then return end
+            if Secret(name) or Secret(expires) then return end
+            if not name then return nil,true end
+            if type(name)~="string" or type(expires)~="number" then return end
             return {name=name, duration=duration, expirationTime=expires}
         end)
+        if legacyOK and legacyAura then ok, aura = true, legacyAura end
+        if legacyOK and empty and not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then ok,aura=true,nil end
     end
     if snapshot then
         if not slots then slots = {}; snapshot[unit] = slots end
@@ -177,25 +378,41 @@ function M:ReadHelpfulAura(unit, index)
     return ok, aura
 end
 
--- Unknown/secret auras retain only previously measured timers; never invent a full duration.
+-- Live observations take precedence over explicitly marked cast estimates.
 function M:Remaining(row, wanted)
     if not wanted then return 0 end
     if Read(UnitGUID, row.guid, row.unit) ~= row.guid then return nil end
     local cacheKey = row.guid .. "|" .. wanted
+    self.estimatedAuras[cacheKey]=nil
+    if self:ForgetDead(row) then return 0 end
     local cached = self.auraCache[cacheKey]
-    local hidden, found, expiration = false, false, nil
+    local hidden, found, expiration = PvP(), false, nil
+    -- Query the wanted blessing directly: unrelated hidden raid auras must
+    -- not obscure a buff whose identity and expiration remain readable.
+    local query=C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName
+    local direct=Read(query,nil,row.unit,wanted,"HELPFUL")
+    if type(direct)=="table" then
+        local expires=Read(function() return direct.expirationTime end)
+        if type(expires)=="number" then
+            self.auraCache[cacheKey]=expires==0 and math.huge or expires
+            return expires==0 and math.huge or math.max(0,expires-GetTime())
+        end
+    end
     for i=1,255 do
         local ok, aura = self:ReadHelpfulAura(row.unit, i)
-        if not ok or Secret(aura) then hidden=true; break end
-        if not aura then break end
-        local readable, matched, exp = pcall(function()
-            if Secret(aura.name) then return nil end
-            if aura.name ~= wanted then return false end
-            if Secret(aura.expirationTime) then return true, nil end
-            return true, aura.expirationTime
-        end)
-        if not readable or matched == nil then hidden=true
-        elseif matched then found=true; expiration=exp; break end
+        if not ok then hidden=true; break end
+        if Secret(aura) then hidden=true
+        else
+            if not aura then break end
+            local readable, matched, exp = pcall(function()
+                if Secret(aura.name) then return nil end
+                if aura.name ~= wanted then return false end
+                if Secret(aura.expirationTime) or type(aura.expirationTime)~="number" then return true, nil end
+                return true, aura.expirationTime
+            end)
+            if not readable or matched == nil then hidden=true
+            elseif matched then found=true; expiration=exp; break end
+        end
     end
     if found and expiration then
         if expiration == 0 then self.auraCache[cacheKey] = math.huge; return math.huge end
@@ -204,8 +421,20 @@ function M:Remaining(row, wanted)
     end
     if found or hidden then
         if cached then return math.max(0, cached - GetTime()) end
+        local memory=self.castMemory[cacheKey]
+        if memory and memory.expires>GetTime() then
+            self.estimatedAuras[cacheKey]=true
+            return memory.expires-GetTime()
+        end
+        self.castMemory[cacheKey]=nil
         return nil
     end
+    local memory=self.castMemory[cacheKey]
+    if memory and GetTime()-memory.at<1 then
+        self.estimatedAuras[cacheKey]=true
+        return math.max(0,memory.expires-GetTime())
+    end
+    self.castMemory[cacheKey]=nil
     self.auraCache[cacheKey] = nil
     return 0
 end
@@ -215,8 +444,16 @@ function M:BuffRemaining(row, id)
     if not entry then return 0 end
     local normal = self.spells[id] or Spell(entry.normal[#entry.normal])
     local a = self:Remaining(row, normal)
-    local b = 0
-    if #entry.greater > 0 then b = self:Remaining(row, self.greater[id] or Spell(entry.greater[#entry.greater])) end
+    local b,greater = 0
+    if #entry.greater > 0 then
+        greater=self.greater[id] or Spell(entry.greater[#entry.greater])
+        b=self:Remaining(row,greater)
+    end
+    local best=math.max(a or 0,b or 0)
+    local normalEstimate=normal and self.estimatedAuras[row.guid.."|"..normal]
+    local greaterEstimate=greater and self.estimatedAuras[row.guid.."|"..greater]
+    local measured=(a==best and not normalEstimate) or (b==best and not greaterEstimate)
+    self.estimatedBlessings[row.guid..":"..id]=best>0 and not measured or nil
     if a == nil or b == nil then
         if (a or 0) > 0 or (b or 0) > 0 then return math.max(a or 0, b or 0) end
         return nil
@@ -321,14 +558,30 @@ function M:Broadcast()
     end
 end
 
+function M:ResolveSyncName(name)
+    if type(name)~="string" or Secret(name) then return end
+    name=Unwire(name)
+    if self.byName[name] then return name end
+    local short=name:match("^([^-]+)")
+    local found
+    for _,row in ipairs(self.roster) do
+        -- Forever's chat sender can use UnitName (first name), while GetUnitName
+        -- and the assignment grid use the full character name including surname.
+        local full=row.name:match("^([^-]+)")
+        local unitName=Read(UnitName,nil,row.unit)
+        if short==full or short==unitName then
+            if found and found~=row.name then return end
+            found=row.name
+        end
+    end
+    return found
+end
+
 function M:Receive(prefix, message, channel, sender)
     if prefix~="PLPWR" or not self.settings.sync or not FT:IsEnabled("paladin") or type(message)~="string" or #message>255 then return end
     if channel~="PARTY" and channel~="RAID" and channel~="INSTANCE_CHAT" and channel~="WHISPER" then return end
-    -- Resolve only current roster names, including Forever surnames and realm suffixes.
-    if not self.byName[sender] then
-        local short = sender and sender:match("^([^-]+)")
-        if short and self.byName[short] then sender=short else return end
-    end
+    sender=self:ResolveSyncName(sender)
+    if not sender then return end
     if sender==self.player then return end
     if message=="REQ" then
         if not self.lastReply or GetTime()-self.lastReply>2 then self.lastReply=GetTime(); self:Broadcast() end
@@ -343,14 +596,17 @@ function M:Receive(prefix, message, channel, sender)
         for i=1,9 do p.classes[i]=tonumber(assignments:sub(i,i)) or 0 end
     end
     local owner, class, id=message:match("^ASSIGN (.+) (%d+) (%d+)$")
+    owner=self:ResolveSyncName(owner)
     class, id=tonumber(class),ValidBlessing(id)
     if owner and self.byName[owner] and self.byName[owner].class==5 and class and class>=1 and class<=9
         and id and self:CanControl(owner,sender) then self:Profile(owner).classes[class]=id end
     local bulkOwner, bulk=message:match("^PASSIGN (.+)@([0-8n]+)$")
+    bulkOwner=self:ResolveSyncName(bulkOwner)
     if bulkOwner and #bulk==9 and self.byName[bulkOwner] and self:CanControl(bulkOwner,sender) then
         for i=1,9 do self:Profile(bulkOwner).classes[i]=tonumber(bulk:sub(i,i)) or 0 end
     end
     local massOwner,massID=message:match("^MASSIGN (.+) (%d+)$")
+    massOwner=self:ResolveSyncName(massOwner)
     massID=ValidBlessing(massID)
     if massOwner and massID and self.byName[massOwner] and self:CanControl(massOwner,sender) then
         for i=1,9 do self:Profile(massOwner).classes[i]=massID end
@@ -367,7 +623,7 @@ function M:Receive(prefix, message, channel, sender)
         for entry in message:sub(9):gmatch("[^@]+") do
             local who, c, target, value=entry:match("^(%S+) (%d+) (%S+) (%d+)$")
             if who then
-                who,target,value=Unwire(who),Unwire(target),ValidBlessing(value)
+                who,target,value=self:ResolveSyncName(who),self:ResolveSyncName(target),ValidBlessing(value)
                 local row=self.byName[target]
                 if value and self.byName[who] and row and row.class==tonumber(c) and self:CanControl(who,sender) then
                     self:Profile(who).players[target]=value~=0 and value or nil
@@ -376,6 +632,7 @@ function M:Receive(prefix, message, channel, sender)
         end
     end
     local auraOwner,aura=message:match("^AASSIGN (.+) (%d+)$")
+    auraOwner=self:ResolveSyncName(auraOwner)
     aura=tonumber(aura)
     if auraOwner and aura and aura<=#D.auras and self.byName[auraOwner] and self:CanControl(auraOwner,sender) then
         self:Profile(auraOwner).aura=aura
@@ -387,8 +644,11 @@ function M:Receive(prefix, message, channel, sender)
         for i=1,8 do if tonumber(auraSkills:sub(i*2-1,i*2-1),16) then available[i]=true end end
         self.auraCapabilities[sender]=available
     end
-    if message=="FREEASSIGN YES" then self.freeassign[sender]=true
-    elseif message=="FREEASSIGN NO" then self.freeassign[sender]=nil end
+    -- Original PallyPower appends symbol counts and cooldowns to this message.
+    local free=message:match("^FREEASSIGN (YES)$") or message:match("^FREEASSIGN (NO)$")
+        or message:match("^FREEASSIGN (YES) | ") or message:match("^FREEASSIGN (NO) | ")
+    if free=="YES" then self.freeassign[sender]=true
+    elseif free=="NO" then self.freeassign[sender]=nil end
     if message=="SALV YES" then self.remoteSalvation[sender]=true
     elseif message=="SALV NO" then self.remoteSalvation[sender]=false end
     self.dirty=true
@@ -486,7 +746,10 @@ end
 local function Button(parent,text,x,y,width,callback,secure)
     local button=CreateFrame("Button",nil,parent,secure and "SecureActionButtonTemplate,UIPanelButtonTemplate" or "UIPanelButtonTemplate")
     button:SetSize(width or 90,24); button:SetPoint("TOPLEFT",x,y); button:SetText(text)
-    if secure then button:RegisterForClicks("AnyUp","AnyDown") else button:SetScript("OnClick",callback) end
+    if secure then
+        button:RegisterForClicks("AnyUp","AnyDown")
+        button:HookScript("PreClick",function(b,mouse) M:NoteButtonCast(b,mouse) end)
+    else button:SetScript("OnClick",callback) end
     return button
 end
 
@@ -537,7 +800,10 @@ function M:CreateBar()
         local b=CreateFrame("Button",nil,parent or frame,secure and
             "SecureHandlerEnterLeaveTemplate,SecureActionButtonTemplate" or nil)
         b:SetSize(100,28); b:SetPoint("TOPLEFT",x,y)
-        if secure then b:RegisterForClicks("AnyUp","AnyDown") end
+        if secure then
+            b:RegisterForClicks("AnyUp","AnyDown")
+            b:HookScript("PreClick",function(button,mouse) self:NoteButtonCast(button,mouse) end)
+        end
         b.background=b:CreateTexture(nil,"BACKGROUND")
         b.background:SetAllPoints(b); b.background:SetColorTexture(0.12,0.12,0.12,0.85)
         b.classIcon=b:CreateTexture(nil,"ARTWORK")
@@ -555,9 +821,18 @@ function M:CreateBar()
             end
             GameTooltip:SetOwner(button,"ANCHOR_RIGHT")
             GameTooltip:AddLine(button.title)
-            if button.auraName then GameTooltip:AddLine(button.auraName,1,1,1) end
+            local auraName=button.displayAuraName or button.auraName
+            if auraName then GameTooltip:AddLine(auraName,1,1,1) end
+            if button.displayAuraName and button.auraName and button.displayAuraName~=button.auraName then
+                GameTooltip:AddLine("Klick: "..button.auraName,0.8,0.8,0.8)
+            end
             if button.sealName then GameTooltip:AddLine(button.sealName,1,1,1) end
             if button.castRow then GameTooltip:AddLine("Ziel: "..button.castRow.name,1,1,1) end
+            if button.estimated then
+                GameTooltip:AddLine("~ Restzeit aus bestätigtem Zauber geschätzt; Entfernen des Buffs ist im Schlachtfeld nicht erkennbar.",1,0.8,0.3,true)
+            elseif button.state=="unknown" then
+                GameTooltip:AddLine("Buffdaten gesperrt. Eigene erfolgreiche Segen werden ab jetzt gemerkt.",0.8,0.8,0.8,true)
+            end
             GameTooltip:AddLine(button.hint or (secure and "Links: großer Segen, rechts: normal" or "Zuweisungen öffnen"),0.8,0.8,0.8)
             GameTooltip:Show()
         end
@@ -696,7 +971,7 @@ function M:RefreshBar()
     bar.salvation.preparedAt=nil; self:PrepareSmart(bar.salvation,nil,true)
     bar.salvation:SetShown(self:SalvationEnabled())
     local own=self:Profile(self.player)
-    for _,entry in ipairs({{bar.aura,self:AuraSpell(own.aura)},{bar.fury,D.fury},{bar.seal,D.seals[own.seal]}}) do
+    for _,entry in ipairs({{bar.aura,self:DisplayAuraSpell()},{bar.fury,D.fury},{bar.seal,D.seals[own.seal]}}) do
         local b,id=unpack(entry)
         local name=id and (b==bar.aura or Known(id)) and Spell(id)
         for _,mouse in ipairs({"1","2"}) do
@@ -1099,7 +1374,7 @@ function M:Refresh()
     local assignedID=self.selected==self.player and self:AuraSpell(p.aura) or D.auras[p.aura]
     self.assignedAura:SetText("Aura-Zuweisung: "..(Spell(assignedID) or "aus"))
     self.assignedAura:SetEnabled(self:CanControl(self.selected))
-    for _,entry in ipairs({{self.auraButton, self:AuraSpell(own.aura),"Aura"},{self.sealButton,D.seals[own.seal],"Siegel"},
+    for _,entry in ipairs({{self.auraButton, self:DisplayAuraSpell(),"Aura"},{self.sealButton,D.seals[own.seal],"Siegel"},
         {self.furyButton,D.fury,"Zorn"}}) do
         local button,id,label=unpack(entry)
         local name=id and (button==self.auraButton or Known(id)) and Spell(id)
@@ -1131,11 +1406,12 @@ end
 
 function M:PaintGroup(button,members,salvation)
     local have,need,special,unknown=0,0,0,false
-    local normalTime,specialTime
+    local normalTime,specialTime,estimated
     for _,row in ipairs(members) do
         local id=salvation and 4 or self:Assignment(row)
         if id>0 and (not salvation or not row.tank) then
             local left=self:BuffRemaining(row,id)
+            estimated=estimated or self:IsEstimated(row,id)
             local override=not salvation and self:Profile(self.player).players[row.name]
             if left==nil then unknown=true
             else
@@ -1155,11 +1431,12 @@ function M:PaintGroup(button,members,salvation)
     local colors={all={0.8,0,0,0.7},some={0.85,0.8,0.25,0.7},special={0.05,0.2,0.85,0.7},
         good={0,0.55,0,0.7},unknown={0.2,0.2,0.2,0.7}}
     button.state=state
+    button.estimated=estimated
     button.background:SetColorTexture(unpack(colors[state]))
     button.count:SetText(need+special>0 and tostring(need+special) or "")
     local minimum=normalTime
     if specialTime then minimum=math.min(minimum or math.huge,specialTime) end
-    button.time:SetText(minimum and BarTime(minimum) or unknown and BarTime(nil) or "")
+    button.time:SetText(minimum and ((estimated and "~" or "")..BarTime(minimum)) or unknown and BarTime(nil) or "")
     button.time2:SetText("")
 end
 
@@ -1171,6 +1448,7 @@ function M:UpdateTimers()
 end
 
 function M:PaintTimers()
+    self.currentAuraID,self.currentAuraKnown=self:ActiveAura()
     if self.bar and self.bar.frame:IsShown() then
         for i,b in ipairs(self.bar.classes) do
             local members={}
@@ -1184,7 +1462,7 @@ function M:PaintTimers()
                     local id=self:Assignment(row)
                     local left=self:BuffRemaining(row,id)
                     self:PaintGroup(p,{row})
-                    p.time:SetText(id>0 and BarTime(left) or "")
+                    p.time:SetText(id>0 and ((p.estimated and "~" or "")..BarTime(left)) or "")
                     p.time2:SetText(""); p.count:SetText("")
                     local dead=Read(UnitIsDeadOrGhost,false,row.unit)
                     local online=Read(UnitIsConnected,false,row.unit)
@@ -1205,13 +1483,20 @@ function M:PaintTimers()
         local player=self.byName[self.player]
         if player then
             for _,b in ipairs({self.bar.aura,self.bar.fury,self.bar.seal}) do
-                local left=b.auraName and self:Remaining(player,b.auraName)
+                local name,left,id
+                if b==self.bar.aura then
+                    name,left,id=self:AuraStatus()
+                    b.displayAuraName=name
+                    b.classIcon:SetTexture(SpellIcon(id,b.defaultIcon))
+                else name=b.auraName; left=name and self:Remaining(player,name) end
+                b.estimated=name and self.estimatedAuras[player.guid.."|"..name]
                 -- Short-lived seals are active until they actually expire.
                 local threshold=b==self.bar.seal and 0 or 240
                 b.count:SetText("")
-                b.time:SetText(b.auraName and BarTime(left,threshold) or "")
+                b.time:SetText(name and ((b.estimated and "~" or "")..BarTime(left,threshold))
+                    or (b==self.bar.aura and (self.currentAuraKnown and "aus" or "?") or ""))
                 local knownCount,missingCount,hidden=0,0,false
-                if b.auraName then
+                if name then
                     knownCount=knownCount+1
                     if left==nil then hidden=true
                     elseif left<=0 or left<threshold then missingCount=missingCount+1 end
@@ -1226,14 +1511,24 @@ function M:PaintTimers()
     end
     if not self.detailWindow or not self.detailWindow:IsShown() then return end
     for _,row in ipairs(self.rows) do
-        if row.member then row.timer:SetText(Timer(self:BuffRemaining(row.member,self:Assignment(row.member)))) end
+        if row.member then
+            local id=self:Assignment(row.member)
+            local left=self:BuffRemaining(row.member,id)
+            row.timer:SetText((self:IsEstimated(row.member,id) and "~" or "")..Timer(left))
+        end
     end
     local player=self.byName[self.player]
     if player then
         for _,button in ipairs({self.auraButton,self.sealButton,self.furyButton}) do
-            if button.auraName then
+            if button==self.auraButton then
+                local name,left=self:AuraStatus()
+                button.displayAuraName=name
+                button:SetText(name and (name.." "..Timer(left)) or (self.currentAuraKnown and "Aura: aus" or "Aura: ?"))
+            elseif button.auraName then
                 local threshold=button==self.sealButton and 0 or 240
-                button:SetText(button.auraName.." "..Timer(self:Remaining(player,button.auraName),threshold))
+                local left=self:Remaining(player,button.auraName)
+                local estimated=self.estimatedAuras[player.guid.."|"..button.auraName]
+                button:SetText(button.auraName.." "..(estimated and "~" or "")..Timer(left,threshold))
             end
         end
     end
@@ -1267,13 +1562,41 @@ function M:Initialize()
     self.player=Name("player") or "player"
     self.capabilities,self.auraCapabilities,self.freeassign,self.auraCache,self.castStamps,self.outbox={},{},{},{},{},{}
     self.remoteSalvation={}
+    self.castMemory,self.estimatedAuras,self.estimatedBlessings={},{},{}
     self:ScanSpells(); self:Roster()
     local frame=CreateFrame("Frame"); self.frame=frame
     for _,event in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","GROUP_ROSTER_UPDATE","SPELLS_CHANGED",
-        "UNIT_AURA","PLAYER_REGEN_ENABLED","CHAT_MSG_ADDON"}) do frame:RegisterEvent(event) end
+        "UNIT_AURA","PLAYER_REGEN_ENABLED","CHAT_MSG_ADDON","UNIT_SPELLCAST_SENT",
+        "UNIT_SPELLCAST_SUCCEEDED","UNIT_SPELLCAST_FAILED","UNIT_SPELLCAST_FAILED_QUIET",
+        "UNIT_SPELLCAST_INTERRUPTED","PLAYER_DEAD","UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS"}) do frame:RegisterEvent(event) end
     if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix("PLPWR") end
     frame:SetScript("OnEvent",function(_,event,...)
         if event=="CHAT_MSG_ADDON" then self:Receive(...); return end
+        if event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" then
+            if FT:IsEnabled("paladin") then self:UpdateTimers() end
+        end
+        if event:find("^UNIT_SPELLCAST_") then
+            if not FT:IsEnabled("paladin") then self.pendingCast=nil; self.clickCast=nil; return end
+            if event=="UNIT_SPELLCAST_SENT" then self:CastSent(...)
+            elseif event=="UNIT_SPELLCAST_SUCCEEDED" then self:CastSucceeded(...)
+            else
+                local unit,guid=...
+                if not Secret(unit) and unit=="player" and not Secret(guid)
+                    and self.pendingCast and self.pendingCast.guid==guid then self.pendingCast=nil end
+                self.clickCast=nil
+            end
+            return
+        end
+        if event=="PLAYER_DEAD" then
+            local row=self.byName[self.player]
+            if row then
+                local prefix=row.guid.."|"
+                for key in pairs(self.auraCache) do if key:sub(1,#prefix)==prefix then self.auraCache[key]=nil end end
+                for key,entry in pairs(self.castMemory) do if entry.guid==row.guid then self.castMemory[key]=nil end end
+            end
+            self.pendingCast=nil; self.clickCast=nil
+            self:UpdateTimers(); return
+        end
         if event=="UNIT_AURA" then
             local unit=...
             if not Secret(unit) and FT:IsEnabled("paladin")

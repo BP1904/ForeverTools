@@ -1,5 +1,5 @@
 BigWigs: local adaptation of user-installed sources for WoW Forever.
-BigWigs v427.9. Authors: Funkeh, Nebula, Justwait, Delk.
+BigWigs v430.1. Authors: Funkeh, Nebula, Justwait, Delk.
 All Rights Reserved. Upstream: https://github.com/BigWigsMods/BigWigs
 Original TOC: You are free to fork and modify on GitHub; ask authors about other uses.
 Original copyright and library licenses retained in the copied files.
@@ -7,3 +7,7 @@ Changes: deferred internal package loading, private API environment, bundled ass
 separate saved variables, migration, ForeverTools module controls and commands.
 Nameplates: ignore secret unit GUIDs before comparisons and table access (Forever combat fix).
 This local integration grants no additional redistribution rights.
+
+Forever raid content: BigWigs_Forever v12.1.1, https://github.com/BigWigsMods/BigWigs_Forever/releases/tag/v12.1.1
+Raid modules: Onyxia, 13 Hyjal encounters and 8 Barrow Deeps encounters. Upstream marks timers as work in progress.
+Forever manifests honor the Camelot/mainline family; Retail-only packages and Classic-only plugins are not registered.

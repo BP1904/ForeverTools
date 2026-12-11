@@ -91,7 +91,7 @@ local function updateProfile()
 	if db.outline ~= "NONE" and db.outline ~= "OUTLINE" and db.outline ~= "THICKOUTLINE" then
 		db.outline = plugin.defaultDB.outline
 	end
-	if db.fontSize < 20 or db.fontSize > 200 then
+	if db.fontSize < 20 or db.fontSize > 200 or math.floor(db.fontSize+0.5) ~= db.fontSize then
 		db.fontSize = plugin.defaultDB.fontSize
 	end
 	if type(db.fontColor.r) ~= "number" or db.fontColor.r < 0 or db.fontColor.r > 1
@@ -458,6 +458,26 @@ do
 							countdownAnchor:RefixPosition()
 						end,
 					},
+					resetHeader = {
+						type = "header",
+						name = "",
+						order = 3,
+					},
+					reset = {
+						type = "execute",
+						name = L.reset,
+						desc = L.resetDesc,
+						func = function()
+							plugin.db.profile.position = {
+								plugin.defaultDB.position[1],
+								plugin.defaultDB.position[2],
+								plugin.defaultDB.position[3],
+								plugin.defaultDB.position[4],
+							}
+							updateProfile()
+						end,
+						order = 4,
+					},
 				},
 			},
 		},
@@ -748,6 +768,25 @@ do
 					end
 				end
 			end
+		end
+	end
+	function plugin:OnPluginDisable()
+		for _, textTable in next, timers do
+			for _, countdownTable in next, textTable do
+				countdownTable[2] = true
+			end
+		end
+		timers = {}
+		for _, textTable in next, GUIDtimers do
+			for _, guidTable in next, textTable do
+				for _, countdownTable in next, guidTable do
+					countdownTable[2] = true
+				end
+			end
+		end
+		GUIDtimers = {}
+		if latestCountdown then
+			self:SetText("")
 		end
 	end
 end

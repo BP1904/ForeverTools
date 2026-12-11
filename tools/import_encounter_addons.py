@@ -28,8 +28,9 @@ def lua(value):
 
 def game_entry(line):
     for mode, values in re.findall(r'\[(AllowLoadGameType|ExcludeLoadGameType) ([^]]+)\]', line):
-        games = set(re.split(r',\s*', values))
-        matches = bool(games & {'camelot', 'classic'})
+        games = set(re.split(r',\s*', values.lower()))
+        # Forever is Camelot in the mainline family, not the Classic family.
+        matches = bool(games & {'camelot', 'forever', 'mainline'})
         if (mode == 'AllowLoadGameType' and not matches) or (mode == 'ExcludeLoadGameType' and matches):
             return []
     path = line.split(' [')[0].replace('\\', '/').replace('[Game]', 'Camelot')
@@ -38,10 +39,18 @@ def game_entry(line):
     return [path]
 
 
+def supports_forever(folder):
+    text = (folder / (folder.name + '.toc')).read_text(encoding='utf-8-sig')
+    for mode, values in re.findall(r'^## (AllowLoadGameType|ExcludeLoadGameType):\s*(.+)$', text, re.M):
+        if not game_entry('package [' + mode + ' ' + values + ']'):
+            return False
+    return True
+
+
 def build(source):
     source = Path(source)
     for feature, folders in (
-        ('BigWigs', sorted(p for p in source.glob('BigWigs*') if p.is_dir())),
+        ('BigWigs', sorted(p for p in source.glob('BigWigs*') if p.is_dir() and supports_forever(p))),
         ('NovaInstanceTracker', [source / 'NovaInstanceTracker']),
     ):
         target = ROOT / 'ForeverTools/Features' / feature
@@ -75,9 +84,13 @@ def build(source):
                                  'BigWigsStatsDB': 'ForeverToolsBigWigsStatsDB'}.items():
                     code = re.sub(r'\b' + old + r'\b', new, code)
             code = code.replace('getfenv(0)', 'getfenv(1)')
+            # Expanded [TextLocale] entries can be unguarded upstream. Their
+            # private chunks must execute only for the selected client locale.
+            locale = re.search(r'(?:^|[./_])(' + '|'.join(LOCALES) + r')(?:[._]|$)', relative.as_posix())
+            locale_guard = ('if GetLocale() ~= ' + lua(locale.group(1)) + ' then return end\n') if locale else ''
             # Each source remains its own chunk (including legal top-level returns).
             wrapped = ('-- Local adaptation; see ../NOTICE.txt.\nlocal _, FT = ...\n'
-                       'local function Component(...)\n' + code + '\nend\n'
+                       'local function Component(...)\n' + locale_guard + code + '\nend\n'
                        'FT.embedded.' + feature + ':Add(' + lua(package) + ', Component, ' + lua(relative.as_posix()) + ')\n')
             out.write_text(wrapped, encoding='utf-8', newline='\n')
             manifest.append('  <Script file="' + relative.as_posix() + '"/>')

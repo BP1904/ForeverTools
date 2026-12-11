@@ -160,6 +160,21 @@ end
 
 
 class MapsTest(unittest.TestCase):
+    def test_native_pin_creation_and_release_wait_until_combat_ends(self):
+        self.runtime().execute('''
+            local map=WorldMapFrame
+            namespace.mapPOI[1429]={{'FlightA',50,25,'Flugpunkt',0,0}}
+            local acquire,remove=map.AcquirePin,map.RemoveAllPinsByTemplate
+            map.AcquirePin=function(...) assert(not combat,'SetPassThroughButtons blocked');return acquire(...) end
+            map.RemoveAllPinsByTemplate=function(...) assert(not combat,'pin released in combat');return remove(...) end
+            combat=true
+            M:RefreshPOI();M:RefreshContent();M.provider:RefreshAllData();M.provider:RemoveAllData()
+            M.dirty=true;Advance(10)
+            assert(M.contentPending)
+            combat=false;Fire('PLAYER_REGEN_ENABLED')
+            assert(not M.contentPending and #M.pois>0)
+        ''')
+
     def test_combat_defers_cvars_and_finishing_a_drag(self):
         self.runtime().execute('''
             local stop=WorldMapFrame.StopMovingOrSizing
@@ -205,7 +220,7 @@ class MapsTest(unittest.TestCase):
                     assert(row[2]>=0 and row[2]<=100 and row[3]>=0 and row[3]<=100)
                 end
             end
-            assert(arts==44 and pois==218 and namespace.mapLevels[2482][1]==60)
+            assert(arts==44 and pois==217 and namespace.mapLevels[2482][1]==60)
         ''')
 
     def test_training_marker_uses_existing_pin_provider(self):

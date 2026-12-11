@@ -110,7 +110,7 @@ end
 local exportFrame = nil
 local L = BigWigsAPI:GetLocale("BigWigs")
 local instanceExportPrefix = "BWIS1"
-local isRetail = BigWigsLoader.isRetail
+local isModern = BigWigsLoader.isModern
 
 -- String/Data storage
 local lastImportData, lastExportData = nil, nil
@@ -121,7 +121,7 @@ local defaultSettings = {
 	doRenames = true,
 	doSounds = true,
 	doColors = true,
-	doAuras = isRetail and true or false,
+	doAuras = isModern and true or false,
 }
 
 local exportSettings = CopyTable(defaultSettings)
@@ -153,7 +153,7 @@ local function getImportSettings(widget)
 					verifyImportString(value)
 					importSettings[i[#i]] = value
 				end,
-				control = "ImportStringMultiline",
+				setOnChange = true,
 			},
 			doFlags = {
 				type = "toggle",
@@ -191,7 +191,7 @@ local function getImportSettings(widget)
 				desc = L.sharing_auras_desc,
 				order = 31,
 				width = 1,
-				hidden = not isRetail,
+				hidden = not isModern,
 				disabled = function() return not lastImportData or not lastImportData.includeAuras end,
 			},
 			separator2 = {
@@ -263,8 +263,7 @@ local function getExportSettings()
 				width = "full",
 				order = 1,
 				get = function() return InstanceSharing:GetInstanceExportString() end,
-				set = function() end,
-				control = "NoAcceptMultiline",
+				set = false,
 			},
 			doFlags = {
 				type = "toggle",
@@ -299,7 +298,7 @@ local function getExportSettings()
 				desc = L.sharing_export_auras_desc,
 				order = 31,
 				width = 1,
-				hidden = not isRetail,
+				hidden = not isModern,
 			},
 			separator2 = {
 				type = "description",

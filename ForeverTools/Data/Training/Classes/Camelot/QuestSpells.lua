@@ -1,4 +1,4 @@
--- Adapted from What's Training? 11.4.8 (MIT); see LICENSE.txt and NOTICE.md.
+-- Adapted from What's Training? 12.0.0 (MIT); see LICENSE.txt and NOTICE.md.
 local _, FT = ...
 local tinsert = table.insert
 local function LoadData(...)
@@ -231,12 +231,12 @@ local QuestSpells = {
             { races = {6, 96}, level = 20, area = 1638, quests = {98362} },
         },
         [8946] = { -- Cure Poison
-            { races = {4}, level = 14, area = 1657, quests = {6125} },
-            { races = {6}, level = 14, area = 1638, quests = {6130} },
+            { races = {4, 95}, level = 14, area = 1657, quests = {6125} },
+            { races = {6, 96}, level = 14, area = 1638, quests = {6130} },
         },
         [1066] = { -- Aquatic Form
-            { races = {4}, level = 16, area = 1657, quests = {5061} },
-            { races = {6}, level = 16, area = 1638, quests = {31} },
+            { races = {4, 95}, level = 16, area = 1657, quests = {5061} },
+            { races = {6, 96}, level = 16, area = 1638, quests = {31} },
         },
     },
 }

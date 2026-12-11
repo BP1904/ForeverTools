@@ -57,6 +57,25 @@ local function Read(fn,fallback,...)
     if not ok or Secret(value) then return fallback end
     return value
 end
+local function PvP()
+    if not IsInInstance then return false end
+    local ok,_,kind=pcall(IsInInstance)
+    return ok and not Secret(kind) and (kind=="pvp" or kind=="arena")
+end
+
+function M:AtMaxLevel()
+    local level=Read(UnitLevel,0,"player")
+    if self.newLevel then level=math.max(level,self.newLevel) end
+    local cap=Read(GetMaxPlayerLevel,nil)
+    local expansion=Read(GetExpansionLevel,nil)
+    local expansionCap=expansion and Read(GetMaxLevelForExpansionLevel,nil,expansion)
+    if type(expansionCap)=="number" and expansionCap>0 then
+        cap=type(cap)=="number" and cap>0 and math.min(cap,expansionCap) or expansionCap
+    end
+    -- Forever's level cap when the client does not expose either cap API.
+    if type(cap)~="number" or cap<=0 then cap=60 end
+    return level>=cap
+end
 local spellNames,spellIcons={},{}
 local function Spell(id)
     if spellNames[id] then return spellNames[id] end
@@ -128,7 +147,7 @@ function M:Providers(family)
 end
 
 function M:Auras()
-    local auras,uncertain={},false
+    local auras,uncertain={},PvP()
     local modern=C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
     if not modern and not UnitBuff then return auras,true end
     for index=1,255 do
@@ -142,16 +161,32 @@ function M:Auras()
                 return {name=name,spellId=id,icon=Read(function() return icon end),expirationTime=expiry}
             end)
         end
-        if not ok or Secret(aura) then uncertain=true; break end
-        if not aura then return auras,uncertain end
-        local id=Read(function() return aura.spellId end)
-        local name=Read(function() return aura.name end)
-        if type(id)=="number" or type(name)=="string" then
-            auras[#auras+1]={spellId=id,name=name,icon=Read(function() return aura.icon end),
-                expirationTime=Read(function() return aura.expirationTime end)}
+        -- Try the legacy adapter when the modern slot has an unreadable identity.
+        local identity=ok and not Secret(aura) and aura and
+            (Read(function() return aura.spellId end) or Read(function() return aura.name end))
+        if modern and UnitBuff and (not ok or Secret(aura) or (aura and not identity)) then
+            local legacyOK,legacy=pcall(function()
+                local name,icon,_,_,_,expiry,_,_,_,id=UnitBuff("player",index)
+                if Secret(name) or Secret(id) then return end
+                if type(name)=="string" or type(id)=="number" then
+                    return {name=name,spellId=id,icon=Read(function() return icon end),expirationTime=expiry}
+                end
+            end)
+            if legacyOK and legacy then ok,aura=true,legacy end
         end
-        -- Any unreadable identity could be the missing buff. Never infer absence.
-        if type(id)~="number" or type(name)~="string" then uncertain=true end
+        if not ok then uncertain=true; break end
+        if Secret(aura) then uncertain=true
+        else
+            if not aura then return auras,uncertain end
+            local id=Read(function() return aura.spellId end)
+            local name=Read(function() return aura.name end)
+            if type(id)=="number" or type(name)=="string" then
+                auras[#auras+1]={spellId=id,name=name,icon=Read(function() return aura.icon end),
+                    expirationTime=Read(function() return aura.expirationTime end)}
+            end
+            -- Any unreadable identity could be the missing buff. Never infer absence.
+            if type(id)~="number" or type(name)~="string" then uncertain=true end
+        end
     end
     return auras,true
 end
@@ -166,22 +201,39 @@ local function Find(auras,ids,names)
     end
 end
 
-function M:FindBuff(auras,ids,names)
+function M:FindBuff(auras,ids,names,uncertain)
     local aura=Find(auras,ids,names)
     if aura then return aura end
     -- A hidden short-term aura must not obscure a readable long-term buff.
     -- Targeted queries are permitted for non-secret auras; nil alone does not
     -- prove absence when the general scan contains hidden identities.
-    local query=C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID
-    if not query then return end
+    local api=C_UnitAuras or {}
+    for name in pairs(names) do
+        local data=Read(api.GetAuraDataBySpellName,nil,"player",name,"HELPFUL")
+        if type(data)=="table" then
+            local expiry=Read(function() return data.expirationTime end)
+            if not expiry or expiry==0 or expiry>GetTime() then
+                return {name=name,spellId=Read(function() return data.spellId end),
+                    icon=Read(function() return data.icon end),expirationTime=expiry}
+            end
+        end
+    end
     for _,id in ipairs(ids) do
-        local data=Read(query,nil,id)
+        local data=Read(api.GetPlayerAuraBySpellID,nil,id)
+            or Read(api.GetUnitAuraBySpellID,nil,"player",id)
         if type(data)=="table" then
             local expiry=Read(function() return data.expirationTime end)
             if not expiry or expiry==0 or expiry>GetTime() then
                 return {spellId=id,name=Read(function() return data.name end) or Spell(id),
                     icon=Read(function() return data.icon end),expirationTime=expiry}
             end
+        end
+    end
+    if uncertain then
+        local paladin=FT.modules.paladin
+        if paladin and FT:IsEnabled("paladin") and paladin.RememberedPlayerBlessing then
+            local remembered=paladin:RememberedPlayerBlessing()
+            if remembered and names[remembered.name] then return remembered end
         end
     end
 end
@@ -192,7 +244,8 @@ function M:Remember(row)
         self.buffCache[row.key]={state=row.state,aura=row.aura,time=GetTime()}
     else
         local cache=self.buffCache[row.key]
-        if cache then row.state="cached"; row.cache=cache end
+        -- An old absence says nothing about buffs received since queries were blocked.
+        if cache and cache.state=="active" then row.state="cached"; row.cache=cache end
     end
 end
 
@@ -200,7 +253,7 @@ local function CachedStatus(cache)
     if cache.state=="active" then
         local expiry=cache.aura and cache.aura.expirationTime
         if type(expiry)=="number" and expiry>0 then
-            if expiry<=GetTime() then return "abgelaufen *" end
+            if expiry<=GetTime() then return "unbekannt" end
             return Remaining(cache.aura).." *"
         end
         return "zuletzt aktiv *"
@@ -221,7 +274,7 @@ function M:RowAppearance(row)
             if expiry==0 then color=cached and "unknown" or "green"
             else
                 local remaining=expiry-GetTime()
-                color=remaining>180 and "green" or remaining>0 and "yellow" or "red"
+                color=remaining>180 and "green" or remaining>0 and "yellow" or cached and "unknown" or "red"
             end
         end
     elseif state=="missing" or state=="expired" then color="red" end
@@ -231,6 +284,7 @@ function M:RowAppearance(row)
         or state=="unavailable" and "nicht bereit"
         or state=="expired" and "ausgelaufen" or "fehlt"
     local icon=aura and aura.icon
+    if aura and aura.estimated and not cached then status="~"..status end
     if not icon then
         local id=aura and aura.spellId or row.spellID
         if id then
@@ -239,6 +293,75 @@ function M:RowAppearance(row)
         end
     end
     return status,color,icon or row.icon or fallbackIcons[row.key] or 134400
+end
+
+-- Display-only: the client owns spell matching, presence and countdowns.
+-- Never read native AuraButtons, their visibility, or their private regions.
+function M:SetupNative(button,row)
+    if not row.nativeIDs then
+        if button.native then button.native.container:SetEnabled(false); button.native.enabled=false end
+        return false
+    end
+    local ids,signature={},{}
+    for _,id in ipairs(row.nativeIDs) do ids[id]=true; signature[#signature+1]=tostring(id) end
+    signature=table.concat(signature,",")
+    if button.native then
+        local native=button.native
+        if native.signature~=signature then
+            native.container:SetAuraSlotCandidateFilters("buff",{includeSpellIDs=ids})
+            native.signature=signature
+        end
+        if not native.enabled then native.container:SetEnabled(true); native.enabled=true end
+        return true
+    end
+    if InCombatLockdown() or button.nativeError then return false end
+    if not C_DurationUtil or not C_DurationUtil.CreateDurationTextBinding
+        or not C_StringUtil or not C_StringUtil.CreateNumericRuleFormatter then return false end
+    local container
+    local ok,err=pcall(function()
+        if C_AddOns and C_AddOns.LoadAddOn then C_AddOns.LoadAddOn("Blizzard_AuraContainer") end
+        if C_XMLUtil and not C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate") then
+            error("CustomAuraContainerTemplate unavailable")
+        end
+        if not self.nativeBinding then
+            local formatter=C_StringUtil.CreateNumericRuleFormatter()
+            formatter:AddBreakpoint({threshold=0,format="%d:%02d",components={
+                {div=60,step=1,rounding=Enum.NumericRuleFormatRounding.Down},
+                {mod=60,step=1,rounding=Enum.NumericRuleFormatRounding.Down},
+            }})
+            local binding=C_DurationUtil.CreateDurationTextBinding()
+            binding:SetFormatter(formatter); binding:SetExpiredText("")
+            binding:SetZeroDurationText("aktiv"); binding:SetUpdateInterval(1)
+            self.nativeBinding=binding
+        end
+        container=CreateFrame("AuraContainer",nil,button,"CustomAuraContainerTemplate")
+        container:SetAllPoints(button); container:EnableMouse(false); container:EnableMouseWheel(false)
+        local initialized=false
+        container:AddAuraSlot("buff","HELPFUL",{
+            candidateFilters={includeSpellIDs=ids},
+            sortMethod=AuraContainerSortMethod and AuraContainerSortMethod.ExpirationOnly or 0,
+            initializeFrame=function(frame)
+                frame:EnableMouse(false); frame:EnableMouseWheel(false)
+                frame:SetAllPoints(button); frame:SetFrameLevel(button:GetFrameLevel()+2)
+                local background=frame:CreateTexture(nil,"BACKGROUND")
+                background:SetAllPoints(frame); background:SetColorTexture(0,0.4,0,1)
+                local icon=frame:CreateTexture(nil,"ARTWORK")
+                icon:SetSize(18,18); icon:SetPoint("LEFT",1,0)
+                local timer=frame:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+                timer:SetPoint("RIGHT",-3,0); timer:SetWidth(74); timer:SetJustifyH("RIGHT")
+                frame:SetIcon(icon); frame:SetDurationText(timer,{binding=self.nativeBinding})
+                initialized=true
+            end,
+        })
+        if not initialized then error("Native aura display was not initialized") end
+        container:SetUnit("player"); container:SetEnabled(true)
+        button.native={container=container,signature=signature,enabled=true}
+    end)
+    if not ok then
+        if container then pcall(container.SetEnabled,container,false); pcall(container.Hide,container) end
+        button.nativeError=tostring(err)
+    end
+    return ok
 end
 
 function M:WeaponRows(rows)
@@ -357,19 +480,21 @@ function M:Evaluate()
             -- An old buff from outside the current group must not keep its row visible.
             if #providers>0 then
                 local names={}; AddNames(family.ids,names)
-                local aura=self:FindBuff(auras,family.ids,names)
+                local aura=self:FindBuff(auras,family.ids,names,uncertain)
                 local ready=false
                 for _,p in ipairs(providers) do if p.online and not p.dead then ready=true end end
-                rows[#rows+1]={key=family.key,label=family.label,spellID=family.ids[1],providers=providers,note=family.note,aura=aura,
+                rows[#rows+1]={key=family.key,label=family.label,spellID=family.ids[1],nativeIDs=family.ids,providers=providers,note=family.note,aura=aura,
                     state=aura and "active" or uncertain and "unknown" or ready and "missing" or "unavailable"}
             end
         end
     end
-    local sleepingBagNames={}; AddNames(sleepingBagIDs,sleepingBagNames)
-    local sleepingBag=self:FindBuff(auras,sleepingBagIDs,sleepingBagNames)
-    rows[#rows+1]={key="sleepingBag",label="Schlafsack (EP)",spellID=sleepingBagIDs[1],aura=sleepingBag,
-        state=sleepingBag and "active" or uncertain and "unknown" or "missing",
-        note="Prüft den aktiven EP-Buff des Gemütlichen Schlafsacks. Bereits ein Stapel zählt als aktiv. Der Ruhebonus allein zählt nicht."}
+    if not self:AtMaxLevel() then
+        local sleepingBagNames={}; AddNames(sleepingBagIDs,sleepingBagNames)
+        local sleepingBag=self:FindBuff(auras,sleepingBagIDs,sleepingBagNames)
+        rows[#rows+1]={key="sleepingBag",label="Schlafsack (EP)",spellID=sleepingBagIDs[1],nativeIDs=sleepingBagIDs,aura=sleepingBag,
+            state=sleepingBag and "active" or uncertain and "unknown" or "missing",
+            note="Prüft den aktiven EP-Buff des Gemütlichen Schlafsacks. Bereits ein Stapel zählt als aktiv. Auf Höchststufe ausgeblendet."}
+    elseif self.buffCache then self.buffCache.sleepingBag=nil end
     self:WeaponRows(rows)
     local ids={}; for _,id in ipairs(foodIDs) do ids[#ids+1]=id end
     for id in pairs(self.settings.foodSpells or {}) do ids[#ids+1]=id end
@@ -378,7 +503,7 @@ function M:Evaluate()
     local state=food and "active" or uncertain and "unknown" or "missing"
     if food then self.hadFood=true
     elseif not uncertain and self.hadFood then state="expired" end
-    rows[#rows+1]={key="food",label="Bufffood",spellID=foodIDs[1],aura=food,state=state,
+    rows[#rows+1]={key="food",label="Bufffood",spellID=foodIDs[1],nativeIDs=ids,aura=food,state=state,
         note="Prüft den aktiven Satt-Effekt, nicht Essen in der Tasche. Beim Essen erscheint der Bonus erst nach der nötigen Essenszeit. Eigene Forever-Zauber-ID: /ftbuff food ID"}
     for _,row in ipairs(rows) do if not row.weapon then self:Remember(row) end end
     self:CheckFoodAlert(rows[#rows])
@@ -398,10 +523,14 @@ function M:Tooltip(button)
     local row=button.row
     if row then
         tooltip:AddLine(row.label)
-        if row.cache then
+        if button.native and button.native.enabled then
+            tooltip:AddLine("Aktive Buffs und ihre Restzeit zeigt der Client hier direkt an. Text mit * oder ~ ist nur der Ersatz bei nicht darstellbaren Buffs.",0.7,1,0.7,true)
+        elseif row.cache then
             tooltip:AddLine("* Letzter lesbarer Stand. Die Restzeit läuft weiter; Erneuerung oder vorzeitiger Verlust sind aktuell nicht bestätigt.",1,0.8,0.3,true)
+        elseif row.aura and row.aura.estimated then
+            tooltip:AddLine("~ Aus einem bestätigten eigenen Segen geschätzt. Vorzeitiger Verlust ist bei gesperrten Buffdaten nicht erkennbar.",1,0.8,0.3,true)
         elseif row.state=="unknown" then
-            tooltip:AddLine("Der Client verbirgt diese Buffdaten. Es liegt noch kein lesbarer Stand vor.",1,0.8,0.3,true)
+            tooltip:AddLine("Der Client verbirgt diese Buffdaten. Ob der Buff aktiv ist, lässt sich aktuell nicht bestätigen.",1,0.8,0.3,true)
         end
         for _,member in ipairs(row.providers or {}) do
             tooltip:AddLine(member.name.." (Stufe "..member.level..")"..(not member.online and " – offline" or member.dead and " – tot" or ""),1,1,1)
@@ -454,7 +583,7 @@ function M:CreateDisplay()
     frame.title:SetPoint("TOPLEFT",4,-3); frame.title:SetText("Buffcheck")
     frame.notice=frame:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
     frame.notice:SetPoint("BOTTOMLEFT",4,3)
-    frame.notice:SetText("* unbestätigt")
+    frame.notice:SetText("* / ~ unbestätigt")
     frame.notice:SetTextColor(1,0.8,0.3)
     frame.notice:SetShown(false)
     frame.buttons={}
@@ -490,9 +619,25 @@ function M:Refresh()
         button.background:SetColorTexture(unpack(colors[color]))
         button.icon:SetTexture(icon)
         button.time:SetText(status); button:SetShown(true)
-        if row.cache then cached=true end
+        local nativeOK,nativeErr=pcall(self.SetupNative,self,button,row)
+        if not nativeOK then
+            if button.native then
+                pcall(button.native.container.SetEnabled,button.native.container,false)
+                button.native.enabled=false
+            end
+            button.nativeError=tostring(nativeErr)
+        end
+        if button.nativeError and not self.nativeWarned then
+            self.nativeWarned=true
+            FT:Print("Buffcheck: Native Anzeige konnte nicht vorbereitet werden. /ftbuff debug zeigt den Grund.")
+        end
+        if row.cache or (row.aura and row.aura.estimated) then cached=true end
     end
-    for i=#rows+1,#self.display.buttons do self.display.buttons[i]:SetShown(false) end
+    for i=#rows+1,#self.display.buttons do
+        local button=self.display.buttons[i]
+        if button.native then button.native.container:SetEnabled(false); button.native.enabled=false end
+        button:SetShown(false)
+    end
     self.display.notice:SetShown(cached)
     self.display:SetHeight(18+#rows*21+(cached and 14 or 0))
 end
@@ -518,6 +663,9 @@ function M:OnSettingsChanged()
         self.foodWasActive=false
         self.foodWarningExpiry=nil
         self.events:UnregisterAllEvents(); self.events:SetScript("OnUpdate",nil)
+        for _,button in ipairs(self.display.buttons) do
+            if button.native then button.native.container:SetEnabled(false); button.native.enabled=false end
+        end
     end
     self:Refresh()
 end
@@ -528,10 +676,20 @@ function M:Initialize()
     self.events=CreateFrame("Frame")
     self.events:SetScript("OnEvent",function(_,event,unit)
         if Secret(unit) then return end
+        if event=="PLAYER_LEVEL_UP" and type(unit)=="number" then self.newLevel=unit end
         if event~="UNIT_AURA" or unit=="player" then self:Refresh() end
     end)
     SLASH_FOREVERTOOLSBUFF1="/ftbuff"
     SlashCmdList.FOREVERTOOLSBUFF=function(message)
+        if message=="debug" then
+            local prepared,failed=0,0
+            for _,button in ipairs(self.display.buttons) do
+                if button.native then prepared=prepared+1 end
+                if button.nativeError then failed=failed+1; FT:Print(button.nativeError) end
+            end
+            FT:Print("Native Buffanzeigen vorbereitet: "..prepared.."; Fehler: "..failed)
+            return
+        end
         if message=="test" then self:ShowFoodAlert(false); return end
         if message=="testwarn" then self:ShowFoodAlert(false,60); return end
         local id=tonumber(message:match("^food%s+(%d+)%s*$"))

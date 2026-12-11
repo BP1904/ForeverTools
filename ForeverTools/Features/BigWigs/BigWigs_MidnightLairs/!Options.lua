@@ -20,5 +20,23 @@ BigWigs:AddSounds("Nymrissa Wavecaller", {
 	[1282937] = "alert",
 })
 
+BigWigs:AddColors("Noctinaxx", {
+	[1294383] = "red",
+	[1294387] = "orange",
+	[1297079] = "orange",
+	[1302850] = "yellow",
+	[1323462] = "purple",
+	[1323566] = "yellow",
+})
+
+BigWigs:AddSounds("Noctinaxx", {
+	[1294383] = "warning",
+	[1294387] = "alert",
+	[1297079] = "alert",
+	[1302850] = "alert",
+	[1323462] = "alert",
+	[1323566] = "info",
+})
+
 end
 FT.embedded.BigWigs:Add("BigWigs_MidnightLairs", Component, "BigWigs_MidnightLairs/!Options.lua")

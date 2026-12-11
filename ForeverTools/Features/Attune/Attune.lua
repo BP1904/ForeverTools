@@ -11,6 +11,76 @@ local function Component(...)
 --
 -------------------------------------------------------------------------
 
+-- 16001-51
+--   - Removed the repeatable quests from the Blackmaw Hold
+--   - Removed a couple BRD and Dire Maul quests that were not available
+--   - Fixed a couple of tainted calls
+--   - Fixed a typo about lockpicking in BRD
+-- 
+-- 16001-50
+--   - Added the Dungeon Set Upgrade category
+--   - For eah class, horde and alliance, the Tier 0.5 (Dungeon Set 2) chain
+--   - The dungeon set upgrade are split into four parts for each class: bracers, belt/gloves, boots/legs/shoulder, helm/chest
+--   - Ctrl-clicking a reward shows it in the dressing room 
+--   - shift-clicking a reward links it in chat
+--
+-- 16001-49
+--   - Reworked the guild completion announcements to be user submitted
+--   - Added a setting to not get the announcement toast
+--   - Added missing quests in Alcaz Prison 
+-- 
+-- 16001-48
+--   - Added the Blackmaw Hold missing quests
+--   - Removed a couple quests from Alcaz Prison Horde
+--
+-- 16001-47
+--   - Horde Maraudon finishes once its steps are done. The pylon check was still aimed at the old step ids, so Meeting the Magister and Forlorn Gardens could not close the chain.
+--   - Fixed an issue preventing RFD and Uldaman (alliance) to complete
+--   - Added missing quests to Shaper's Terrace
+--   - Blackrock Depths no longer requires the Molten Core attunement while that attunement is not in the game.
+--   - Added a colorblind friendly option. In-progress steps and lines turn light blue, and dungeon steps turn purple.
+--
+-- 16001-46
+--   - Alliance Uldaman finishes once its steps are done. The End step required a step that does not exist.
+--   - Razorfen Downs closes when the Agamaggan's Blood quests are turned in. The completion check now accepts the same quest flag the step color uses.
+--   - Restoring the Necklace follows Find the Gems after the Replacement Phial was removed.
+--   - Fixed an issue where a Maraudon quest was wrongfully marked as 'Inside'.
+--   - Added the Fragment of the Firelands quest to BRD attunement.
+--   - Fixed a newline issue in the translations.
+--   - A completed attunement keeps consumed items, such as the Black Tome, marked done.
+--
+-- 16001-45
+--   - Added missing Undead Paladin class quests
+--   - Fixed an issue where Zum'rah's Head was showing as an inside quest.
+--   - Fixed an issue where An'she's Radiance was showing as an inside quest.
+--   - Added Fragment of the Firelands to Horde Blackrock Depths.
+--   - Swapped the first two columns on Horde Blackrock Depths.
+--   - Added Strange Pylons through Rot and Regret to both Maraudon attunements. A finished Maraudon reopens until those quests are turned in.
+--   - Guild completion messages are sent again. A timer callback was blocked from posting to guild chat.
+--   - Removed the option to automatically survey guild on login.
+--   - Added a button to reset the progress for the current character.
+--   - Removed an unnecessary quest from Uldaman (Replacement Phial).
+--   - Removed a Horde only quest from BRD
+--
+-- 16001-44
+--   - Steps occurring inside a dungeon now have an orange tint. Raid steps use red.
+--   - Added a whole bunch of translations that were missing.
+--   - Added some missing dungeon lead-in quests.
+--   - Added a Follow up section under dungeon chains for quest chains that continue after the dungeon.
+--   - Added support for Mexican locale (esMX)
+--
+-- 16001-43
+--   - Added the Alcaz Prison dungeon quests.
+--   - Added the Blackmaw Hold dungeon quests.
+--   - Added The Shaper's Terrace dungeon quests.
+--   - Fixed the missing Gnomeregan quest
+--   - Added the Agamaggan's Blood chain to RFD. Some players might see the attunement re-open if they haven't completed it yet.
+--  
+-- 16001-42
+--   - Added the Krol'dok Stronghold dungeon quests.
+--   - Fixed an issue where index field 'done' (a nil value) would appear as error
+--   - Added a couple new quests in RFD
+--
 -- 16001-41
 --   - Hearthing no longer reprints completed Character trial steps in chat.
 --   - Readjusted Dungeons level requirements to match Group Finder values
@@ -541,7 +611,7 @@ local attunelocal_brokervalue = nil
 local attunelocal_brokerlabel = nil
 local attunelocal_settingsCategoryID = nil
 
-local attunelocal_version = "16001-41"
+local attunelocal_version = "16001-51"
 local attunelocal_prefix = "Attune_Channel"			-- used for addon chat communications
 local attunelocal_versionprefix = "Attune_Version"	-- used for addon version check
 local attunelocal_syncprefix = "Attune_Sync"		-- used for addon version check
@@ -684,6 +754,9 @@ local attunelocal_inactivity = 60*60*24*30		-- number of seconds to account for 
 
 local patch = 0
 
+-- Assigned further down. A local keeps the step loops off the global, which is what the taint log records.
+local showPatchStep
+
 -- This is to work around the fact that xpcall is quite costly and drops framerate when spammed for lots of little events
 -- Thanks @RoadBlock for this
 -- On Forever/Midnight, CLEU is forbidden; PARTY_KILL / UNIT_DIED replace kill detection.
@@ -824,12 +897,18 @@ local attune_options = {
 					width = 2.5,
 					order = 8.65,
 				},
-				announceAttuneCompleted = {
+				showCompleteToast = {
 					type = "toggle",
-					name = FTAttuneLang["AnnounceToGuild_TEXT"],
-					desc = FTAttuneLang["AnnounceToGuild_DESC"],
-					get = function(info) return FTAttune_DB.announceAttuneCompleted end,
-					set = function(info, val) FTAttune_DB.announceAttuneCompleted = val end,
+					name = FTAttuneLang["ShowCompleteToast_TEXT"],
+					desc = FTAttuneLang["ShowCompleteToast_DESC"],
+					get = function(info) return FTAttune_DB.showCompleteToast ~= false end,
+					set = function(info, val)
+						FTAttune_DB.showCompleteToast = val
+						if val == false then
+							FTAttune_GuildAnnounceQueue = {}
+							if FTAttune_HideGuildSendButton then FTAttune_HideGuildSendButton() end
+						end
+					end,
 					width = 2.5,
 					order = 8.66,
 				},
@@ -846,6 +925,18 @@ local attune_options = {
 					end,
 					width = 2.5,
 					order = 8.7,
+				},
+				colorblindMode = {
+					type = "toggle",
+					name = FTAttuneLang["ColorblindMode_TEXT"],
+					desc = FTAttuneLang["ColorblindMode_DESC"],
+					get = function(info) return FTAttune_DB.colorblindMode end,
+					set = function(info, val)
+						FTAttune_DB.colorblindMode = val
+						FTAttune_ForceAttuneTabRefresh()
+					end,
+					width = 2.5,
+					order = 8.8,
 				},
 				treeScale = {
 					type = "select",
@@ -978,15 +1069,15 @@ local attune_options = {
 					width = "full",
 					order = 2,
 				},
-				autosurvey = {
-					type = "toggle",
-					name = FTAttuneLang["AutoSurvey_TEXT"],
-					desc = FTAttuneLang["AutoSurvey_DESC"],
-					get = function(info) return FTAttune_DB.autosurvey end,
-					set = function(info, val) FTAttune_DB.autosurvey = val end,
-					width = 2.5,
-					order = 10,
-				},
+				-- autosurvey = {
+				-- 	type = "toggle",
+				-- 	name = FTAttuneLang["AutoSurvey_TEXT"],
+				-- 	desc = FTAttuneLang["AutoSurvey_DESC"],
+				-- 	get = function(info) return FTAttune_DB.autosurvey end,
+				-- 	set = function(info, val) FTAttune_DB.autosurvey = val end,
+				-- 	width = 2.5,
+				-- 	order = 10,
+				-- },
 				showSurveyed = {
 					type = "toggle",
 					name = FTAttuneLang["ShowSurveyed_TEXT"],
@@ -1046,24 +1137,24 @@ local attune_options = {
 					order = 21,
 				},
 ]]--
-				showList = {
-					type = "toggle",
-					name = FTAttuneLang["ShowGuildies_TEXT"],
-					desc = FTAttuneLang["ShowGuildies_DESC"],
-					get = function(info) return FTAttune_DB.showList end,
-					set = function(info, val) FTAttune_DB.showList = val end,
-					width = 2.8,
-					order = 23,
-				},
-				maxListSize = {
-					type = "input",
-					name = "",
-					desc = "",
-					get = function(info) return FTAttune_DB.maxListSize end,
-					set = function(info, val) FTAttune_DB.maxListSize = val end,
-					width = 0.5,
-					order = 24,
-				},
+				-- showList = {
+				-- 	type = "toggle",
+				-- 	name = FTAttuneLang["ShowGuildies_TEXT"],
+				-- 	desc = FTAttuneLang["ShowGuildies_DESC"],
+				-- 	get = function(info) return FTAttune_DB.showList end,
+				-- 	set = function(info, val) FTAttune_DB.showList = val end,
+				-- 	width = 2.8,
+				-- 	order = 23,
+				-- },
+				-- maxListSize = {
+				-- 	type = "input",
+				-- 	name = "",
+				-- 	desc = "",
+				-- 	get = function(info) return FTAttune_DB.maxListSize end,
+				-- 	set = function(info, val) FTAttune_DB.maxListSize = val end,
+				-- 	width = 0.5,
+				-- 	order = 24,
+				-- },
 				spacerDelete = {
 					type = "description",
 					name = " ",
@@ -1108,6 +1199,19 @@ local attune_options = {
 					width = 1.6,
 					order = 33,
 				},
+				resetToon = {
+					type = "execute",
+					name = FTAttuneLang["ResetToon_TEXT"],
+					desc = FTAttuneLang["ResetToon_DESC"],
+					confirm = true,
+					confirmText = FTAttuneLang["ResetToon_CONF"],
+					func = function(info, val)
+						FTAttune_ResetThisToon()
+						if FTAttune_DB.showOtherChat then print("|cffff00ff[FTAttune]|r "..FTAttuneLang["ResetToon_DONE"]) end
+					end,
+					width = 1.6,
+					order = 34,
+				},
 			},
 		},
 
@@ -1146,6 +1250,8 @@ end
 
 function FTAttune:FTStart()
 	-- Called when the addon is enabled
+	-- Dungeon Set Upgrade names the other classes' parts once the player's class is known.
+	if FTAttune_DungeonSetForPlayer then FTAttune_DungeonSetForPlayer() end
 	-- Class quests are already merged; index them before any completion event.
 	FTAttune_BuildStepIndex()
 
@@ -1189,6 +1295,8 @@ function FTAttune:FTStart()
 	pcall(self.RegisterEvent, self, "CRITERIA_UPDATE")
 	pcall(self.RegisterEvent, self, "SKILL_LINES_CHANGED")
 	pcall(self.RegisterEvent, self, "CHAT_MSG_MONEY")
+	-- Gold steps follow the money in the bags.
+	pcall(self.RegisterEvent, self, "PLAYER_MONEY")
 	pcall(self.RegisterEvent, self, "PLAYER_PVP_KILLS_CHANGED")
 	pcall(self.RegisterEvent, self, "PLAYER_ENTERING_WORLD")
 	pcall(self.RegisterEvent, self, "PLAYER_LEAVING_WORLD")
@@ -1221,7 +1329,7 @@ function FTAttune:FTStart()
 	if FTAttune_DB.showSurveyed == nil then FTAttune_DB.showSurveyed = false end
 	if FTAttune_DB.showResponses == nil then FTAttune_DB.showResponses = true end
 	if FTAttune_DB.showStepReached == nil then FTAttune_DB.showStepReached = true end
-	if FTAttune_DB.announceAttuneCompleted == nil then FTAttune_DB.announceAttuneCompleted = false end
+	if FTAttune_DB.showCompleteToast == nil then FTAttune_DB.showCompleteToast = true end
 	if FTAttune_DB.showDeprecatedAttunes == nil then FTAttune_DB.showDeprecatedAttunes = true end
 		
 	
@@ -1244,10 +1352,11 @@ function FTAttune:FTStart()
 	if FTAttune_DB.logs == nil then FTAttune_DB.logs = {} end
 	if FTAttune_DB.minimapbuttonpos == nil then FTAttune_DB.minimapbuttonpos = {} end
 	if FTAttune_DB.minimapbuttonpos.hide == nil then FTAttune_DB.minimapbuttonpos.hide = true end
-	if FTAttune_DB.autosurvey == nil then FTAttune_DB.autosurvey = false end
+	-- if FTAttune_DB.autosurvey == nil then FTAttune_DB.autosurvey = false end
 	if FTAttune_DB.useFullMap == nil then FTAttune_DB.useFullMap = false end
 	if FTAttune_DB.playSounds == nil then FTAttune_DB.playSounds = true end
 	if FTAttune_DB.deadminesAsDM == nil then FTAttune_DB.deadminesAsDM = false end
+	if FTAttune_DB.colorblindMode == nil then FTAttune_DB.colorblindMode = false end
 	if FTAttune_DB.showAllClassQuests == nil then FTAttune_DB.showAllClassQuests = false end
 	if FTAttune_DB.showCharacterProgression == nil then
 		if FTAttune_DB.hideCharacterProgression == nil then
@@ -1370,7 +1479,7 @@ function FTAttune:FTStart()
 	local attuneSteps = {}
 	for i, s in pairs(FTAttune_Data.steps) do
 		if showPatchStep(s) then
-			if s.TYPE ~= "Spacer" then
+			if s.TYPE ~= "Spacer" and not s.FOLLOW then
 				if attuneSteps[s.ID_ATTUNE] == nil then attuneSteps[s.ID_ATTUNE] = 0 end
 				attuneSteps[s.ID_ATTUNE] = attuneSteps[s.ID_ATTUNE] +1
 			end
@@ -1379,7 +1488,7 @@ function FTAttune:FTStart()
 	for i, d in pairs(t.done) do
 		if not spacerDone[i] then
 			local step = FTAttune_Data.stepsByKey and FTAttune_Data.stepsByKey[i]
-			if not (step and FTAttune_RaceBlocksStep(step, attunelocal_race)) then
+			if not (step and (step.FOLLOW or FTAttune_RaceBlocksStep(step, attunelocal_race))) then
 				local Ids = FTAttune_split(i, "-")
 				if attuneDone[Ids[1]] == nil then attuneDone[Ids[1]] = 0 end
 				attuneDone[Ids[1]] = attuneDone[Ids[1]] +1
@@ -1420,14 +1529,14 @@ function FTAttune:FTStart()
 ]]
 	-- sending a couple version checks to make sure people update to the latest version
 
-	if FTAttune_DB.autosurvey then
-		C_Timer.After(13, function()
-			if attunelocal_myguild ~= "" then 
-				if FTAttune_DB.showOtherChat then print("|cffff00ff[FTAttune]|r "..FTAttuneLang["StartAutoGuildSurvey"]) end
-				FTAttune:SendCommMessage(attunelocal_prefix, "SILENTSURVEY", "GUILD", ""); 
-			end
-		end)
-	end
+	-- if FTAttune_DB.autosurvey then
+	-- 	C_Timer.After(13, function()
+	-- 		if attunelocal_myguild ~= "" then 
+	-- 			if FTAttune_DB.showOtherChat then print("|cffff00ff[FTAttune]|r "..FTAttuneLang["StartAutoGuildSurvey"]) end
+	-- 			FTAttune:SendCommMessage(attunelocal_prefix, "SILENTSURVEY", "GUILD", ""); 
+	-- 		end
+	-- 	end)
+	-- end
 
 
 
@@ -1863,22 +1972,27 @@ local function FTAttune_StepIsNext(s)
 	local fIDs = FTAttune_split(s.FOLLOWS, followOR and "|" or "&")
 	if followOR then
 		for _, f in pairs(fIDs) do
-			if done[s.ID_ATTUNE .. "-" .. f] then return true end
+			if FTAttune_FollowOpens(s.ID_ATTUNE, f, done) then return true end
 		end
 		return false
 	end
 	for _, f in pairs(fIDs) do
-		if done[s.ID_ATTUNE .. "-" .. f] == nil then return false end
+		if not FTAttune_FollowOpens(s.ID_ATTUNE, f, done) then return false end
 	end
 	return true
 end
 
--- Midnight blocks addon chat for the whole encounter, not just while
--- InCombatLockdown() is true. A line sent in that window is discarded.
+-- Forever blocks SendChatMessage from addon code, including the completion
+-- scan and a later click or cast. The toast asks, and Yes is a secure /g
+-- button. That click is the hardware event, and the macro is the client's own send.
 -- The queue is global: this file is already at Lua's 200-local limit.
 FTAttune_GuildAnnounceQueue = FTAttune_GuildAnnounceQueue or {}
-FTAttune_GuildAnnounceFlushing = false
 FTAttune_GuildAnnounceDeadline = 0
+-- Set when a hardware-event send is blocked. Later lines use the button only,
+-- so a rejected call is not repeated on every click and cast.
+FTAttune_GuildSendBlocked = false
+FTAttune_GuildSendAttempt = false
+FTAttune_GuildMacroBusy = false
 
 local function FTAttune_RememberGuild()
 	if not GetGuildInfo then return end
@@ -1902,100 +2016,390 @@ local function FTAttune_ChatLocked()
 	if InCombatLockdown and InCombatLockdown() then return true end
 	local info = C_ChatInfo
 	if info and info.InChatMessagingLockdown and info.InChatMessagingLockdown() then return true end
+	-- A dead player is out of combat while the encounter lockdown is still on.
+	if IsEncounterInProgress and IsEncounterInProgress() then return true end
+	if C_InstanceEncounter and C_InstanceEncounter.IsEncounterInProgress and C_InstanceEncounter.IsEncounterInProgress() then return true end
 	return false
 end
 
-local function FTAttune_GuildSendOk(msg)
-	local info = C_ChatInfo
-	local send = (info and info.SendChatMessage) or SendChatMessage
-	if type(send) ~= "function" then return false end
-	-- Classic returns nothing on success. false, or a Lua error, means it did not go out.
-	local ok, result = pcall(send, msg, "GUILD")
-	if not ok or result == false then return false end
+-- Slash commands split on newline and semicolon. Names and translations stay
+-- readable; they cannot add a second macro command.
+FTAttune_GuildMacroLine = function(msg)
+	msg = tostring(msg or "")
+	msg = msg:gsub("|", ""):gsub(";", ","):gsub("[\r\n]", " ")
+	if #msg > 240 then msg = msg:sub(1, 240) end
+	return msg
+end
+
+FTAttune_ArmGuildMacro = function()
+	local btn = FTAttune_GuildSendButton
+	local item = FTAttune_GuildAnnounceQueue and FTAttune_GuildAnnounceQueue[1]
+	local msg = type(item) == "table" and item.msg or item
+	if btn == nil or msg == nil or msg == "" then return false end
+	if FTAttune_ChatLocked() then return false end
+	local macro = "/g " .. FTAttune_GuildMacroLine(msg)
+	if #macro > 255 then macro = macro:sub(1, 255) end
+	btn.attuneCount = 1
+	if btn.attuneMacro == macro then return true end
+	btn:SetAttribute("type", "macro")
+	btn:SetAttribute("macrotext", macro)
+	btn.attuneMacro = macro
 	return true
 end
 
-local FTAttune_FlushGuildAnnouncements
-
-local function FTAttune_ScheduleGuildFlush(delay)
-	if FTAttune_GuildAnnounceFlushing then return end
-	FTAttune_GuildAnnounceFlushing = true
-	C_Timer.After(delay or 0, FTAttune_FlushGuildAnnouncements)
+-- true, false, or nil when Forever hides the answer behind a secret value.
+FTAttune_GuildKnown = function()
+	FTAttune_RememberGuild()
+	if attunelocal_myguild ~= "" then return true end
+	if not IsInGuild then return nil end
+	local ok, inGuild = pcall(IsInGuild)
+	if not ok or inGuild == nil then return nil end
+	if issecretvalue and issecretvalue(inGuild) then return nil end
+	if inGuild == true then return true end
+	if inGuild == false then return false end
+	return nil
 end
 
-local function FTAttune_QueueGuild(msg)
-	for _, pending in ipairs(FTAttune_GuildAnnounceQueue) do
-		if pending == msg then return end
+FTAttune_GuildToastText = function(key, fallback)
+	local lang = FTAttuneLang and FTAttuneLang[key]
+	if lang and lang ~= "" then return lang end
+	return fallback
+end
+
+FTAttune_StyleToastButton = function(btn)
+	btn:SetHeight(22)
+	btn:SetWidth(72)
+	btn:RegisterForClicks("LeftButtonUp")
+	btn:SetNormalTexture("Interface\\Buttons\\UI-Panel-Button-Up")
+	btn:SetPushedTexture("Interface\\Buttons\\UI-Panel-Button-Down")
+	btn:SetHighlightTexture("Interface\\Buttons\\UI-Panel-Button-Highlight", "ADD")
+	for _, getter in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetHighlightTexture" }) do
+		local texture = btn[getter](btn)
+		if texture and texture.SetTexCoord then
+			texture:SetTexCoord(0, 0.625, 0, 0.6875)
+		end
 	end
-	FTAttune_GuildAnnounceQueue[#FTAttune_GuildAnnounceQueue + 1] = msg
-	-- Boss lockdown and a late guild roster both outlast a few quick retries.
-	FTAttune_GuildAnnounceDeadline = GetTime() + 600
-	FTAttune_ScheduleGuildFlush(0.5)
+	local label = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	label:SetPoint("CENTER", 0, 1)
+	label:SetWordWrap(false)
+	btn.attuneLabel = label
 end
 
-FTAttune_FlushGuildAnnouncements = function()
-	FTAttune_GuildAnnounceFlushing = false
-	if #FTAttune_GuildAnnounceQueue == 0 then return end
-	if GetTime() > (FTAttune_GuildAnnounceDeadline or 0) then
-		FTAttune_GuildAnnounceQueue = {}
+FTAttune_SizeToastButton = function(btn, text)
+	local label = btn and btn.attuneLabel
+	if label == nil then return end
+	label:SetText(text or "")
+	local width = label:GetStringWidth() or 0
+	if width < 16 then width = #tostring(text or "") * 8 end
+	btn:SetWidth(math.max(64, math.min(160, width + 28)))
+end
+
+-- False while a boss lockdown still owns the secure button. The caller keeps
+-- the frame ticking and tries again once combat has lifted.
+FTAttune_HideGuildSendButton = function()
+	local btn = FTAttune_GuildSendButton
+	local toast = FTAttune_GuildToast
+	if InCombatLockdown and InCombatLockdown() then return false end
+	if btn then
+		btn.attuneMacro = nil
+		btn.attuneCount = 0
+		btn.attuneRan = nil
+		btn:SetAttribute("type", nil)
+		btn:SetAttribute("macrotext", "")
+		btn:EnableMouse(false)
+	end
+	if toast then
+		toast.attuneHandled = true
+		if ClearOverrideBindings then ClearOverrideBindings(toast) end
+		toast:Hide()
+		toast.attuneHandled = nil
+	elseif btn then
+		btn:Hide()
+	end
+	return true
+end
+
+FTAttune_UpdateGuildToast = function()
+	local toast = FTAttune_GuildToast
+	local item = FTAttune_GuildAnnounceQueue and FTAttune_GuildAnnounceQueue[1]
+	if toast == nil or item == nil then return end
+	local name = type(item) == "table" and item.name or ""
+	local title = FTAttune_GuildToastText("CompleteToast_TITLE", "##NAME## Complete !")
+	toast.attuneTitle:SetText(title:gsub("##NAME##", name))
+	toast.attuneAsk:SetText(FTAttune_GuildToastText("CompleteToast_ASK", "Tell the guild?"))
+	FTAttune_SizeToastButton(FTAttune_GuildSendButton, FTAttune_GuildToastText("CompleteToast_YES", "Yes"))
+	FTAttune_SizeToastButton(toast.attuneNo, FTAttune_GuildToastText("CompleteToast_NO", "No"))
+	local titleW = toast.attuneTitle:GetStringWidth() or 0
+	local askW = toast.attuneAsk:GetStringWidth() or 0
+	local yesW = FTAttune_GuildSendButton and FTAttune_GuildSendButton:GetWidth() or 64
+	local noW = toast.attuneNo and toast.attuneNo:GetWidth() or 64
+	toast:SetWidth(math.min(520, math.max(240, titleW + 40, askW + 40, yesW + noW + 52)))
+end
+
+FTAttune_BindGuildToastEscape = function()
+	local toast = FTAttune_GuildToast
+	if toast == nil then return end
+	-- UISpecialFrames is the game's Escape list. The override clicks No when it can.
+	if not toast.attuneEscape then
+		toast.attuneEscape = true
+		tinsert(UISpecialFrames, "FTAttuneGuildToast")
+	end
+	if SetOverrideBindingClick then
+		SetOverrideBindingClick(toast, true, "ESCAPE", "FTAttuneGuildToastNoButton", "LeftButton")
+	end
+end
+
+-- Drop the attunement currently on the toast. Escape and No both come here.
+-- Escape can arrive twice in one frame: the override click and UISpecialFrames.
+FTAttune_DeclineGuildToast = function()
+	local now = GetTime and GetTime() or 0
+	if FTAttune_GuildToastDeclinedAt == now then return end
+	FTAttune_GuildToastDeclinedAt = now
+	local queue = FTAttune_GuildAnnounceQueue
+	if queue and #queue > 0 then table.remove(queue, 1) end
+	local btn = FTAttune_GuildSendButton
+	if btn and not (InCombatLockdown and InCombatLockdown()) then
+		btn.attuneMacro = nil
+		btn.attuneCount = 0
+		btn.attuneRan = nil
+		btn:SetAttribute("type", nil)
+		btn:SetAttribute("macrotext", "")
+	end
+	if queue and #queue > 0 and not FTAttune_ChatLocked() then
+		FTAttune_ArmGuildMacro()
+		FTAttune_UpdateGuildToast()
+		local toast = FTAttune_GuildToast
+		if toast and not toast:IsShown() then toast:Show() end
+		FTAttune_BindGuildToastEscape()
 		return
 	end
-	-- Guild name is often nil for a few seconds after login or a loading screen.
-	-- A player who is not in a guild will not grow into one during this wait.
-	if not FTAttune_InGuild() then
-		if IsInGuild then
-			local known, inGuild = pcall(IsInGuild)
-			if known and not inGuild then
-				FTAttune_GuildAnnounceQueue = {}
-				return
-			end
+	local frame = FTAttune_GuildAnnounceFrame
+	if FTAttune_HideGuildSendButton() then
+		if frame then frame:Hide() end
+	elseif frame then
+		frame.wait = 0.5
+		frame:Show()
+	end
+end
+
+FTAttune_ShowGuildSendButton = function()
+	local toast = FTAttune_GuildToast
+	local btn = FTAttune_GuildSendButton
+	if toast == nil or btn == nil or FTAttune_ChatLocked() then return end
+	if FTAttune_GuildAnnounceQueue == nil or #FTAttune_GuildAnnounceQueue == 0 then return end
+	FTAttune_UpdateGuildToast()
+	btn:EnableMouse(true)
+	btn:Show()
+	if toast.attuneNo then
+		toast.attuneNo:EnableMouse(true)
+		toast.attuneNo:Show()
+	end
+	toast:Show()
+	FTAttune_BindGuildToastEscape()
+end
+
+FTAttune_BuildGuildToast = function(yesButton)
+	local toast = CreateFrame("Frame", "FTAttuneGuildToast", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+	toast:SetSize(280, 100)
+	toast:SetPoint("CENTER", UIParent, "CENTER", 0, 180)
+	toast:SetFrameStrata("FULLSCREEN_DIALOG")
+	toast:SetFrameLevel(100)
+	toast:EnableMouse(true)
+	toast:SetBackdrop({
+		bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+		tile = true, tileSize = 16, edgeSize = 16,
+		insets = { left = 4, right = 4, top = 4, bottom = 4 }
+	})
+	toast:SetBackdropColor(0.05, 0.05, 0.07, 0.92)
+	toast:SetBackdropBorderColor(0.85, 0.7, 0.2, 0.95)
+	toast:Hide()
+	toast:SetScript("OnHide", function(self)
+		-- Yes and No hide the frame themselves. Escape hides it through UISpecialFrames.
+		if self.attuneHandled then
+			self.attuneHandled = nil
+			return
 		end
-		FTAttune_ScheduleGuildFlush(1)
+		FTAttune_DeclineGuildToast()
+	end)
+
+	local title = toast:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	title:SetPoint("TOP", 0, -16)
+	title:SetJustifyH("CENTER")
+	title:SetWordWrap(false)
+	title:SetTextColor(1, 0.82, 0)
+	toast.attuneTitle = title
+
+	local ask = toast:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	ask:SetPoint("TOP", title, "BOTTOM", 0, -4)
+	ask:SetJustifyH("CENTER")
+	ask:SetTextColor(1, 1, 1)
+	toast.attuneAsk = ask
+
+	yesButton:SetParent(toast)
+	yesButton:ClearAllPoints()
+	yesButton:SetPoint("BOTTOMRIGHT", toast, "BOTTOM", -8, 14)
+	yesButton:SetFrameLevel(toast:GetFrameLevel() + 2)
+
+	local noButton = CreateFrame("Button", "FTAttuneGuildToastNoButton", toast)
+	FTAttune_StyleToastButton(noButton)
+	noButton:SetPoint("BOTTOMLEFT", toast, "BOTTOM", 8, 14)
+	noButton:SetFrameLevel(toast:GetFrameLevel() + 2)
+	noButton:SetScript("OnClick", function()
+		FTAttune_DeclineGuildToast()
+	end)
+	toast.attuneNo = noButton
+	FTAttune_GuildToast = toast
+end
+
+FTAttune_FlushGuildAnnouncements = function(_, elapsed)
+	local frame = FTAttune_GuildAnnounceFrame
+	if frame == nil then return end
+	frame.wait = (frame.wait or 0) - (elapsed or 0)
+	if frame.wait > 0 then return end
+	frame.wait = 0.25
+	if #FTAttune_GuildAnnounceQueue == 0 then
+		if FTAttune_HideGuildSendButton() then frame:Hide() else frame.wait = 0.5 end
+		return
+	end
+	if GetTime() > (FTAttune_GuildAnnounceDeadline or 0) then
+		FTAttune_GuildAnnounceQueue = {}
+		if FTAttune_HideGuildSendButton() then frame:Hide() else frame.wait = 1 end
+		return
+	end
+	-- A secret guild query is not "not in a guild". Only an explicit false drops
+	-- the line. Unknown still shows the button; /g itself reports a missing guild.
+	if FTAttune_GuildKnown() == false then
+		FTAttune_GuildAnnounceQueue = {}
+		if FTAttune_HideGuildSendButton() then frame:Hide() else frame.wait = 1 end
 		return
 	end
 	if FTAttune_ChatLocked() then
-		FTAttune_ScheduleGuildFlush(1)
+		frame.wait = 0.5
 		return
 	end
-	local pending = FTAttune_GuildAnnounceQueue
-	FTAttune_GuildAnnounceQueue = {}
-	local failed = false
-	for _, msg in ipairs(pending) do
-		if failed or FTAttune_ChatLocked() or not FTAttune_GuildSendOk(msg) then
-			FTAttune_GuildAnnounceQueue[#FTAttune_GuildAnnounceQueue + 1] = msg
-			failed = true
+	FTAttune_ArmGuildMacro()
+	FTAttune_ShowGuildSendButton()
+end
+
+if FTAttune_GuildAnnounceFrame == nil then
+	FTAttune_GuildAnnounceFrame = CreateFrame("Frame")
+	FTAttune_GuildAnnounceFrame:Hide()
+	FTAttune_GuildAnnounceFrame:RegisterEvent("ADDON_ACTION_BLOCKED")
+	FTAttune_GuildAnnounceFrame:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+	FTAttune_GuildAnnounceFrame:SetScript("OnEvent", function(_, event, blockedAddon)
+		if (event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN")
+			and blockedAddon == addonName and FTAttune_GuildSendAttempt then
+			FTAttune_GuildSendBlocked = true
+			if FTAttune_GuildAnnounceFrame then FTAttune_GuildAnnounceFrame.sawBlock = true end
 		end
-	end
-	if failed then
-		FTAttune_ScheduleGuildFlush(1.5)
+	end)
+	FTAttune_GuildAnnounceFrame:SetScript("OnUpdate", FTAttune_FlushGuildAnnouncements)
+end
+
+if FTAttune_GuildSendButton == nil and not (InCombatLockdown and InCombatLockdown()) then
+	local created, btn = pcall(CreateFrame, "Button", "FTAttuneGuildSendButton", UIParent, "SecureActionButtonTemplate")
+	if created and btn then
+		FTAttune_GuildSendButton = btn
+		btn:SetAttribute("useOnKeyDown", false)
+		FTAttune_StyleToastButton(btn)
+		FTAttune_BuildGuildToast(btn)
+		btn:SetScript("OnEnter", function(self)
+			local item = FTAttune_GuildAnnounceQueue and FTAttune_GuildAnnounceQueue[1]
+			local pending = type(item) == "table" and item.msg or item
+			if not pending or pending == "" or not GameTooltip then return end
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip:SetText(pending, 1, 1, 1, 1, true)
+			GameTooltip:Show()
+		end)
+		btn:SetScript("OnLeave", function()
+			if GameTooltip then GameTooltip:Hide() end
+		end)
+		-- PreClick runs on the player's click, before the secure macro.
+		btn:SetScript("PreClick", function(self)
+			self.attuneRan = nil
+			-- Attribute changes are locked in combat. Leave the macro alone then;
+			-- clearing it from here is the same protected call this button avoids.
+			if FTAttune_ChatLocked() or not FTAttune_ArmGuildMacro() then return end
+			self.attuneRan = true
+		end)
+		btn:SetScript("PostClick", function(self)
+			if not self.attuneRan then return end
+			self.attuneRan = nil
+			local queue = FTAttune_GuildAnnounceQueue
+			local n = self.attuneCount or 0
+			for _ = 1, n do
+				if queue == nil or #queue == 0 then break end
+				table.remove(queue, 1)
+			end
+			self.attuneMacro = nil
+			self.attuneCount = 0
+			if queue == nil or #queue == 0 then
+				local frame = FTAttune_GuildAnnounceFrame
+				if FTAttune_HideGuildSendButton() then
+					if frame then frame:Hide() end
+				elseif frame then
+					frame.wait = 0.5
+					frame:Show()
+				end
+				return
+			end
+			FTAttune_ArmGuildMacro()
+			FTAttune_ShowGuildSendButton()
+		end)
+		btn:EnableMouse(false)
+		btn:Hide()
 	end
 end
 
-local function FTAttune_AnnounceGuild(msg)
-	-- Queue even when chat looks open. The completion also pushes addon data
-	-- in this same moment, and a direct send is the one that gets dropped.
-	FTAttune_QueueGuild(msg)
+local function FTAttune_QueueGuild(name, msg)
+	for _, pending in ipairs(FTAttune_GuildAnnounceQueue) do
+		local pendingMsg = type(pending) == "table" and pending.msg or pending
+		if pendingMsg == msg then return end
+	end
+	FTAttune_GuildAnnounceQueue[#FTAttune_GuildAnnounceQueue + 1] = { name = name or "", msg = msg }
+	-- Boss lockdown and a late guild roster both outlast a few quick retries.
+	FTAttune_GuildAnnounceDeadline = GetTime() + 600
+	local frame = FTAttune_GuildAnnounceFrame
+	if frame and not frame:IsShown() then
+		frame.wait = 0.1
+		frame:Show()
+	end
+end
+
+local function FTAttune_AnnounceGuild(name, msg)
+	-- Never call SendChatMessage here. This runs from the completion scan,
+	-- which Forever blocks. Yes on the toast posts the line.
+	if not msg or msg == "" then return end
+	FTAttune_QueueGuild(name, msg)
 end
 
 function FTAttune:PLAYER_REGEN_ENABLED()
 	if #FTAttune_GuildAnnounceQueue == 0 then return end
-	-- Combat lockdown is still on during this event. Send once it has lifted.
-	FTAttune_GuildAnnounceFlushing = false
-	FTAttune_ScheduleGuildFlush(1.5)
+	-- Combat lockdown is still on during this event. The button shows once it has lifted.
+	local frame = FTAttune_GuildAnnounceFrame
+	if frame == nil then return end
+	if frame.wait == nil or frame.wait < 0.5 then frame.wait = 0.5 end
+	frame:Show()
 end
 
 function FTAttune:PLAYER_GUILD_UPDATE()
 	FTAttune_RememberGuild()
 	if #FTAttune_GuildAnnounceQueue == 0 then return end
-	FTAttune_GuildAnnounceFlushing = false
-	FTAttune_ScheduleGuildFlush(0.5)
+	local frame = FTAttune_GuildAnnounceFrame
+	if frame == nil then return end
+	if not frame:IsShown() then
+		frame.wait = 0.2
+		frame:Show()
+	end
 end
 
 local function FTAttune_AnnounceAttuneComplete(name)
-	if not (FTAttune_DB and FTAttune_DB.announceAttuneCompleted and name) then return end
+	if not name or name == "" then return end
+	if FTAttune_DB and FTAttune_DB.showCompleteToast == false then return end
 	local template = FTAttuneLang["FTAttuneCompleteGuild"]
 	if not template then return end
-	FTAttune_AnnounceGuild("[FTAttune] "..template:gsub("##NAME##", name))
+	FTAttune_AnnounceGuild(name, "[FTAttune] "..template:gsub("##NAME##", name))
 end
 
 -- Plays an FTAttune cue when Play sounds is on.
@@ -2006,6 +2410,8 @@ local function FTAttune_PlaySound(sound)
 end
 
 local function FTAttune_CelebrateAttuneComplete(name)
+	-- A reset restores progress the client already knows. That is not a new finish.
+	if FTAttune_SuppressCompleteAnnounce then return end
 	if not name or name == "" then return end
 	FTAttune_PlaySound(5275) -- AuctionWindowClose
 	if FTAttune_DB and FTAttune_DB.showStepReached and FTAttuneLang["FTAttuneComplete"] then
@@ -2125,6 +2531,10 @@ function FTAttune:CHAT_MSG_MONEY()
 	FTAttune_QueueStatScan()
 end
 
+function FTAttune:PLAYER_MONEY()
+	FTAttune_QueueGoldScan()
+end
+
 function FTAttune:PLAYER_PVP_KILLS_CHANGED()
 	FTAttune_QueueStatScan()
 end
@@ -2145,8 +2555,25 @@ end
 function FTAttune:PLAYER_ENTERING_WORLD()
 	FTAttune_NoteWorldLoad()
 	FTAttune_RememberGuild()
+	-- The login scan can run before the client knows how much gold the character has.
+	FTAttune_QueueGoldScan()
 	if C_Timer and C_Timer.After then
 		C_Timer.After(2, FTAttune_RememberGuild)
+		-- Quest completion flags can be unread during OnEnable. Check the
+		-- Razorfen chain again once the client can answer, and drop a saved
+		-- completion that the new steps do not support.
+		C_Timer.After(3, function()
+			FTAttune_ReopenRazorfenBloodChain()
+			FTAttune_ReopenMaraudonPylonChain()
+			-- Quest flags are often unread during the first login scan.
+			-- Read them again so a follow-up turned in earlier still paints green.
+			FTAttune_SyncQuestDoneFlags()
+			-- A fee that was already paid shows up through those same quest flags.
+			FTAttune_ScanGoldSteps()
+			if attunelocal_frame and attunelocal_frame:IsShown() and FTAttune_ReloadAttuneTree then
+				FTAttune_ReloadAttuneTree()
+			end
+		end)
 		-- One more read after skill lines have settled. A new completion still
 		-- announces; a step that was already done does not.
 		FTAttune_WorldLoadGen = (FTAttune_WorldLoadGen or 0) + 1
@@ -2223,7 +2650,7 @@ function FTAttune_RecountAttune(attuneId)
 	local total, done = 0, 0
 	local chain = FTAttune_Data.stepsByAttune and FTAttune_Data.stepsByAttune[attuneId]
 	for _, s in pairs(chain or FTAttune_Data.steps) do
-		if (chain ~= nil or s.ID_ATTUNE == attuneId) and showPatchStep(s) and s.TYPE ~= "Spacer" then
+		if (chain ~= nil or s.ID_ATTUNE == attuneId) and showPatchStep(s) and s.TYPE ~= "Spacer" and not s.FOLLOW then
 			total = total + 1
 			if t.done[s.ID_ATTUNE .. "-" .. s.ID] then done = done + 1 end
 		end
@@ -2437,10 +2864,17 @@ function FTAttune:UPDATE_FACTION(event)
 			toon.reps[s.LOCATION].earned = earnedValue or 0
 			toon.reps[s.LOCATION].name = name or FTAttuneLang["Unknown Reputation"]
 
-			if toon.reps[s.LOCATION].earned >= tonumber(s.ID_WOWHEAD) then
+			-- A missing read is stored as 0 for the tooltip. Neutral's goal is also 0,
+			-- so that stand-in must not count, and a later real value below the goal clears the step.
+			local key = s.ID_ATTUNE .. "-" .. s.ID
+			if earnedValue ~= nil and earnedValue >= tonumber(s.ID_WOWHEAD) then
 				if FTAttune_MarkStepDone(s, FTAttuneLang[s.TYPE], s.STEP, true) then
 					refreshNeeded = true
 				end
+			elseif earnedValue ~= nil and toon.done[key] then
+				toon.done[key] = nil
+				FTAttune_RecountAttune(s.ID_ATTUNE)
+				refreshNeeded = true
 			end
 		end
 	end
@@ -2695,6 +3129,9 @@ function FTAttune_SyncCharacterEnds(toon, silent)
 			end
 		end
 	end
+	if toon == FTAttune_DB.toons[attunelocal_charKey] then
+		FTAttune_FillCompletedAttune(toon)
+	end
 	return changed
 end
 
@@ -2723,7 +3160,8 @@ function FTAttune_ShowStatTooltip(step, fnode)
 					if skill >= skillGoal then
 						GameTooltip:AddLine(name .. ": " .. skill .. "/" .. skillGoal, 0.373, 0.729, 0.275, 1)
 					else
-						GameTooltip:AddLine(name .. ": " .. skill .. "/" .. skillGoal, 0.851, 0.608, 0.0, 1)
+						local pr, pg, pb = FTAttune_ProgressColor()
+						GameTooltip:AddLine(name .. ": " .. skill .. "/" .. skillGoal, pr, pg, pb, 1)
 					end
 				end
 			end
@@ -2756,17 +3194,18 @@ function FTAttune_ScanStatSteps(silent)
 				local key = s.ID_ATTUNE .. "-" .. s.ID
 				local value, known = FTAttune_StatValue(s)
 				local goal = FTAttune_StatGoal(s)
-				-- A hearth loads the world before cooking, fishing, and the
-				-- other skills. Those reads come back as 0, which used to
-				-- clear the step and then announce it again once the real
-				-- rank returned. Ignore a drop until this stay has seen the
-				-- goal met, and ignore every drop in the first seconds after
-				-- the load even if a good read already slipped through.
+				-- A hearth reports 0 until cooking, fishing, and the other skills
+				-- load. That 0 is not a real drop. A real rank below the goal
+				-- is: 200 fishing against a 205 step reopens it.
 				local loading = FTAttune_WorldEnteredAt and (GetTime() - FTAttune_WorldEnteredAt) < 10
+				local trusted = FTAttune_StatTrusted and FTAttune_StatTrusted[key]
 				if known and goal > 0 and value >= goal then
 					if not FTAttune_StatTrusted then FTAttune_StatTrusted = {} end
 					FTAttune_StatTrusted[key] = true
-				elseif known and toon.done[key] and value < goal and (loading or not (FTAttune_StatTrusted and FTAttune_StatTrusted[key])) then
+				elseif known and goal > 0 and toon.done[key] and value <= 0 and (loading or not trusted) then
+					-- A hearth reports 0 until the profession book loads. That is
+					-- not a real drop. A rank that is actually below the goal
+					-- (200 fishing against a 205 step) reopens the step.
 					known = false
 				end
 				if known then
@@ -2898,9 +3337,13 @@ function FTAttune_CheckProgress()
 							--	factionIndex = factionIndex + 1
 							--until factionIndex > 200
 
-							if att.reps[s.LOCATION].earned >= tonumber(s.ID_WOWHEAD) then
+							-- Same rule as UPDATE_FACTION: 0 is Neutral, so a missing read must not complete it.
+							local key = a.ID .. "-" .. s.ID
+							if earnedValue ~= nil and earnedValue >= tonumber(s.ID_WOWHEAD) then
 								text = "|TInterface\\AddOns\\ForeverTools\\Features\\Attune\\Images\\success:16|t"
-								att.done[a.ID .. "-" .. s.ID] = 1
+								att.done[key] = 1
+							elseif earnedValue ~= nil then
+								att.done[key] = nil
 							end
 						end
 
@@ -2928,7 +3371,7 @@ function FTAttune_CheckProgress()
 							for i=1, #qIDs do
 								if FTAttune_QuestInLog(qIDs[i]) then
 									onQuest = true
-								elseif IsQuestFlaggedCompleted(qIDs[i]) then
+								elseif FTAttune_QuestFlaggedCompleted(qIDs[i]) then
 									eitherCompleted = true
 								end
 							end
@@ -2955,6 +3398,15 @@ function FTAttune_CheckProgress()
 								att.done[a.ID .. "-" .. s.ID] = 1
 							end
 						end
+
+						--get GOLD in the bags (or already paid)
+						if s.TYPE == "Gold" then
+							if FTAttune_GoldStepMet(s) then
+								att.done[a.ID .. "-" .. s.ID] = 1
+							else
+								att.done[a.ID .. "-" .. s.ID] = nil
+							end
+						end
 					end
 				end
 			end
@@ -2979,6 +3431,95 @@ function FTAttune_CheckProgress()
 		end	
 	end
 
+end
+
+-- Wipe saved progress for the character being played, then scan again.
+-- Quest, item, reputation, and level steps the game still knows about come back.
+-- Kill and interact steps that are not backed by that scan stay cleared.
+function FTAttune_ResetThisToon()
+	local t = FTAttune_DB and attunelocal_charKey and FTAttune_DB.toons[attunelocal_charKey]
+	if t == nil then return end
+
+	t.done = {}
+	t.items = {}
+	t.reps = {}
+	t.next = {}
+	t.attuned = {}
+	t.survey = 0
+	if FTAttune_DB.survey then FTAttune_DB.survey[attunelocal_charKey] = nil end
+
+	if FTAttune_Data and FTAttune_Data.noattunes then
+		for _, a in pairs(FTAttune_Data.noattunes) do
+			t.attuned[a.ID] = 100
+		end
+	end
+	if FTAttune_Data and FTAttune_Data.attunes then
+		for _, a in pairs(FTAttune_Data.attunes) do
+			if t.attuned[a.ID] == nil then t.attuned[a.ID] = 0 end
+		end
+	end
+
+	-- The rescan puts back steps the client can still see. Keep that quiet:
+	-- a trial that closes again is old progress, not a new completion.
+	FTAttune_SuppressCompleteAnnounce = true
+	local progressOk, progressErr = pcall(FTAttune_CheckProgress)
+	FTAttune_SuppressCompleteAnnounce = nil
+	if not progressOk then error(progressErr, 0) end
+	if FTAttune_Data and FTAttune_Data.attunes then
+		for _, a in pairs(FTAttune_Data.attunes) do
+			FTAttune_RecountAttune(a.ID)
+		end
+	end
+	FTAttune_ApplyCompletedEndSteps(t)
+	FTAttune_ApplyDefaultSkips(t, UnitFactionGroup("player"))
+	FTAttune_ForceAttuneTabRefresh()
+end
+
+-- Read quest completion again once the client can answer.
+-- Follow-ups stay out of the percent, and a turned-in one still records as done so the node turns green.
+function FTAttune_SyncQuestDoneFlags()
+	local att = FTAttune_DB and attunelocal_charKey and FTAttune_DB.toons[attunelocal_charKey]
+	if att == nil or att.done == nil or FTAttune_Data == nil or FTAttune_Data.steps == nil then return end
+	FTAttune_SyncQuestLog()
+	local faction = UnitFactionGroup("player")
+	local touched = {}
+	for _, s in pairs(FTAttune_Data.steps) do
+		if showPatchStep(s) and (s.TYPE == "Quest" or s.TYPE == "Turn In") and FTAttune_MayRecordAttuneProgress(att, s.ID_ATTUNE) then
+			local a = FTAttune_Data.attuneById and FTAttune_Data.attuneById[s.ID_ATTUNE]
+			if a and (a.FACTION == faction or a.FACTION == "Both") and (a.DEPRECATED == nil or FTAttune_DB.showDeprecatedAttunes) then
+				local eitherCompleted, onQuest = false, false
+				local qIDs = FTAttune_split(s.ID_WOWHEAD, "|")
+				for i = 1, #qIDs do
+					if FTAttune_QuestInLog(qIDs[i]) then
+						onQuest = true
+					elseif FTAttune_QuestFlaggedCompleted(qIDs[i]) then
+						eitherCompleted = true
+					end
+				end
+				local key = s.ID_ATTUNE .. "-" .. s.ID
+				if onQuest then
+					if att.done[key] then
+						att.done[key] = nil
+						touched[s.ID_ATTUNE] = true
+					end
+				elseif eitherCompleted and not att.done[key] then
+					att.done[key] = 1
+					touched[s.ID_ATTUNE] = true
+				end
+			end
+		end
+	end
+	if next(touched) == nil then return end
+	for id in pairs(touched) do
+		FTAttune_RecountAttune(id)
+	end
+	FTAttune_CheckComplete(true, true)
+	FTAttune_ApplyCompletedEndSteps(att)
+	if attunelocal_frame and attunelocal_frame:IsShown() then
+		FTAttune_ForceAttuneTabRefresh()
+	elseif FTAttune_DB and attunelocal_charKey then
+		FTAttune_LoadTree()
+	end
 end
 
 -------------------------------------------------------------------------
@@ -3023,6 +3564,344 @@ function FTAttune_AutoCompleteSpacers(who)
 end
 
 -------------------------------------------------------------------------
+-- Razorfen Downs gained Strange Pylons through Agamaggan's Blood after some
+-- characters were already attuned. A saved End step would keep the attunement
+-- at 100% and backfill the new steps. Reopen it unless each quest is turned in.
+-------------------------------------------------------------------------
+
+local FTAttune_RazorfenBloodEnd = { ["280"] = "250", ["290"] = "370" }
+local FTAttune_RazorfenBloodSteps = {
+	["92914"] = { "920" },
+	["96010"] = { "910" },
+	["96018"] = { "900" },
+	["93016"] = { "890" },
+	["93394"] = { "880" },
+	["93341"] = { "870" },
+	["93594"] = { "860" },
+	["93404"] = { "850", "840", "830" },
+	["93601"] = { "820" },
+	["93604"] = { "810", "800", "790" },
+}
+local FTAttune_RazorfenBloodStepQuest = {}
+for qid, steps in pairs(FTAttune_RazorfenBloodSteps) do
+	for _, stepId in ipairs(steps) do
+		FTAttune_RazorfenBloodStepQuest[stepId] = qid
+	end
+end
+
+-- true / false when the client can answer, nil when quest data is not ready.
+-- A false from C_QuestLog is not final. The step color falls through to
+-- IsQuestFlaggedCompleted, and this check has to agree or a finished chain stays open.
+local function FTAttune_QuestFlagKnown(qid)
+	qid = tonumber(qid)
+	if qid == nil then return nil end
+	local sawAnswer = false
+	if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
+		local ok, done = pcall(C_QuestLog.IsQuestFlaggedCompleted, qid)
+		if ok then
+			if done then return true end
+			sawAnswer = true
+		end
+	end
+	if IsQuestFlaggedCompleted then
+		local ok, done = pcall(IsQuestFlaggedCompleted, qid)
+		if ok then
+			if done then return true end
+			sawAnswer = true
+		end
+	end
+	if sawAnswer then return false end
+	return nil
+end
+
+function FTAttune_RazorfenBloodChainDone()
+	for qid in pairs(FTAttune_RazorfenBloodSteps) do
+		if FTAttune_QuestFlagKnown(qid) ~= true then return false end
+	end
+	return true
+end
+
+function FTAttune_ReopenRazorfenBloodChain()
+	local t = FTAttune_DB.toons[attunelocal_charKey]
+	if t == nil or t.done == nil then return end
+	local known = {}
+	for qid in pairs(FTAttune_RazorfenBloodSteps) do
+		local flag = FTAttune_QuestFlagKnown(qid)
+		if flag == nil then return end
+		known[qid] = flag
+	end
+	local chainDone = true
+	for _, flag in pairs(known) do
+		if not flag then chainDone = false end
+	end
+	for attuneId, endId in pairs(FTAttune_RazorfenBloodEnd) do
+		local changed = false
+		for qid, steps in pairs(FTAttune_RazorfenBloodSteps) do
+			if not known[qid] then
+				for _, stepId in ipairs(steps) do
+					local key = attuneId .. "-" .. stepId
+					if t.done[key] then
+						t.done[key] = nil
+						changed = true
+					end
+				end
+			end
+		end
+		if not chainDone then
+			local endKey = attuneId .. "-" .. endId
+			if t.done[endKey] then
+				t.done[endKey] = nil
+				changed = true
+			end
+			if (t.attuned and t.attuned[attuneId] or 0) >= 100 then changed = true end
+		end
+		if changed then FTAttune_RecountAttune(attuneId) end
+	end
+end
+
+-------------------------------------------------------------------------
+-- Maraudon gained Strange Pylons through Rot and Regret after some characters
+-- were already attuned. A saved End step would keep the attunement at 100%
+-- and backfill the new steps. Reopen it unless each quest is turned in.
+-------------------------------------------------------------------------
+
+FTAttune_MaraudonPylonEnd = { ["300"] = "760", ["310"] = "780" }
+-- Alliance 300 lists the pylon column in the fourth slot. Horde 310 lists it second, after Vyletongue Corruption.
+FTAttune_MaraudonPylonSteps = {
+	["300"] = {
+		["92914"] = { "420" },
+		["96010"] = { "430" },
+		["96018"] = { "440" },
+		["93016"] = { "470" },
+		["93394"] = { "880" },
+		["93341"] = { "870" },
+		["93594"] = { "480" },
+		["93404"] = { "490", "495", "496" },
+	},
+	["310"] = {
+		["92914"] = { "720" },
+		["96010"] = { "730" },
+		["96018"] = { "740" },
+		["93016"] = { "770" },
+		["93394"] = { "772" },
+		["93341"] = { "774" },
+		["93594"] = { "785" },
+		["93404"] = { "790", "795", "796" },
+	},
+}
+FTAttune_MaraudonPylonStepQuest = {
+	["300"] = {
+		["420"] = "92914",
+		["430"] = "96010",
+		["440"] = "96018",
+		["470"] = "93016",
+		["880"] = "93394",
+		["870"] = "93341",
+		["480"] = "93594",
+		["490"] = "93404",
+		["495"] = "93404",
+		["496"] = "93404",
+	},
+	["310"] = {
+		["720"] = "92914",
+		["730"] = "96010",
+		["740"] = "96018",
+		["770"] = "93016",
+		["772"] = "93394",
+		["774"] = "93341",
+		["785"] = "93594",
+		["790"] = "93404",
+		["795"] = "93404",
+		["796"] = "93404",
+	},
+}
+
+-- A turned-in Quest or Turn In step counts. The quest flag is the other way to know.
+-- Pick Up and the item between it and the turn-in do not.
+local function FTAttune_MaraudonPylonQuestRecorded(attuneId, stepIds, done)
+	if done == nil then return false end
+	for _, stepId in ipairs(stepIds) do
+		local s = FTAttune_FindStep(attuneId, stepId)
+		if s and (s.TYPE == "Quest" or s.TYPE == "Turn In") and done[attuneId .. "-" .. stepId] then
+			return true
+		end
+	end
+	return false
+end
+
+function FTAttune_MaraudonPylonChainDone()
+	local faction = UnitFactionGroup("player")
+	local attuneId = "300"
+	if faction == "Horde" then attuneId = "310" end
+	local done = FTAttune_DB.toons[attunelocal_charKey] and FTAttune_DB.toons[attunelocal_charKey].done
+	local byQuest = FTAttune_MaraudonPylonSteps[attuneId]
+	for qid, stepIds in pairs(byQuest) do
+		if FTAttune_QuestFlagKnown(qid) ~= true and not FTAttune_MaraudonPylonQuestRecorded(attuneId, stepIds, done) then
+			return false
+		end
+	end
+	return true
+end
+
+function FTAttune_ReopenMaraudonPylonChain()
+	local t = FTAttune_DB.toons[attunelocal_charKey]
+	if t == nil or t.done == nil then return end
+	-- Alliance swapped the pylon column with Vyletongue Corruption. Move saved
+	-- done flags once so a finished step stays on the step that moved.
+	if not t.mara300ColSwap then
+		local swap = {
+			{ "920", "420" }, { "910", "430" }, { "900", "440" }, { "890", "470" },
+			{ "860", "480" }, { "850", "490" }, { "840", "495" }, { "830", "496" },
+		}
+		for _, pair in ipairs(swap) do
+			local a = "300-" .. pair[1]
+			local b = "300-" .. pair[2]
+			t.done[a], t.done[b] = t.done[b], t.done[a]
+		end
+		t.mara300ColSwap = true
+	end
+	if not t.mara310ColSwap then
+		local swap = {
+			{ "920", "720" }, { "910", "730" }, { "900", "740" }, { "870", "770" },
+			{ "860", "785" }, { "850", "790" }, { "840", "795" }, { "830", "796" },
+		}
+		for _, pair in ipairs(swap) do
+			local a = "310-" .. pair[1]
+			local b = "310-" .. pair[2]
+			t.done[a], t.done[b] = t.done[b], t.done[a]
+		end
+		t.mara310ColSwap = true
+	end
+	local known = {}
+	for qid in pairs(FTAttune_MaraudonPylonSteps["300"]) do
+		local flag = FTAttune_QuestFlagKnown(qid)
+		if flag == nil then return end
+		known[qid] = flag
+	end
+	-- Steps already recorded on the open chain are enough to finish. Clearing them
+	-- here would undo that on the next login, once the End step is saved.
+	if FTAttune_MaraudonPylonChainDone() then return end
+	for attuneId, endId in pairs(FTAttune_MaraudonPylonEnd) do
+		local endKey = attuneId .. "-" .. endId
+		local wasFinished = t.done[endKey] or (t.attuned and t.attuned[attuneId] or 0) >= 100
+		if wasFinished then
+			local changed = false
+			for qid, steps in pairs(FTAttune_MaraudonPylonSteps[attuneId]) do
+				if not known[qid] then
+					for _, stepId in ipairs(steps) do
+						local key = attuneId .. "-" .. stepId
+						if t.done[key] then
+							t.done[key] = nil
+							changed = true
+						end
+					end
+				end
+			end
+			if t.done[endKey] then
+				t.done[endKey] = nil
+				changed = true
+			end
+			if changed then FTAttune_RecountAttune(attuneId) end
+		end
+	end
+end
+
+-------------------------------------------------------------------------
+-- Horde Blackrock Depths swapped Molten Core with Fragment of the Firelands.
+-- Move saved done flags once so a finished step stays on the step that moved.
+-------------------------------------------------------------------------
+
+function FTAttune_SwapBrd400Columns()
+	local t = FTAttune_DB.toons[attunelocal_charKey]
+	if t == nil or t.done == nil or t.brd400ColSwap then return end
+	local swap = {
+		{ "1620", "1320" }, { "1630", "1330" }, { "1640", "1340" }, { "1650", "1350" },
+		{ "1660", "1360" }, { "1670", "1370" }, { "1680", "1380" }, { "1690", "1390" },
+	}
+	for _, pair in ipairs(swap) do
+		local a = "400-" .. pair[1]
+		local b = "400-" .. pair[2]
+		t.done[a], t.done[b] = t.done[b], t.done[a]
+	end
+	t.brd400ColSwap = true
+end
+
+-------------------------------------------------------------------------
+-- A finished attunement closes every remaining step on that chain.
+-- Follow-up quests stay open until that quest is turned in.
+-------------------------------------------------------------------------
+
+function FTAttune_FillCompletedAttune(att)
+	if att == nil or att.done == nil or att.attuned == nil then return end
+	if att ~= FTAttune_DB.toons[attunelocal_charKey] then return end
+	if FTAttune_Data == nil or FTAttune_Data.stepsByAttune == nil then return end
+	local faction = UnitFactionGroup("player")
+	local race = att.race
+	if race == nil or race == "" then race = attunelocal_race end
+	local changed = false
+	for attuneId, pct in pairs(att.attuned) do
+		local a = FTAttune_Data.attuneById and FTAttune_Data.attuneById[attuneId]
+		local chain = FTAttune_Data.stepsByAttune[attuneId]
+		if a and chain and (pct or 0) >= 100 and (a.FACTION == faction or a.FACTION == "Both") and FTAttune_MayRecordAttuneProgress(att, attuneId) then
+			local pylonSteps = FTAttune_MaraudonPylonStepQuest[attuneId]
+			for _, s in pairs(chain) do
+				if not s.FOLLOW and FTAttune_StepShownForRace(s, race) then
+					-- These chains reopen a finished attunement until each quest is turned in.
+					local leaveOpen = false
+					local bloodQuest = FTAttune_RazorfenBloodEnd[attuneId] and FTAttune_RazorfenBloodStepQuest[s.ID]
+					if bloodQuest and FTAttune_QuestFlagKnown(bloodQuest) ~= true then leaveOpen = true end
+					local pylonQuest = pylonSteps and pylonSteps[s.ID]
+					if pylonQuest and FTAttune_QuestFlagKnown(pylonQuest) ~= true then leaveOpen = true end
+					if not leaveOpen then
+						local key = s.ID_ATTUNE .. "-" .. s.ID
+						if att.done[key] ~= 1 then
+							att.done[key] = 1
+							changed = true
+						end
+					end
+				end
+			end
+		end
+	end
+	if changed then FTAttune_CheckIsNext(attunelocal_charKey) end
+end
+
+-------------------------------------------------------------------------
+-- A finished attunement closes the steps that need it (TYPE="FTAttune")
+-------------------------------------------------------------------------
+
+-- The login scan already does this. Here it runs as soon as the earlier attunement
+-- completes, so the next part of a chain opens without a reload.
+function FTAttune_SyncLinkedAttuneSteps(att)
+	local links = FTAttune_Data.stepsByType and FTAttune_Data.stepsByType["FTAttune"]
+	if links == nil or att == nil or att.done == nil or att.attuned == nil then return false end
+	local changed = false
+	for _, s in ipairs(links) do
+		local key = s.ID_ATTUNE .. "-" .. s.ID
+		if att.done[key] == nil and showPatchStep(s) and (att.attuned[s.ID_WOWHEAD] or 0) >= 100
+			and FTAttune_MayRecordAttuneProgress(att, s.ID_ATTUNE) then
+			att.done[key] = 1
+			FTAttune_SendPushInfo(key)
+			changed = true
+		end
+	end
+	return changed
+end
+
+-- True while this attunement waits on an earlier part (an open TYPE="FTAttune" step with GATE=true).
+-- The Next window lists the earlier part and leaves this one out.
+function FTAttune_WaitsOnEarlierPart(attuneId, done)
+	local chain = FTAttune_Data.stepsByAttune and FTAttune_Data.stepsByAttune[attuneId]
+	if chain == nil or done == nil then return false end
+	for _, s in ipairs(chain) do
+		if s.TYPE == "FTAttune" and s.GATE and showPatchStep(s) and not done[attuneId .. "-" .. s.ID] then
+			return true
+		end
+	end
+	return false
+end
+
+-------------------------------------------------------------------------
 -- Check full FTAttune completion
 -------------------------------------------------------------------------
 
@@ -3033,6 +3912,9 @@ function FTAttune_CheckComplete(newComplete, quiet)
 		finished[#finished + 1] = id
 	end
 
+	FTAttune_ReopenRazorfenBloodChain()
+	FTAttune_ReopenMaraudonPylonChain()
+	FTAttune_SwapBrd400Columns()
 	FTAttune_AutoCompleteSpacers(attunelocal_charKey)
 
 	-- WoW
@@ -3071,6 +3953,12 @@ function FTAttune_CheckComplete(newComplete, quiet)
 				end
 				allDone = anyDone
 			end
+			if allDone and FTAttune_RazorfenBloodEnd[s.ID_ATTUNE] and not FTAttune_RazorfenBloodChainDone() then
+				allDone = false
+			end
+			if allDone and FTAttune_MaraudonPylonEnd[s.ID_ATTUNE] and not FTAttune_MaraudonPylonChainDone() then
+				allDone = false
+			end
 			if allDone then
 				att.done[s.ID_ATTUNE .. "-" .. s.ID] = 1
 				FTAttune_SendPushInfo(s.ID_ATTUNE .. "-" .. s.ID)
@@ -3096,13 +3984,17 @@ function FTAttune_CheckComplete(newComplete, quiet)
 	if newComplete then 
 		for i, s in FTAttune_spairs(FTAttune_Data.steps, function(t,a,b) 	return tonumber(t[b].ID) > tonumber(t[a].ID) end) do
 			if showPatchStep(s) then
-				if att.done[s.ID_ATTUNE .. "-" .. s.ID] then
+				if att.done[s.ID_ATTUNE .. "-" .. s.ID] and FTAttune_StepProvesEarlier(s) then
 					-- recurse into earlier steps to mark them as done too
 					C_Timer.After(0.01, function() FTAttune_recursePreviousSteps(attunelocal_charKey, s.ID_ATTUNE, s.FOLLOWS) end)
 				end
 			end
 		end
 	end
+	-- Close every step on an attunement that is already finished, including branches the recurse does not walk.
+	FTAttune_FillCompletedAttune(att)
+	-- Open the next part of a chain that waited on one of those.
+	FTAttune_SyncLinkedAttuneSteps(att)
 	FTAttune_CheckIsNext(attunelocal_charKey)
 end
 
@@ -3118,6 +4010,7 @@ function FTAttune_ApplyCompletedEndSteps(t)
 			t.attuned[s.ID_ATTUNE] = 100
 		end
 	end
+	FTAttune_FillCompletedAttune(t)
 end
 
 -------------------------------------------------------------------------
@@ -3126,15 +4019,18 @@ end
 
 function FTAttune_CheckIsNext(who)
 	local att = FTAttune_DB.toons[who]
+	-- OVER can arrive before TOON, or for a stub that never got a done table.
+	if att == nil then return end
+	if att.done == nil then att.done = {} end
 	--print("Checking "..who)
 	-- blank the array
 	att.next = {}
 
 	for i, step in pairs(FTAttune_Data.steps) do
-		-- Inside reminders are optional and always available, so they are not "the current step".
-		if FTAttune_StepShownForRace(step, att.race) and not step.SIDE and FTAttune_MayRecordAttuneProgress(att, step.ID_ATTUNE) then
+		-- Inside reminders and follow-ups are not part of attunement completion.
+		if FTAttune_StepShownForRace(step, att.race) and not step.SIDE and not step.FOLLOW and FTAttune_MayRecordAttuneProgress(att, step.ID_ATTUNE) then
 
-			if (step.ID_ATTUNE == "190" and step.ID == "120") then debug = true else debug=false end
+			-- if (step.ID_ATTUNE == "190" and step.ID == "120") then debug = true else debug=false end
 
 			local next = false
 			if  att.done[step.ID_ATTUNE .. "-" .. step.ID] ~= nil then
@@ -3149,13 +4045,13 @@ function FTAttune_CheckIsNext(who)
 				if followOR then
 					next = false
 					for fi, flw in pairs(fIDs) do
-						if  att.done[step.ID_ATTUNE .. "-" .. flw] then next = true end
+						if FTAttune_FollowOpens(step.ID_ATTUNE, flw, att.done) then next = true end
 					end
 
 				else
 					next = true
 					for fi, flw in pairs(fIDs) do
-						if  att.done[step.ID_ATTUNE .. "-" .. flw] == nil or att.done[step.ID_ATTUNE .. "-" .. flw] == false then next = false end
+						if not FTAttune_FollowOpens(step.ID_ATTUNE, flw, att.done) then next = false end
 					end
 		
 				end
@@ -3224,6 +4120,14 @@ end
 -- Recurse through previous steps (following the FOLLOWS path)
 -------------------------------------------------------------------------
 
+-- A done step normally proves the steps above it, and the recurse marks those done.
+-- Gold never proves anything. Neither does a step with ANYTIME=true: something the
+-- character can have before starting, such as trade goods, reputation, or armor to trade in.
+-- {..., TYPE="Item", ID_WOWHEAD="16735", FOLLOWS="20", ANYTIME=true}
+function FTAttune_StepProvesEarlier(s)
+	return s ~= nil and s.TYPE ~= "Gold" and not s.ANYTIME
+end
+
 function FTAttune_recursePreviousSteps(who, aID, follows, race)
 
 	if race == nil or race == "" then
@@ -3246,14 +4150,26 @@ function FTAttune_recursePreviousSteps(who, aID, follows, race)
 			for fi, f in pairs(fIDs) do
 				local s = FTAttune_Data.stepsByKey and FTAttune_Data.stepsByKey[aID .. "-" .. f]
 				if s and FTAttune_StepShownForRace(s, race) and FTAttune_MayRecordAttuneProgress(FTAttune_DB.toons[who], aID) then
-					if string.find(follows, "|") == nil then -- don't recurse OR, as we don't know which parent was actually done
-						if FTAttune_DB.toons[who].done[s.ID_ATTUNE .. "-" .. s.ID] ~= 1 then
-							-- print(s.ID_ATTUNE .. "-" .. s.ID)
-							FTAttune_DB.toons[who].done[s.ID_ATTUNE .. "-" .. s.ID] = 1
-							if (who == attunelocal_charKey) then FTAttune_SendPushInfo(s.ID_ATTUNE .. "-" .. s.ID) end
-						end
-						if follows ~= 0 then -- no need to recurse first level
-							FTAttune_recursePreviousSteps(who, s.ID_ATTUNE, s.FOLLOWS, race)
+					local bloodQuest = FTAttune_RazorfenBloodEnd[aID] and FTAttune_RazorfenBloodStepQuest[s.ID]
+					local bloodOpen = bloodQuest and FTAttune_QuestFlagKnown(bloodQuest) ~= true
+					local pylonByAttune = FTAttune_MaraudonPylonStepQuest[aID]
+					local pylonQuest = pylonByAttune and pylonByAttune[s.ID]
+					local pylonOpen = pylonQuest and FTAttune_QuestFlagKnown(pylonQuest) ~= true
+					if string.find(follows, "|") == nil and not bloodOpen and not pylonOpen then -- don't recurse OR, as we don't know which parent was actually done
+						local key = s.ID_ATTUNE .. "-" .. s.ID
+						-- A later step must not paint a follow-up done. Only the quest itself does.
+						if s.FOLLOW then
+							if FTAttune_DB.toons[who].done[key] and follows ~= 0 then
+								FTAttune_recursePreviousSteps(who, s.ID_ATTUNE, s.FOLLOWS, race)
+							end
+						else
+							if FTAttune_DB.toons[who].done[key] ~= 1 then
+								FTAttune_DB.toons[who].done[key] = 1
+								if (who == attunelocal_charKey) then FTAttune_SendPushInfo(key) end
+							end
+							if follows ~= 0 then -- no need to recurse first level
+								FTAttune_recursePreviousSteps(who, s.ID_ATTUNE, s.FOLLOWS, race)
+							end
 						end
 					end
 				end
@@ -3316,6 +4232,7 @@ FTAttune_CategoryKeyList = {
 	"CHARACTER",
 	"DUNGEONS",
 	"KEYS",
+	"DUNGEONSET",
 	"RAIDS",
 	"MISC",
 	"HEROICS",
@@ -3445,7 +4362,11 @@ end
 function FTAttune_GroupVisible(a)
 	if a == nil then return true end
 	local key = FTAttune_GroupKey(a.GROUP)
-	if (a.CLASS ~= nil and a.CLASS ~= "") or (type(key) == "string" and key:sub(1, 6) == "CLASS_") then
+	if type(key) == "string" and key:sub(1, 6) == "CLASS_" then
+		return FTAttune_CategoryShown("CLASSES")
+	end
+	-- Dungeon Set Upgrade is per class too, but it has its own checkbox.
+	if key ~= "DUNGEONSET" and a.CLASS ~= nil and a.CLASS ~= "" then
 		return FTAttune_CategoryShown("CLASSES")
 	end
 	return FTAttune_CategoryShown(key)
@@ -3527,13 +4448,14 @@ function FTAttune_IsSkipped(attuneId)
 end
 
 -- True when this character has finished the attune, or done a step besides the level gate.
+-- Gold in the bags, or something the character can own beforehand, is not a start either.
 function FTAttune_AttuneAlreadyStarted(toon, attuneId)
 	if toon == nil then return false end
 	if toon.attuned and (toon.attuned[attuneId] or 0) >= 100 then return true end
 	local chain = FTAttune_Data.stepsByAttune and FTAttune_Data.stepsByAttune[attuneId]
 	if chain == nil or toon.done == nil then return false end
 	for _, s in ipairs(chain) do
-		if s.TYPE ~= "Level" and s.TYPE ~= "Spacer" and toon.done[attuneId .. "-" .. s.ID] then
+		if s.TYPE ~= "Level" and s.TYPE ~= "Spacer" and FTAttune_StepProvesEarlier(s) and not s.FOLLOW and toon.done[attuneId .. "-" .. s.ID] then
 			return true
 		end
 	end
@@ -5184,6 +6106,8 @@ function FTAttune_Select(attuneId, quiet)
 	for i, f in pairs(attunelocal_frames) do	_G[f]:Hide()	end
 	if _G["FTAttune_SideBox"] then _G["FTAttune_SideBox"]:Hide() end
 	if _G["FTAttune_SideBoxTitle"] then _G["FTAttune_SideBoxTitle"]:Hide() end
+	if _G["FTAttune_FollowBox"] then _G["FTAttune_FollowBox"]:Hide() end
+	if _G["FTAttune_FollowBoxTitle"] then _G["FTAttune_FollowBoxTitle"]:Hide() end
 
 	-- Scaled container for the attune chain (icons, text, lines zoom together)
 	if attunelocal_graphRoot == nil then
@@ -5209,6 +6133,7 @@ function FTAttune_Select(attuneId, quiet)
 	local stageSteps = {}
 	local stageWidthSum = {}
 	local sideSteps = {}
+	local followSteps = {}
 	local endInfo = nil
 	local chain = FTAttune_Data.stepsByAttune and FTAttune_Data.stepsByAttune[attuneId]
 	local chainSteps = chain or FTAttune_Data.steps
@@ -5216,6 +6141,8 @@ function FTAttune_Select(attuneId, quiet)
 		if (chain ~= nil or s.ID_ATTUNE == attuneId) and showPatchStep(s) then
 			if s.SIDE then
 				table.insert(sideSteps, s)
+			elseif s.FOLLOW then
+				table.insert(followSteps, s)
 			else
 				stageSteps[s.STAGE] = (stageSteps[s.STAGE] or 0) + 1
 				stageWidthSum[s.STAGE] = (stageWidthSum[s.STAGE] or 0) + FTAttune_NodeWidth(s)
@@ -5262,7 +6189,7 @@ function FTAttune_Select(attuneId, quiet)
 		rowPlaced = {}
 	end
 	for i, s in FTAttune_spairs(chainSteps, function(t,a,b) 	return tonumber(t[b].STAGE)*10000 + tonumber(t[b].ID) > tonumber(t[a].STAGE)*10000 + tonumber(t[a].ID) end) do
-		if (chain ~= nil or s.ID_ATTUNE == attuneId) and showPatchStep(s) and not s.SIDE then
+		if (chain ~= nil or s.ID_ATTUNE == attuneId) and showPatchStep(s) and not s.SIDE and not s.FOLLOW then
 			if s.STAGE ~= curStage then
 				flushOrRow()
 				consumed = 0
@@ -5439,6 +6366,10 @@ function FTAttune_Select(attuneId, quiet)
 		-- Spacer below Complete
 		local endBottom = endInfo.yy + attunelocal_Node_Height + attunelocal_Node_VGap + attunelocal_Node_Height
 		if endBottom > yy then yy = endBottom end
+	end
+
+	if #followSteps > 0 then
+		yy = FTAttune_DrawFollowBox(followSteps, yy)
 	end
 
 	-- Ace 'mask' needed to trick the scroller into the right size, as it doesn't detect the custom frames.
@@ -5818,9 +6749,112 @@ function FTAttune_FollowSatisfied(attuneId, followId, done)
 	return done[attuneId .. "-" .. followId] and true or false
 end
 
+-- For "which step is next": a done step opens the steps under it.
+-- Gold and ANYTIME steps can be done before the chain reaches them (see FTAttune_StepProvesEarlier),
+-- so they only open the steps under them once their own FOLLOWS are open too.
+-- Without this, owning the belt and gloves would mark the hand-in quest as the next step.
+function FTAttune_FollowOpens(attuneId, followId, done, depth)
+	if done == nil or not done[attuneId .. "-" .. followId] then return false end
+	local s = FTAttune_FindStep(attuneId, followId)
+	if s == nil or FTAttune_StepProvesEarlier(s) then return true end
+	local follows = s.FOLLOWS
+	if follows == nil or follows == "0" or follows == 0 then return true end
+	depth = (depth or 0) + 1
+	if depth > 20 then return true end
+	follows = tostring(follows)
+	if string.find(follows, "|", 1, true) then
+		for _, id in pairs(FTAttune_split(follows, "|")) do
+			if FTAttune_FollowOpens(attuneId, id, done, depth) then return true end
+		end
+		return false
+	end
+	for _, id in pairs(FTAttune_split(follows, "&")) do
+		if not FTAttune_FollowOpens(attuneId, id, done, depth) then return false end
+	end
+	return true
+end
+
 function FTAttune_IsSideStep(attuneId, stepId)
 	local s = FTAttune_FindStep(attuneId, stepId)
 	return s ~= nil and s.SIDE
+end
+
+-------------------------------------------------------------------------
+-- Follow-up quests, stacked under the chain. They do not gate completion.
+-------------------------------------------------------------------------
+
+function FTAttune_DrawFollowBox(followSteps, topY)
+	table.sort(followSteps, function(a, b)
+		if tonumber(a.STAGE) ~= tonumber(b.STAGE) then
+			return tonumber(a.STAGE) < tonumber(b.STAGE)
+		end
+		return tonumber(a.ID) < tonumber(b.ID)
+	end)
+
+	local n = #followSteps
+	local pad = attunelocal_Side_Pad
+	local sideVGap = attunelocal_Side_VGap
+	local innerH = n * attunelocal_Node_Height + (n - 1) * sideVGap
+	local boxW = attunelocal_Node_Width + pad * 2
+	local boxH = innerH + pad * 2
+	local colX = 0
+	local firstY = topY + pad
+
+	local boxName = "FTAttune_FollowBox"
+	local existBox = false
+	for _, f in ipairs(attunelocal_frames) do if f == boxName then existBox = true end end
+	local followBox
+	if existBox then
+		followBox = _G[boxName]
+	else
+		followBox = CreateFrame("Frame", boxName, attunelocal_graphRoot, BackdropTemplateMixin and "BackdropTemplate" or nil)
+		table.insert(attunelocal_frames, boxName)
+	end
+	followBox:SetParent(attunelocal_graphRoot)
+	followBox:SetWidth(boxW)
+	followBox:SetHeight(boxH)
+	followBox:ClearAllPoints()
+	followBox:SetPoint("TOP", attunelocal_graphRoot, "TOP", colX, -(firstY - pad))
+	followBox:SetBackdrop({
+		bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+		tile = true, tileSize = 16, edgeSize = 16,
+		insets = { left = 3, right = 3, top = 3, bottom = 3 }
+	})
+	followBox:SetBackdropColor(0.04, 0.04, 0.06, 0.55)
+	followBox:SetBackdropBorderColor(0.55, 0.55, 0.60, 0.95)
+	followBox:SetFrameLevel((attunelocal_graphRoot:GetFrameLevel() or 0) + 1)
+	followBox:Show()
+
+	local titleName = "FTAttune_FollowBoxTitle"
+	local existTitle = false
+	for _, f in ipairs(attunelocal_frames) do if f == titleName then existTitle = true end end
+	local followTitle
+	if existTitle then
+		followTitle = _G[titleName]
+	else
+		followTitle = followBox:CreateFontString(titleName)
+		table.insert(attunelocal_frames, titleName)
+	end
+	followTitle:SetFont(GameFontNormal:GetFont(), 10, "")
+	followTitle:SetText("|cffffd100"..(FTAttuneLang["Follow up"] or "Follow up").."|r")
+	followTitle:ClearAllPoints()
+	followTitle:SetPoint("BOTTOMLEFT", followBox, "TOPLEFT", 6, 2)
+	followTitle:Show()
+
+	for i, s in ipairs(followSteps) do
+		local sy = firstY + (i - 1) * (attunelocal_Node_Height + sideVGap)
+		FTAttune_CreateNode(s, attunelocal_graphRoot, colX, sy)
+		local node = _G["FTAttune_Node_"..s.ID]
+		if node then
+			node:SetFrameLevel((followBox:GetFrameLevel() or 0) + 2)
+		end
+	end
+
+	local followExtent = boxW / 2
+	if followExtent > attunelocal_graphMaxExtent then attunelocal_graphMaxExtent = followExtent end
+
+	return firstY + (n - 1) * (attunelocal_Node_Height + sideVGap) + attunelocal_Node_Height + pad + attunelocal_Node_VGap
 end
 
 -------------------------------------------------------------------------
@@ -5867,7 +6901,8 @@ function FTAttune_DrawSideFeeder(endStep, sideSteps, colX, boxW, endX, endY)
 		line:SetColorTexture(0.388, 0.686, 0.388, 1)
 		line:SetDrawLayer("ARTWORK", 2)
 	elseif anyDone then
-		line:SetColorTexture(0.851, 0.608, 0.0, 1)
+		local pr, pg, pb = FTAttune_ProgressColor()
+		line:SetColorTexture(pr, pg, pb, 1)
 		line:SetDrawLayer("ARTWORK", 1)
 	else
 		line:SetColorTexture(0.45, 0.45, 0.45, 1)
@@ -6066,6 +7101,11 @@ local function FTAttune_IsQuestFlaggedCompleted(qid)
 	return false
 end
 
+function FTAttune_QuestFlaggedCompleted(qid)
+	qid = tonumber(qid) or qid
+	return FTAttune_IsQuestFlaggedCompleted(qid)
+end
+
 -- A saved Quest or Turn In step counts as completion for every cell of that quest.
 -- Pick Up is saved as done on accept, so its own flag is not completion.
 local function FTAttune_QuestRecordedComplete(attuneId, qid, doneMap)
@@ -6217,6 +7257,7 @@ local function FTAttune_StepsShareQuest(a, b)
 end
 
 -- Pick Up and Turn In of the same quest, with every item between them fully collected.
+-- Second return: false when one of those items is ANYTIME, so having them does not show the quest was picked up.
 local function FTAttune_SplitItemsReady(step)
 	if step.TYPE ~= "Pick Up" and step.TYPE ~= "Turn In" then return false end
 
@@ -6236,12 +7277,19 @@ local function FTAttune_SplitItemsReady(step)
 	if not hasPickUp or #turnIns == 0 then return false end
 
 	local items, seen = {}, {}
+	local goldShort = false
+	local provesPickUp = true
 	local function walk(id)
 		if id == nil or id == "" or id == "0" or seen[id] or pickUpIds[id] then return end
 		seen[id] = true
 		local s = FTAttune_FindStep(step.ID_ATTUNE, id)
 		if not s then return end
-		if s.TYPE == "Item" then items[#items + 1] = s end
+		if s.TYPE == "Item" then
+			items[#items + 1] = s
+			if s.ANYTIME then provesPickUp = false end
+		end
+		-- A quest fee counts like an item: the turn-in is not ready without it.
+		if s.TYPE == "Gold" and not FTAttune_GoldStepMet(s) then goldShort = true end
 		for _, flw in ipairs(FTAttune_FollowIDs(s.FOLLOWS)) do
 			walk(flw)
 		end
@@ -6251,14 +7299,14 @@ local function FTAttune_SplitItemsReady(step)
 			walk(flw)
 		end
 	end
-	if #items == 0 then return false end
+	if #items == 0 or goldShort then return false end
 
 	for _, item in ipairs(items) do
 		local need = 1
 		if item.COUNT ~= nil then need = item.COUNT end
 		if FTAttune_OwnedItemCount(item.ID_WOWHEAD) < need then return false end
 	end
-	return true
+	return true, provesPickUp
 end
 
 local function FTAttune_QuestCellTone(step)
@@ -6272,7 +7320,9 @@ local function FTAttune_QuestCellTone(step)
 	-- Completed quests are green on Pick Up, Quest, and Turn In alike.
 	if completed then return "green" end
 	-- Required items are in hand: Pick Up is done, Turn In is ready.
-	if FTAttune_SplitItemsReady(step) then
+	-- Items that can be owned beforehand only count once the quest is in the log.
+	local ready, provesPickUp = FTAttune_SplitItemsReady(step)
+	if ready and (provesPickUp or active) then
 		if step.TYPE == "Turn In" then return "yellow" end
 		return "green"
 	end
@@ -6309,10 +7359,126 @@ end
 
 local function FTAttune_ItemCellTone(step, countNeeded)
 	if FTAttune_ItemQuestCompleted(step) then return "green" end
+	-- A finished attunement closes items that were used up, such as the Black Tome.
+	-- Follow-up items stay tied to what is actually in the bags.
+	local toon = FTAttune_DB.toons[attunelocal_charKey]
+	if toon and not step.FOLLOW and toon.attuned and (toon.attuned[step.ID_ATTUNE] or 0) >= 100 then
+		return "green"
+	end
 	local owned = FTAttune_OwnedItemCount(step.ID_WOWHEAD)
 	if owned >= countNeeded then return "green" end
 	if owned > 0 then return "yellow" end
 	return "grey"
+end
+
+-------------------------------------------------------------------------
+-- Gold steps: a quest fee or a vendor price.
+-- ID_WOWHEAD is the amount in copper. STEP is a short note under the amount.
+-- PAYS is the item the gold buys, when it buys one.
+-- {..., TYPE="Gold", STEP=FTAttuneLang["Gold_VendorPrice"], ID_WOWHEAD="400000", PAYS="21939", ...}
+-- Globals: this file is already at Lua's 200-local limit.
+-------------------------------------------------------------------------
+
+function FTAttune_GoldStepAmount(step)
+	return tonumber(step and step.ID_WOWHEAD) or 0
+end
+
+-- "20g 50s", with coin icons when the client can draw them.
+function FTAttune_GoldText(copper)
+	copper = math.floor(tonumber(copper) or 0)
+	if GetCoinTextureString then return GetCoinTextureString(copper) end
+	local gold = math.floor(copper / 10000)
+	local silver = math.floor((copper % 10000) / 100)
+	local text = gold .. "g"
+	if silver > 0 then text = text .. " " .. silver .. "s" end
+	return text
+end
+
+-- The gold is spent: the purchase is in the bags, or a quest it leads into is complete.
+function FTAttune_GoldStepPaid(step)
+	local toon = FTAttune_DB and FTAttune_DB.toons and attunelocal_charKey and FTAttune_DB.toons[attunelocal_charKey]
+	if toon and toon.attuned and (toon.attuned[step.ID_ATTUNE] or 0) >= 100 then return true end
+	if step.PAYS ~= nil and FTAttune_OwnedItemCount(step.PAYS) >= 1 then return true end
+	return FTAttune_ItemQuestCompleted(step)
+end
+
+-- Paid, or enough gold in the bags right now.
+function FTAttune_GoldStepMet(step)
+	if FTAttune_GoldStepPaid(step) then return true end
+	local have = GetMoney and GetMoney() or 0
+	return have >= FTAttune_GoldStepAmount(step)
+end
+
+-- Green when met. Otherwise nil, so the step is highlighted like any other current step.
+function FTAttune_GoldCellTone(step)
+	if FTAttune_GoldStepMet(step) then return "green" end
+	return nil
+end
+
+-- Gold comes and goes, so these steps are set and cleared without a chat line.
+function FTAttune_ScanGoldSteps()
+	local golds = FTAttune_Data and FTAttune_Data.stepsByType and FTAttune_Data.stepsByType["Gold"]
+	if golds == nil or FTAttune_DB == nil or FTAttune_DB.toons == nil or attunelocal_charKey == nil then return false end
+	local toon = FTAttune_DB.toons[attunelocal_charKey]
+	if toon == nil or toon.done == nil then return false end
+	local faction = UnitFactionGroup("player")
+	local changed = false
+	for _, s in ipairs(golds) do
+		local a = FTAttune_Data.attuneById and FTAttune_Data.attuneById[s.ID_ATTUNE]
+		if a and showPatchStep(s) and (a.DEPRECATED == nil or FTAttune_DB.showDeprecatedAttunes)
+			and (a.FACTION == faction or a.FACTION == "Both") and FTAttune_MayRecordAttuneProgress(toon, a.ID) then
+			local key = s.ID_ATTUNE .. "-" .. s.ID
+			local met = FTAttune_GoldStepMet(s)
+			if (met and toon.done[key] == nil) or (not met and toon.done[key] ~= nil) then
+				toon.done[key] = met and 1 or nil
+				if toon.attuned == nil or (toon.attuned[a.ID] or 0) < 100 then
+					FTAttune_RecountAttune(a.ID)
+				end
+				changed = true
+			end
+		end
+	end
+	if changed then
+		FTAttune_CheckIsNext(attunelocal_charKey)
+		FTAttune_ForceAttuneTabRefresh()
+	end
+	return changed
+end
+
+-- Money events arrive in bursts (loot, vendor, mail). One scan a second is enough.
+function FTAttune_QueueGoldScan()
+	if FTAttune_GoldScanQueued then return end
+	if not (C_Timer and C_Timer.After) then
+		FTAttune_ScanGoldSteps()
+		return
+	end
+	FTAttune_GoldScanQueued = true
+	C_Timer.After(1, function()
+		FTAttune_GoldScanQueued = false
+		FTAttune_ScanGoldSteps()
+	end)
+end
+
+function FTAttune_ShowGoldTooltip(step, fnode)
+	local amount = FTAttune_GoldStepAmount(step)
+	GameTooltip:SetOwner(fnode, "ANCHOR_NONE")
+	GameTooltip:SetPoint("TOPLEFT", fnode, "TOPRIGHT", 10, 0)
+	GameTooltip:SetText(FTAttuneLang["Gold_Required"] .. ": " .. FTAttune_GoldText(amount))
+	local note = step.STEP or ""
+	if step.PAYS ~= nil then
+		local item = FTAttuneLang["I_" .. step.PAYS]
+		if note ~= "" then note = note .. ": " end
+		note = note .. item
+	end
+	if note ~= "" then GameTooltip:AddLine(note, 0.5, 0.5, 0.5, 1) end
+	if FTAttune_GoldStepPaid(step) then
+		GameTooltip:AddLine(FTAttuneLang["Gold_Paid"], 0.373, 0.729, 0.275, 1)
+	else
+		local have = GetMoney and GetMoney() or 0
+		local r, g, b = 1, 0.055, 0.075
+		if have >= amount then r, g, b = 0.373, 0.729, 0.275 end
+		GameTooltip:AddLine(FTAttuneLang["Gold_YouHave"] .. ": " .. FTAttune_GoldText(have), r, g, b, 1)
+	end
 end
 
 local function FTAttune_CellTone(step)
@@ -6322,6 +7488,8 @@ local function FTAttune_CellTone(step)
 		local countNeeded = 1
 		if step.COUNT ~= nil then countNeeded = step.COUNT end
 		return FTAttune_ItemCellTone(step, countNeeded)
+	elseif step.TYPE == "Gold" then
+		return FTAttune_GoldCellTone(step)
 	end
 	return nil
 end
@@ -6362,12 +7530,30 @@ local function FTAttune_StepLineState(step, seen)
 	return false, false
 end
 
+-- In-progress lines and steps: yellow by default, light blue in colorblind mode.
+-- Globals: this file is already at Lua's 200-local limit.
+function FTAttune_ProgressColor()
+	if FTAttune_DB and FTAttune_DB.colorblindMode then
+		return 0.30, 0.72, 1.0 -- light blue
+	end
+	return 0.851, 0.608, 0.0 -- yellow
+end
+
+-- Steps done inside a dungeon. Orange by default, purple in colorblind mode.
+function FTAttune_DungeonTintColor()
+	if FTAttune_DB and FTAttune_DB.colorblindMode then
+		return 0.68, 0.36, 0.95 -- purple
+	end
+	return 1, 0.5, 0.05 -- orange
+end
+
 local function FTAttune_ApplyLineColor(line, curComplete, srcComplete, srcReady)
 	if curComplete and srcComplete then
 		line:SetColorTexture(0.388, 0.686, 0.388, 1) -- green
 		line:SetDrawLayer("ARTWORK", 2)
 	elseif srcComplete or srcReady then
-		line:SetColorTexture(0.851, 0.608, 0.0, 1) -- yellow
+		local pr, pg, pb = FTAttune_ProgressColor()
+		line:SetColorTexture(pr, pg, pb, 1) -- yellow
 		line:SetDrawLayer("ARTWORK", 1)
 	else
 		line:SetColorTexture(0.45, 0.45, 0.45, 1)
@@ -6380,12 +7566,49 @@ local function FTAttune_SetNodeTone(fnode, tone)
 		fnode:SetBackdropColor(0.373, 0.729, 0.275, 0.3)
 		fnode:SetBackdropBorderColor(0.373, 0.729, 0.275)
 	elseif tone == "yellow" then
-		fnode:SetBackdropColor(0.851, 0.608, 0.0, 0.3)
-		fnode:SetBackdropBorderColor(0.851, 0.608, 0.0, 1)
+		local pr, pg, pb = FTAttune_ProgressColor()
+		fnode:SetBackdropColor(pr, pg, pb, 0.3)
+		fnode:SetBackdropBorderColor(pr, pg, pb, 1)
 	else
 		fnode:SetBackdropColor(0.1, 0.1, 0.1, 0.5)
 		fnode:SetBackdropBorderColor(0.4, 0.4, 0.4)
 	end
+end
+
+-- MARKER on a step: "dungeon" or "raid". Absent means no badge.
+-- {..., LOCATION=FTAttuneLang["The Deadmines"], MARKER="dungeon", ...}
+function FTAttune_StepMarker(step)
+	if step == nil or step.MARKER == nil or step.MARKER == "" then return nil end
+	local marker = step.MARKER
+	if marker == "dungeon" or marker == "raid" then return marker end
+	return nil
+end
+
+function FTAttune_ShowStepMarker(step, icon)
+	local markerKind = FTAttune_StepMarker(step)
+	local halo = _G["FTAttune_Halo_" .. step.ID]
+	if halo then halo:Hide() end
+	local oldGlow = _G["FTAttune_Glow_" .. step.ID]
+	if oldGlow then oldGlow:Hide() end
+	local oldIcon = _G["FTAttune_Place_" .. step.ID]
+	if oldIcon then oldIcon:Hide() end
+	if markerKind ~= "dungeon" and markerKind ~= "raid" then return end
+	local node = icon:GetParent()
+	local tr, tg, tb = FTAttune_DungeonTintColor()
+	if markerKind == "raid" then
+		tr, tg, tb = 0.9, 0.15, 0.12
+	end
+	node:SetBackdropBorderColor(tr, tg, tb, 0.8)
+	-- Keep the done / ready / waiting fill, shifted a little toward the border color.
+	local br, bg, bb, ba = node:GetBackdropColor()
+	br, bg, bb, ba = br or 0.1, bg or 0.1, bb or 0.1, ba or 0.4
+	local mix = 0.15
+	node:SetBackdropColor(
+		br + (tr - br) * mix,
+		bg + (tg - bg) * mix,
+		bb + (tb - bb) * mix,
+		ba
+	)
 end
 
 function FTAttune_CreateNode(step, parent, posX, posY)
@@ -6397,6 +7620,8 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 		insets = { left = 3, right = 3, top = 3, bottom = 3 }
 	}
 
+	-- Guild-member and alt lists for step tooltips and count badges.
+	--[[
 	local countSameStep = 0
 	local countCompleted = 0
 	local listSameStep = ""
@@ -6423,7 +7648,7 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			if toonClass ~= requiredClass then filter = false end
 		end
 
-		if filter and not step.SIDE then
+		if filter and not step.SIDE and not step.FOLLOW then
 			-- calculate how many other toon has this step marked as IsNext
 			-- Inside reminders are not a current step, so they get no count badge.
 			if kt ~= attunelocal_charKey then
@@ -6478,6 +7703,7 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			listCompleted = "\n\n|cff00ff00"..FTAttuneLang["Attuned guild members"]..":|r" .. listCompleted
 		end
 	end
+	]]
 
 
 
@@ -6528,12 +7754,16 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			GameTooltip:SetOwner(fnode,"ANCHOR_NONE")
 			GameTooltip:SetPoint("TOPLEFT", fnode,"TOPRIGHT", 10, 0)
 			GameTooltip:SetText(FTAttuneLang["FTAttuneColors"])
-			if listCompleted ~= "" and FTAttune_DB.showList then GameTooltip:AddLine(listCompleted, 1, 1, 1, 1) end
+			-- if listCompleted ~= "" and FTAttune_DB.showList then GameTooltip:AddLine(listCompleted, 1, 1, 1, 1) end
 
 		elseif step.TYPE == "Level" then
 			GameTooltip:SetOwner(fnode,"ANCHOR_NONE")
 			GameTooltip:SetPoint("TOPLEFT", fnode,"TOPRIGHT", 10, 0)
 			GameTooltip:SetText(FTAttuneLang["Minimum Level"])
+
+		elseif step.TYPE == "Gold" then
+			attunelocal_frame:SetStatusText(FTAttune_NextStepLabel(step))
+			FTAttune_ShowGoldTooltip(step, fnode)
 
 		elseif step.TYPE == "Rep" then
 			GameTooltip:SetOwner(fnode,"ANCHOR_NONE")
@@ -6577,7 +7807,8 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 				if quest[2] == 1 then
 					GameTooltip:AddLine(FTAttuneLang["Solo quest"].."\n\n", 0.373, 0.729, 0.275, 1)
 				elseif quest[2] <= 5 then
-					GameTooltip:AddLine(FTAttuneLang["Party quest"]:gsub("##NB##", quest[2]).."\n\n", 0.851, 0.608, 0.0, 1)
+					local pr, pg, pb = FTAttune_ProgressColor()
+					GameTooltip:AddLine(FTAttuneLang["Party quest"]:gsub("##NB##", quest[2]).."\n\n", pr, pg, pb, 1)
 				else
 					GameTooltip:AddLine(FTAttuneLang["Raid quest"]:gsub("##NB##", quest[2]).."\n\n", 0.857, 0.055, 0.075, 1)
 				end
@@ -6650,7 +7881,15 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			end
 		end
 
-		if listSameStep ~= "" and FTAttune_DB.showList then GameTooltip:AddLine(listSameStep, 1, 1, 1, 1) end
+		-- if listSameStep ~= "" and FTAttune_DB.showList then GameTooltip:AddLine(listSameStep, 1, 1, 1, 1) end
+		local markerKind = FTAttune_StepMarker(step)
+		if markerKind == "dungeon" then
+			local dr, dg, db = 0.65, 0.85, 1
+			if FTAttune_DB and FTAttune_DB.colorblindMode then dr, dg, db = FTAttune_DungeonTintColor() end
+			GameTooltip:AddLine(FTAttuneLang["Done inside the dungeon"], dr, dg, db, 1)
+		elseif markerKind == "raid" then
+			GameTooltip:AddLine(FTAttuneLang["Done inside the raid"], 0.85, 0.65, 1, 1)
+		end
 		GameTooltip:Show()
 		if (step.TYPE == "Quest" or step.TYPE == "Pick Up") and not step.SIDE then
 			FTAttune_ShowQuestGiverTip(step, fnode)
@@ -6717,6 +7956,8 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			tone = FTAttune_QuestCellTone(step)
 		elseif step.TYPE == "Item" then
 			tone = FTAttune_ItemCellTone(step, countNeeded)
+		elseif step.TYPE == "Gold" then
+			tone = FTAttune_GoldCellTone(step)
 		end
 		if not tracksProgress then
 			fnode:SetBackdropColor(0.1, 0.1, 0.1, 0.5) -- gray; not this class
@@ -6759,8 +8000,9 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			if step.FOLLOWS == "0" then next = true end
 
 			if next then
-				fnode:SetBackdropColor(0.851, 0.608, 0.0, 0.3) -- yellow
-				fnode:SetBackdropBorderColor(0.851, 0.608, 0.0, 1)
+				local pr, pg, pb = FTAttune_ProgressColor()
+				fnode:SetBackdropColor(pr, pg, pb, 0.3) -- yellow
+				fnode:SetBackdropBorderColor(pr, pg, pb, 1)
 			else
 				fnode:SetBackdropColor(0.1, 0.1, 0.1, 0.5) -- gray
 				fnode:SetBackdropBorderColor(0.4, 0.4, 0.4)
@@ -6798,6 +8040,7 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 		icon:EnableMouse(false)
 		icon:Disable()
 		icon:Show()
+		FTAttune_ShowStepMarker(step, icon)
 
 
 		-- step information, reuse when possible
@@ -6842,6 +8085,8 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 				local value = FTAttune_StatDisplayValue(step)
 				if goal > 0 and value > goal then value = goal end
 				ftitle:SetText(value .. "/" .. goal)
+			elseif step.TYPE == "Gold" then
+				ftitle:SetText(FTAttune_GoldText(FTAttune_GoldStepAmount(step)))
 			else
 				ftitle:SetText(step.STEP)
 			end
@@ -6854,10 +8099,18 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 
 			-- format depending on type
 			local type = "|cffffd100"..FTAttuneLang[step.TYPE].."|r"
-			if step.SIDE then
+			if step.FOLLOW then
+				type = "|cffffd100"..(FTAttuneLang["Follow up"] or "Follow up").."|r"
+				if step.LOCATION ~= "" then type = type .. "|c60808080 ".. FTAttuneLang["in"].." "..FTAttuneLang[step.LOCATION].."|r" end
+			elseif step.SIDE then
 				type = "|cffffd100"..(FTAttuneLang["Inside"] or "Inside").."|r"
 				if step.LOCATION ~= "" then type = type .. "|c60808080 ".. FTAttuneLang["in"].." "..FTAttuneLang[step.LOCATION].."|r" end
 			elseif step.TYPE == "Level" then type = "|cffffd100"..FTAttuneLang["Required level"].."|r"
+			-- The note (quest fee, vendor price) says what the gold is for.
+			elseif step.TYPE == "Gold" then
+				if step.STEP ~= nil and step.STEP ~= "" then type = "|cffffd100"..step.STEP.."|r" end
+			-- GATE marks an earlier part of the same chain.
+			elseif step.TYPE == "FTAttune" and step.GATE then type = "|c60808080"..FTAttuneLang["Previous part"].."|r"
 			elseif step.TYPE == "FTAttune" then type = "|c60808080"..FTAttuneLang["Attunement or key"].."|r"
 			elseif step.TYPE == "Rep" then type = "|cffffd100"..FTAttuneLang["Reputation"].."|r"
 			elseif step.TYPE == "Stat" or step.TYPE == "Prof" then type = "|cffffd100"..(step.STEP or "").."|r"
@@ -6881,6 +8134,8 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 		end
 
 
+		-- Guild-member count badges on steps (same step, or completed on the End node).
+		--[[
 		if (countSameStep > 0 or countCompleted > 0) and not step.SIDE then
 
 			--notification text
@@ -6907,6 +8162,7 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			else			notif = CreateFrame("Button", "FTAttune_Notif_"..step.ID)
 							table.insert(attunelocal_frames, "FTAttune_Notif_"..step.ID) -- recording, to reuse
 			end
+			notif:ClearAllPoints()
 			notif:SetPoint("TOPRIGHT", fnode, "TOPRIGHT", 8, 5)
 			notif:SetParent(fnode)
 			notif:SetWidth(32)
@@ -6919,6 +8175,7 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			notif:Disable()
 			notif:Show()
 		end
+		]]
 
 	else
 		--make spacer transparent
@@ -6960,7 +8217,8 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 	-- Create lines between nodes
 	-- 3 lines for each connection. No diagonals are used, only horizontal or vertical, to make it easier to look at
 	-- End ← Inside (SIDE) links use a dedicated side feeder instead (see FTAttune_DrawSideFeeder)
-	if step.FOLLOWS ~= "0" then
+	-- Follow-up steps sit in their own box. Their FOLLOWS still gates when they unlock.
+	if step.FOLLOWS ~= "0" and not step.FOLLOW then
 		local followOR = false;
 		local fIDs = FTAttune_split(step.FOLLOWS, "&")
 		if string.find(step.FOLLOWS, "|") then fIDs = FTAttune_split(step.FOLLOWS, "|"); followOR = true end
@@ -7001,6 +8259,10 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			local cur, _, _, curX, curY  = _G["FTAttune_Node_"..step.ID]:GetPoint()
 			local prev, _, _, prevX, prevY = prevNode:GetPoint()
 			local offset = (attunelocal_Line_Thickness/2)
+			-- Default elbow is half a gap under the parent. JOG="low" puts it half a gap above this node,
+			-- so a link that skips a row runs down the parent's column and turns underneath the row between.
+			local elbowY = prevY - curY - (attunelocal_Node_Height + (attunelocal_Node_VGap/2))
+			if step.JOG == "low" then elbowY = attunelocal_Node_VGap/2 end
 
 			local line
 			if exist then 	line = _G["FTAttune_Line1_"..step.ID.."_"..flw] --reuse
@@ -7010,7 +8272,7 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			FTAttune_ApplyLineColor(line, curComplete, srcComplete, srcReady)
 			line:SetThickness(attunelocal_Line_Thickness)
 			line:SetStartPoint("TOP", prevX - curX, prevY - curY - attunelocal_Node_Height)
-			line:SetEndPoint("TOP", prevX - curX, prevY - curY - (attunelocal_Node_Height + (attunelocal_Node_VGap/2)) - offset)
+			line:SetEndPoint("TOP", prevX - curX, elbowY - offset)
 			line:Show()
 
 
@@ -7025,7 +8287,7 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			end
 			FTAttune_ApplyLineColor(line, curComplete, srcComplete, srcReady)
 			line:SetThickness(attunelocal_Line_Thickness)
-			line:SetStartPoint("TOP", 0, prevY - curY - (attunelocal_Node_Height + (attunelocal_Node_VGap/2)) + offset)
+			line:SetStartPoint("TOP", 0, elbowY + offset)
 			line:SetEndPoint("TOP", 0, -2)
 			line:Show()
 
@@ -7044,8 +8306,8 @@ function FTAttune_CreateNode(step, parent, posX, posY)
 			line:SetThickness(attunelocal_Line_Thickness)
 
 			if prevX < 0 or curX < 0 then offset = -offset 	end -- need for the line thickness in corners
-			line:SetStartPoint("TOP", offset, prevY - curY - (attunelocal_Node_Height + (attunelocal_Node_VGap/2)))
-			line:SetEndPoint("TOP", prevX - curX + offset, prevY - curY - (attunelocal_Node_Height + (attunelocal_Node_VGap/2)))
+			line:SetStartPoint("TOP", offset, elbowY)
+			line:SetEndPoint("TOP", prevX - curX + offset, elbowY)
 			line:Show()
 
 			end -- prev node is on this graph
@@ -8281,7 +9543,7 @@ function FTAttune_ShowResultList(title)
 		if counts then return counts end
 		counts = {}
 		for _, s in pairs(FTAttune_Data.steps) do
-			if s.TYPE ~= "Spacer" and FTAttune_StepShownForRace(s, race) then
+			if s.TYPE ~= "Spacer" and not s.FOLLOW and FTAttune_StepShownForRace(s, race) then
 				counts[s.ID_ATTUNE] = (counts[s.ID_ATTUNE] or 0) + 1
 			end
 		end
@@ -8348,7 +9610,7 @@ function FTAttune_ShowResultList(title)
 			for i, d in pairs(t.done) do
 				if not spacerDone[i] then
 					local step = FTAttune_Data.stepsByKey and FTAttune_Data.stepsByKey[i]
-					if not (step and FTAttune_RaceBlocksStep(step, t.race)) then
+					if not (step and (step.FOLLOW or FTAttune_RaceBlocksStep(step, t.race))) then
 						local Ids = FTAttune_split(i, "-")
 						if attuneDone[Ids[1]] == nil then attuneDone[Ids[1]] = 0 end
 						attuneDone[Ids[1]] = attuneDone[Ids[1]] +1
@@ -9118,7 +10380,7 @@ function FTAttune_HandleRequestResults(response)
 		if tag == 'SILENTDONE' then 
 			--print("Received ".. data[3] .. " from " .. player.name)
 			local s = FTAttune_Data.stepsByKey and FTAttune_Data.stepsByKey[data[3]]
-			if s and FTAttune_StepShownForRace(s, player.race) then
+			if s and FTAttune_StepProvesEarlier(s) and FTAttune_StepShownForRace(s, player.race) then
 				-- recurse into earlier steps to mark them as done too
 				local senderRace = player.race
 				C_Timer.After(0.01, function() FTAttune_recursePreviousSteps(name, s.ID_ATTUNE, s.FOLLOWS, senderRace) end)
@@ -9130,6 +10392,8 @@ function FTAttune_HandleRequestResults(response)
 	elseif tag == 'OVER' or tag == 'SILENTOVER' then
 		--print(tag.." " .. player.name)
 		attunelocal_refreshDone = false
+		-- Same arrival order as DONE: the closing message can be the first one stored.
+		if player.done == nil then player.done = {} end
 
 		if player.name ~= attunelocal_myFullName then
 			if tag == 'OVER' and FTAttune_DB.showResponses then print("|cffff00ff[FTAttune]|r "..FTAttuneLang["ReceivedDataFromName"]:gsub("##NAME##",  player.name)) end -- received data from someone else, might as well announce it in chat
@@ -10871,6 +12135,45 @@ function rewardUi.FTAttune_SetSpellFrame(row, show)
 	row.spellFrame:Show()
 end
 
+-- Same modified clicks as an item step: Ctrl dresses the item, Shift links it.
+function rewardUi.FTAttune_ClickReward(row)
+	if not row then return end
+	if row.itemID then
+		local _, link = GetItemInfo(row.itemID)
+		if link then
+			HandleModifiedItemClick(link)
+		elseif C_Item and C_Item.RequestLoadItemDataByID then
+			pcall(C_Item.RequestLoadItemDataByID, row.itemID)
+		end
+		return
+	end
+	if not row.spellID or not IsModifiedClick("CHATLINK") then return end
+	local link
+	if C_Spell and C_Spell.GetSpellLink then
+		local ok, spellLink = pcall(C_Spell.GetSpellLink, row.spellID)
+		if ok and type(spellLink) == "string" and spellLink ~= "" then link = spellLink end
+	end
+	if not link and GetSpellLink then
+		local ok, spellLink = pcall(GetSpellLink, row.spellID)
+		if ok and type(spellLink) == "string" and spellLink ~= "" then link = spellLink end
+	end
+	if not link then
+		local name = spellReward.Resolve(row.spellID)
+		if type(name) == "string" and name ~= "" then
+			link = "|cff71d5ff|Hspell:" .. row.spellID .. "|h[" .. name .. "]|h|r"
+		end
+	end
+	if link then
+		if ChatFrameUtil and ChatFrameUtil.InsertLink then
+			ChatFrameUtil.InsertLink(link)
+		elseif ChatEdit_InsertLink then
+			ChatEdit_InsertLink(link)
+		end
+	elseif C_Spell and C_Spell.RequestLoadSpellData then
+		pcall(C_Spell.RequestLoadSpellData, row.spellID)
+	end
+end
+
 function rewardUi.FTAttune_CreateRewardRow(parent)
 	local row = CreateFrame("Button", nil, parent)
 	row:SetHeight(36)
@@ -10896,6 +12199,10 @@ function rewardUi.FTAttune_CreateRewardRow(parent)
 	end)
 	row:SetScript("OnLeave", function()
 		GameTooltip:Hide()
+	end)
+	row:RegisterForClicks("LeftButtonUp")
+	row:SetScript("OnClick", function(self)
+		rewardUi.FTAttune_ClickReward(self)
 	end)
 	return row
 end
@@ -11471,6 +12778,10 @@ function rewardUi.FTAttune_DetailRewardRow(parent)
 		end
 	end)
 	row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	row:RegisterForClicks("LeftButtonUp")
+	row:SetScript("OnClick", function(self)
+		rewardUi.FTAttune_ClickReward(self)
+	end)
 	return row
 end
 
@@ -12072,6 +13383,9 @@ function FTAttune_NextStepLabel(step)
 		local value = FTAttune_StatDisplayValue(step)
 		if goal > 0 and value > goal then value = goal end
 		label = (step.STEP or "") .. " " .. value .. "/" .. goal
+	elseif step.TYPE == "Gold" then
+		label = FTAttune_GoldText(FTAttune_GoldStepAmount(step))
+		if step.STEP ~= nil and step.STEP ~= "" then label = label .. " " .. step.STEP end
 	else
 		label = step.STEP
 	end
@@ -12090,12 +13404,12 @@ function FTAttune_NextStepIsCurrent(step, done)
 	local ids = FTAttune_split(follows, followOR and "|" or "&")
 	if followOR then
 		for _, id in pairs(ids) do
-			if done[step.ID_ATTUNE .. "-" .. id] then return true end
+			if FTAttune_FollowOpens(step.ID_ATTUNE, id, done) then return true end
 		end
 		return false
 	end
 	for _, id in pairs(ids) do
-		if not done[step.ID_ATTUNE .. "-" .. id] then return false end
+		if not FTAttune_FollowOpens(step.ID_ATTUNE, id, done) then return false end
 	end
 	return true
 end
@@ -12142,12 +13456,13 @@ function FTAttune_NextFrameCollect()
 			and not FTAttune_IsSkipped(a.ID)
 			and FTAttune_MayRecordAttuneProgress(toon, a.ID)
 			and (toon.attuned == nil or (toon.attuned[a.ID] or 0) < 100)
+			and not FTAttune_WaitsOnEarlierPart(a.ID, toon.done)
 		then
 			local chain = FTAttune_Data.stepsByAttune and FTAttune_Data.stepsByAttune[a.ID]
 			if chain then
 				local main, side = {}, {}
 				for _, step in ipairs(chain) do
-					if showPatchStep(step) and step.TYPE ~= "End" and step.TYPE ~= "Spacer" and FTAttune_NextStepIsCurrent(step, toon.done) then
+					if showPatchStep(step) and step.TYPE ~= "End" and step.TYPE ~= "Spacer" and not step.FOLLOW and FTAttune_NextStepIsCurrent(step, toon.done) then
 						if step.SIDE then
 							side[#side + 1] = step
 						else

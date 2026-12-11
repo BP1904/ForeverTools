@@ -44,6 +44,8 @@ local GetSpellInfo = NIT.GetSpellInfo;
 local GetItemCount = GetItemCount or C_Item.GetItemCount;
 local InviteUnit = InviteUnit or C_PartyInfo.InviteUnit;
 local LeaveParty = LeaveParty or C_PartyInfo.LeaveParty;
+--local GetCurrencyListSize = GetCurrencyListSize or C_CurrencyInfo.GetCurrencyListSize;
+--local GetCurrencyListInfo = GetCurrencyListInfo or C_CurrencyInfo.GetCurrencyListInfo;
 local issecretvalue = issecretvalue;
 local isForever = NIT.isForever;
 NIT.currentInstanceID = 0;
@@ -257,8 +259,10 @@ if (NIT.expansionNum < 4) then
 		f:RegisterEvent("TRADE_SKILL_UPDATE");
 	end
 end
-if (NIT.expansionNum > 3) then
+if (NIT.expansionNum > 3 or NIT.isForever) then
 	f:RegisterEvent("CHAT_MSG_CURRENCY");
+end
+if (NIT.expansionNum > 3) then
 	f:RegisterEvent("CHAT_MSG_COMBAT_HONOR_GAIN");
 end
 f:RegisterEvent("GROUP_JOINED");
@@ -929,7 +933,7 @@ function NIT:chatMsgCombatHonorGain(...)
 		NIT:debug("Honor error:", text);
 		return;
 	end
-	--NIT:debug("Honor Gained:", honorGained);
+	NIT:debug("Honor Gained:", honorGained);
 	NIT.data.instances[1].honor = NIT.data.instances[1].honor + honorGained;
 end
 
@@ -958,6 +962,9 @@ function NIT:calcRecordedHonor(logID, useData)
 end
 
 --Cata and onwards honor recording, new event added.
+local instanceCurrencyRecording = {
+	[3469] = "Tarnished Undermine Real",
+};
 function NIT:chatMsgCurrency(...)
 	if (not NIT.inInstance) then
 		return;
@@ -1308,9 +1315,11 @@ local instanceCastDetectionFrame = CreateFrame("Frame");
 instanceCastDetectionFrame:SetScript('OnEvent', function(self, event, ...)
 	local unit, castGUID = ...;
 	if (not issecretvalue or not issecretvalue(castGUID)) then
-		NIT:parseGUID(nil, castGUID, "castGUID");
-		instanceCastDetectionFrame:UnregisterEvent("UNIT_SPELLCAST_START");
-		instanceCastDetectionFrame:UnregisterEvent("UNIT_SPELLCAST_SUCCEEDED");
+		local success = NIT:parseGUID(nil, castGUID, "castGUID");
+		if (success) then
+			instanceCastDetectionFrame:UnregisterEvent("UNIT_SPELLCAST_START");
+			instanceCastDetectionFrame:UnregisterEvent("UNIT_SPELLCAST_SUCCEEDED");
+		end
 	end
 end)
 
@@ -2170,6 +2179,8 @@ function NIT:parseGUID(unit, GUID, source)
 						end
 					end)
 				end
+				NIT:debug("set merged zoneID:", zoneID);
+				return true;
 			elseif ((npcID and NIT.lastNpcID == npcID) or (not NIT.data.instances[1].zoneID or NIT.data.instances[1].zoneID < 1)) then
 				--Set new zoneID if we get the same zoneid from 2 mobs in a row the same or one isn't set yet.
 				NIT.data.instances[1].zoneID = zoneID;
@@ -2180,6 +2191,8 @@ function NIT:parseGUID(unit, GUID, source)
 						NIT:pushDifferentInstanceConfirmed(NIT.data.instances[1].instanceName, NIT.data.instances[1].instanceID)
 					end
 				end
+				NIT:debug("set zoneID:", zoneID);
+				return true;
 			end
 			doneFirstGUIDCheck = true;
 		end
@@ -2233,7 +2246,7 @@ end
 
 local function addToGroupData(unit)
 	local level = UnitLevel(unit);
-	local name, realm = UnitName(unit);
+	local name, realm = NIT.UnitName(unit);
 	if (not isForever and realm and realm ~= "" and realm ~= GetRealmName()) then
 	--if (NIT.data.instances[1] and NIT.data.instances[1].isPvp) then
 		--if (realm) then
@@ -2448,6 +2461,9 @@ function NIT:recordCharacterData()
 	NIT.data.myChars[char].classLocalized = classLocalized;
 	NIT.data.myChars[char].classEnglish = classEnglish;
 	NIT.data.myChars[char].race = UnitRace("player");
+	if (not NIT.data.myChars[char].bossKills) then
+		NIT.data.myChars[char].bossKills = {};
+	end
 	--if (UnitXP("player") > 0) then
 		NIT.data.myChars[char].currentXP = UnitXP("player");
 	--end
@@ -2628,6 +2644,13 @@ if (NIT.isSOD) then
 	weeklyQuests[89258] = {name = "Prove Your Worth: Wristguards", sharedCooldown = L["Prove your worth (Scarlet Junkbox Weekly)"]};
 	weeklyQuests[89257] = {name = "Prove Your Worth: Chestpiece", sharedCooldown = L["Prove your worth (Scarlet Junkbox Weekly)"]};
 	weeklyQuests[89261] = {name = "Prove Your Worth: Legguards", sharedCooldown = L["Prove your worth (Scarlet Junkbox Weekly)"]};
+end
+
+if (NIT.isForever) then
+	weeklyQuests[96088] = {name = "In Demand - Titan Relics", sharedCooldown = L["In Demand - Dungeon Weekly"]};
+	weeklyQuests[96076] = {name = "In Demand - Ancient Elven Curiosities", sharedCooldown = L["In Demand - Dungeon Weekly"]};
+	weeklyQuests[96075] = {name = "In Demand - Blackrock Legal Records", sharedCooldown = L["In Demand - Dungeon Weekly"]};
+	weeklyQuests[96087] = {name = "In Demand - Plague Records", sharedCooldown = L["In Demand - Dungeon Weekly"]};
 end
 
 if (NIT.isCata) then
@@ -2953,10 +2976,15 @@ function NIT:recordPvpData()
 end
 
 function NIT:recordHonorData()
-	if (NIT.isClassic) then
+	if (NIT.isClassic and not NIT.isForever) then
 		return;
 	end
-	local honor = C_CurrencyInfo.GetCurrencyInfo(1901);
+	local honor;
+	if (NIT.isForever) then
+		honor = C_CurrencyInfo.GetCurrencyInfo(1792);
+	else
+		honor = C_CurrencyInfo.GetCurrencyInfo(1901);
+	end
 	local char = NIT.UnitName("player");
 	if (not NIT.data.myChars[char]) then
 		NIT.data.myChars[char] = {};
@@ -3653,7 +3681,7 @@ function NIT:recordInventoryData()
 end
 
 --[icon] = "name",
-local currencyItems = {
+local currencyItemsByIcon = {
 	--TBC.
 	[135884] = "Badge of Justice",
 	--Wrath
@@ -3694,10 +3722,16 @@ local currencyItems = {
     --[] = "",
 };
 
+local currencyItemsByCurrencyID = {
+	--Forever.
+    [3469] = "Tarnished Undermine Real",
+    --[1792] = "Honor Points",
+};
+
 function NIT:recordCurrency()
-	if (NIT.isClassic or NIT.isTBC or NIT.isRetail) then
-		return;
-	end
+	--if (NIT.isClassic or NIT.isTBC or NIT.isRetail) then
+	--	return;
+	--end
 	local char = NIT.UnitName("player");
 	if (not NIT.data.myChars[char]) then
 		NIT.data.myChars[char] = {};
@@ -3706,17 +3740,41 @@ function NIT:recordCurrency()
 	--if (not NIT.data.myChars[char].currency) then
 		NIT.data.myChars[char].currency = {};
 	--end
-	for i = 1, GetCurrencyListSize() do
-		local name, isHeader, _, _, _, count, icon, max = GetCurrencyListInfo(i);
-		if (icon and currencyItems[icon]) then
-			NIT.data.myChars[char].currency[icon] = {
-				name = name,
-				count = count,
-				max = max,
-			};
+	if (GetCurrencyListSize) then
+		for i = 1, GetCurrencyListSize() do
+			local name, isHeader, _, _, _, count, icon, max = GetCurrencyListInfo(i);
+			if (icon and currencyItemsByIcon[icon] and not isHeader) then
+				NIT.data.myChars[char].currency[icon] = {
+					name = name,
+					count = count,
+					max = max,
+				};
+			end
+		end
+	else
+		for i = 1, C_CurrencyInfo.GetCurrencyListSize() do
+			local data = C_CurrencyInfo.GetCurrencyListInfo(i);
+			if (data) then
+				local name, isHeader, count, icon, max = data.name, data.isHeader, data.quantity, data.iconFileID, data.maxQuantity;
+				if (not isHeader) then
+					local currencyID = data.currencyID;
+					if (currencyID and icon and currencyItemsByCurrencyID[currencyID]) then
+						NIT.data.myChars[char].currency[icon] = {
+							name = name,
+							count = count,
+							max = max,
+						};
+					elseif (icon and currencyItemsByIcon[icon]) then
+						NIT.data.myChars[char].currency[icon] = {
+							name = name,
+							count = count,
+							max = max,
+						};
+					end
+				end
+			end
 		end
 	end
-	
 	local conq = C_CurrencyInfo.GetCurrencyInfo(390);
 	if (conq and conq.quantity and conq.quantity > 0) then
 		NIT.data.myChars[char].conq = conq.quantity;
@@ -4059,14 +4117,85 @@ end
 	[14342] = L["Tailoring"], --Mooncloth.
 };]]
 
-local itemCooldowns = {};
+local itemCooldowns, spellCooldowns = {}, {};
 if (NIT.isClassic) then
+	spellCooldowns = {
+		--Alchemy.
+		[11479] = true, --Transmute: Iron to Gold.
+	    [11480] = true, --Transmute: Mithril to Truesilver.
+	    [17187] = true, --Transmute: Arcanite.
+	    [17559] = true, --Transmute: Air to Fire.
+	    [17560] = true, --Transmute: Fire to Earth.
+	    [17561] = true, --Transmute: Earth to Water.
+	    [17562] = true, --Transmute: Water to Air.
+	    [17563] = true, --Transmute: Undeath to Water.
+	    [17564] = true, --Transmute: Water to Undeath.
+	    [17565] = true, --Transmute: Life to Earth.
+	    [17566] = true, --Transmute: Earth to Life.
+	    [25146] = true, --Transmute: Elemental Fire.
+	    --Tailoring.
+	    [18560] = true, --Mooncloth.
+	    --Leatherworking.
+	    --[19566] = true, --Salt Shaker, check item instead.
+	};
 	itemCooldowns = {
 		[15846] = L["Salt Shaker"],
-	}
+	};
+end
+
+local function recordCooldownsForever()
+	local char = NIT.UnitName("player");
+	if (not NIT.data.myChars[char]) then
+		NIT.data.myChars[char] = {};
+	end
+	if (not NIT.data.myChars[char].cooldowns) then
+		NIT.data.myChars[char].cooldowns = {};
+	end
+	--Just check spellIDs in forever instead of opening the tradeskill windows.
+	for k, v in pairs(spellCooldowns) do
+		local cooldownData = C_Spell.GetSpellCooldown(k);
+		if (cooldownData and not issecretvalue(cooldownData) and cooldownData.timeUntilEndOfStartRecovery
+				and not issecretvalue(cooldownData.timeUntilEndOfStartRecovery) and	cooldownData.timeUntilEndOfStartRecovery > 60) then
+			local secondsLeft = cooldownData.timeUntilEndOfStartRecovery;
+			local data = C_Spell.GetSpellInfo(k);
+			if (data and data.name) then
+				local skillName = data.name;
+				--NIT:debug("Skill:", skillName, "Cooldown:", secondsLeft);
+				if (not NIT.data.myChars[char].cooldowns[skillName]) then
+					NIT.data.myChars[char].cooldowns[skillName] = {};
+				end
+				NIT.data.myChars[char].cooldowns[skillName].time = GetServerTime() + secondsLeft;
+			end
+		end
+	end
+	for bag = 0, NUM_BAG_SLOTS do
+		for slot = 1, GetContainerNumSlots(bag) do
+			local item = Item:CreateFromBagAndSlot(bag, slot);
+			if (item) then
+				local itemID = item:GetItemID();
+				local itemName = item:GetItemName();
+				if (itemID and itemName and itemCooldowns[itemID]) then
+					local startTime, duration, isEnabled = GetContainerItemCooldown(bag, slot);
+					--local endTime = (startTime + duration) - (GetTime() - GetServerTime());
+					local endTime = GetCooldownLeft(startTime, duration) + GetServerTime();
+					if (isEnabled == 1 and startTime > 0 and duration > 0) then
+						if (not NIT.data.myChars[char].cooldowns[itemName]) then
+							NIT.data.myChars[char].cooldowns[itemName] = {};
+						end
+						NIT.data.myChars[char].cooldowns[itemName].time = endTime;
+						--NIT:debug("Check Item:", itemName, "Cooldown:", endTime);
+					end
+				end
+			end
+		end
+	end
 end
 
 function NIT:recordCooldowns()
+	if (isForever) then
+		recordCooldownsForever();
+		return;
+	end
 	if (NIT.isRetail or not GetNumTradeSkills) then
 		return;
 	end

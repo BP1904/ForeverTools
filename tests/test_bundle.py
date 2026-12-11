@@ -16,12 +16,43 @@ class BundleTest(unittest.TestCase):
         lua.execute('''
             namespace = {}
             function UnitName() return 'Tester' end
+            GetUnitName=UnitName
             disabled = {}
             C_AddOns = {DisableAddOn = function(name, character)
                 assert(character == 'Tester')
                 disabled[name] = true
             end}
         ''')
+        if full:
+            lua.execute('''
+                local create=CreateFrame
+                function CreateFrame(...)
+                    local frame=create(...)
+                    function frame:Hide() self.shown=false end
+                    function frame:Show() self.shown=true end
+                    function frame:SetColorTexture() end
+                    function frame:IsEventRegistered(event) return self.events[event] end
+                    function frame:GetScript(name) return self.scripts[name] end
+                    local texture=frame.CreateTexture
+                    function frame:CreateTexture(...)
+                        local region=texture(self,...)
+                        function region:Hide() self.shown=false end
+                        function region:Show() self.shown=true end
+                        return region
+                    end
+                    return frame
+                end
+                function GetBuildInfo() return '1.60.1','70425','',16001 end
+                function GetLocale() return 'deDE' end
+                function GetItemIcon() return 134400 end
+                function GetItemQualityColor() return 1,1,1,'ffffffff' end
+                function InterfaceOptions_AddCategory() end
+                LOOT_ITEM_SELF='Ihr erhaltet Beute: %s.'
+                LOOT_ITEM_SELF_MULTIPLE='Ihr erhaltet Beute: %sx%d.'
+                StaticPopupDialogs={}
+                -- SkillUp's complete native UI is exercised by test_skillup.py.
+                ForeverToolsDB={modules={skillup={enabled=false}}}
+            ''')
         return lua
 
     def load_bundle(self, lua, full=False):
@@ -30,9 +61,10 @@ class BundleTest(unittest.TestCase):
                     'Modules/AntiFettFinger.lua', 'Modules/AutoRank.lua', 'Menu.lua'}
         for line in toc.splitlines():
             filename = line.replace('\\', '/')
-            if full and filename in ('Data/Training/Manifest.xml', 'Features/Disenchantry/Manifest.xml'):
+            if full and filename in ('Data/Training/Manifest.xml', 'Features/Disenchantry/Manifest.xml', 'Features/ScrollingLoot/Manifest.xml', 'Features/SkillUp/Manifest.xml', 'Features/ManaRise/Manifest.xml'):
                 manifest = ROOT / 'ForeverTools' / filename
                 for entry in ET.parse(manifest).getroot():
+                    if not entry.tag.endswith('Script'): continue
                     code = (manifest.parent / entry.attrib['file']).read_text(encoding='utf-8')
                     lua.execute('assert(loadstring(...))("ForeverTools", namespace)', code)
             if filename in selected or (full and filename.endswith(".lua") and not filename.startswith('#')):
@@ -40,16 +72,16 @@ class BundleTest(unittest.TestCase):
                 lua.execute('assert(loadstring(...))("ForeverTools", namespace)', code)
         lua.execute('Fire("ADDON_LOADED", "ForeverTools")')
 
-    def test_full_production_toc_loads_all_twenty_one_modules(self):
+    def test_full_production_toc_loads_all_twenty_five_modules(self):
         lua = self.runtime(full=True)
         self.load_bundle(lua, full=True)
         lua.execute('''
-            assert(#ForeverTools.order == 21)
+            assert(#ForeverTools.order == 25)
             for id, module in pairs(ForeverTools.modules) do
                 assert(not module.initError, id .. ': ' .. tostring(module.initError))
             end
             ForeverTools:ToggleMenu()
-            assert(#ForeverTools.menu.sections == 21)
+            assert(#ForeverTools.menu.sections == 25)
             assert(ForeverTools.modules.buffcheck.display)
             assert(ForeverTools.modules.antifettfinger:IsAvailable())
             assert(ForeverTools.modules.autorank:IsAvailable())
